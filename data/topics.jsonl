@@ -37,6 +37,7 @@
 {"id": "omega3", "topic": "Omega-3 (fish oil): VITAL and DO-HEALTH", "primer": "9.3", "group": "supplements", "kinds": ["explain", "grade"], "status": "v1", "area": "Supplements", "priority": "useful"}
 {"id": "vitamin-d", "topic": "Vitamin D: deficiency vs topping up (VITAL)", "primer": "9.3", "group": "supplements", "kinds": ["explain", "grade"], "status": "v1", "area": "Supplements", "priority": "useful"}
 {"id": "taurine", "topic": "Taurine: the mouse paper and the human data", "primer": "9.3", "group": "supplements", "kinds": ["explain", "grade"], "status": "v1", "area": "Supplements", "priority": "extra"}
+{"id": "supplements-other", "topic": "Other scorecard supplements: spermidine, AKG, GlyNAC, low-dose lithium", "primer": "9.3", "group": "supplements", "kinds": ["term", "explain", "grade"], "status": "v1", "area": "Supplements", "priority": "extra"}
 {"id": "supplement-prices", "topic": "Supplement prices and trends", "primer": "9.3", "group": "supplements", "kinds": ["fact"], "status": "after-m5", "area": "Supplements"}
 {"id": "hbot", "topic": "Hyperbaric oxygen: approved uses vs ageing claims", "primer": "10.1", "group": "procedures", "kinds": ["explain", "grade"], "status": "v1", "area": "Drugs & treatments", "priority": "extra"}
 {"id": "plasma-exchange", "topic": "Therapeutic plasma exchange", "primer": "10.1", "group": "procedures", "kinds": ["term", "explain", "grade"], "status": "v1", "area": "Drugs & treatments", "priority": "extra"}

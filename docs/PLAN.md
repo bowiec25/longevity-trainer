@@ -70,6 +70,7 @@
 - [x] 2i. Core refill with writer v10 (2026-11-20): 3 of 10 kept, 7 niche cuts → checker exam (60 cases). Core 24/28, hallmarks 8/12. Next: tune the checker on hallmark mechanism detail, then refill the rest
 - [x] 2j. Tuning paused (user: keep the exams, stop polishing). Last core fill: 5 kept, 2 cut → checker exam (62). Core done except Gompertz how and hallmarks proteostasis (no good source yet). **Ready for the user's full review**
 - [x] 2k. **Every sub-topic covered: 59 of 59** (core 28, useful 20, extra 11); 212 cards. Ready for the user's full review
+- [x] 2l. Definitions pass (2026-12-02): every named hallmark, drug, peptide, supplement and key mechanism gets a plain 'what is it' card; 247 cards, 9 new sources. Next: the user plays and cuts
 - [ ] **M5 Freshness**
 - [ ] **M6 Smarts + web**
 

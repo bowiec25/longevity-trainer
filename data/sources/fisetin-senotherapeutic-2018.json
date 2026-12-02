@@ -1,0 +1,20 @@
+{
+  "id": "fisetin-senotherapeutic-2018",
+  "title": "Fisetin is a senotherapeutic that extends health and lifespan",
+  "authors": "Yousefzadeh MJ, Zhu Y, McGowan SJ, et al.",
+  "publisher": "EBioMedicine",
+  "journal": "EBioMedicine 2018",
+  "tier": "C",
+  "format": "jats-xml",
+  "year": 2018,
+  "doi": "10.1016/j.ebiom.2018.09.015",
+  "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC6197652/fullTextXML",
+  "retrieved": "2026-12-02",
+  "size": 166008,
+  "sha256": "78fe6ee54227a7c022fca981e5f044c5750fc742cd0274f398a4f7352fe6f468",
+  "local_path": "data/raw/fisetin-senotherapeutic-2018.xml",
+  "topics": [
+    "senolytics"
+  ],
+  "licence_note": "CC BY-NC-ND 4.0 (article licence). Tier C (a single study, quoted only for itself). Record + short quotes only; raw file not committed."
+}

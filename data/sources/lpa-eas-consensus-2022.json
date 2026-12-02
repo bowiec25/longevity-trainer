@@ -1,0 +1,20 @@
+{
+  "id": "lpa-eas-consensus-2022",
+  "title": "Lipoprotein(a) in atherosclerotic cardiovascular disease and aortic stenosis: a European Atherosclerosis Society consensus statement",
+  "authors": "Kronenberg F, Mora S, Stroes ESG, et al.",
+  "publisher": "European Heart Journal",
+  "journal": "European Heart Journal 2022",
+  "tier": "A",
+  "format": "jats-xml",
+  "year": 2022,
+  "doi": "10.1093/eurheartj/ehac361",
+  "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC9639807/fullTextXML",
+  "retrieved": "2026-12-02",
+  "size": 355891,
+  "sha256": "c86277430b56fedae27ed68b9b5efc6177aa7b6c22df094d4e3ad9e159183c6b",
+  "local_path": "data/raw/lpa-eas-consensus-2022.xml",
+  "topics": [
+    "statins-lipids"
+  ],
+  "licence_note": "CC BY-NC 4.0 (article licence). Tier A. Record + short quotes only; raw file not committed."
+}

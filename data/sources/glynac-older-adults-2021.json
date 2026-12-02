@@ -1,0 +1,20 @@
+{
+  "id": "glynac-older-adults-2021",
+  "title": "Glycine and N‐acetylcysteine (GlyNAC) supplementation in older adults improves glutathione deficiency, oxidative stress, mitochondrial dysfunction, inflammation, insulin resistance, endothelial dysfunction, genotoxicity, muscle strength, and cognition: Results of a pilot clinical trial",
+  "authors": "Kumar P, Liu C, Hsu JW, et al.",
+  "publisher": "Clinical and Translational Medicine",
+  "journal": "Clinical and Translational Medicine 2021",
+  "tier": "C",
+  "format": "jats-xml",
+  "year": 2021,
+  "doi": "10.1002/ctm2.372",
+  "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC8002905/fullTextXML",
+  "retrieved": "2026-12-02",
+  "size": 218366,
+  "sha256": "a6470added7f4969a5081b4a98dc28ca37e35433a9d12e57724b65761dcd67e3",
+  "local_path": "data/raw/glynac-older-adults-2021.xml",
+  "topics": [
+    "supplements-other"
+  ],
+  "licence_note": "CC BY 4.0 (article licence). Tier C (a single study, quoted only for itself). Record + short quotes only; raw file not committed."
+}

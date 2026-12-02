@@ -580,3 +580,13 @@ A plain-English record of each step: **what** it does, **why** it's best practic
 - **Cut 1** (jargon) → checker exam. **Kept 1 the checker failed** (proteostasis basics) → checker exam as "should pass" (64 cases).
 - **Bank:** 212 cards, 212 quotes found. Easy mode covers 38 of 59 sub-topics.
 
+## The definitions pass (2026-12-02)
+
+> **In plain words:** the user said core definitions matter most (hallmarks, drugs, biology, peptides, supplements), so every named thing in the primer now has a plain "what is it" card.
+
+- **Why by hand:** the writer picks interesting facts, not plain definitions (about half its "what" cards were definitions). So Claude picked the defining sentence in each source and wrote the card; the quote script still checks every quote, and the checker gave a second opinion (14 of 37 flagged; 6 wording fixes made, 8 kept as the user's call).
+- **9 new sources:** 2 peptide reviews (2026), spermidine, AKG (Rejuvant), GlyNAC, lithium, fisetin, fitness and mortality (BJSM 2024), Lp(a) (EAS 2022). A source-finding agent stalled with nothing pinned, so Claude found them directly in Europe PMC.
+- **New topic:** `supplements-other` (spermidine, AKG, GlyNAC, low-dose lithium).
+- **Bank:** 212 → 247 cards (37 added, 2 writer cards cut); 60 of 60 sub-topics; easy mode 42 of 60.
+- **Still without a clean definition:** PCSK9 inhibitors, acarbose alone, sirtuins, fasting types (no defining sentence in the pinned sources).
+
