@@ -1,0 +1,20 @@
+{
+  "id": "peptides-gerontology-2026",
+  "title": "Therapeutic peptides in gerontology: mechanisms and applications for healthy aging",
+  "authors": "Mavrych V, Shypilova I, Bolgova O",
+  "publisher": "Frontiers in Aging",
+  "journal": "Frontiers in Aging 2026",
+  "tier": "B",
+  "format": "jats-xml",
+  "year": 2026,
+  "doi": "10.3389/fragi.2026.1790247",
+  "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC13095733/fullTextXML",
+  "retrieved": "2026-12-02",
+  "size": 120114,
+  "sha256": "50d650cf7e6aa5e18f001381f6b11399f8b484790499c731c89fd1d684e602e0",
+  "local_path": "data/raw/peptides-gerontology-2026.xml",
+  "topics": [
+    "peptides-each"
+  ],
+  "licence_note": "CC BY 4.0 (article licence). Tier B. Record + short quotes only; raw file not committed."
+}

@@ -1,0 +1,20 @@
+{
+  "id": "fitness-mortality-2024",
+  "title": "Cardiorespiratory fitness is a strong and consistent predictor of morbidity and mortality among adults: an overview of meta-analyses representing over 20.9 million observations from 199 unique cohort studies",
+  "authors": "Lang JJ, Prince SA, Merucci K, et al.",
+  "publisher": "British Journal of Sports Medicine",
+  "journal": "British Journal of Sports Medicine 2024",
+  "tier": "B",
+  "format": "jats-xml",
+  "year": 2024,
+  "doi": "10.1136/bjsports-2023-107849",
+  "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC11103301/fullTextXML",
+  "retrieved": "2026-12-02",
+  "size": 143394,
+  "sha256": "806dfe13c59dd569624218bc11211cdc7d24f05f4215a53465e509f61f2956ad",
+  "local_path": "data/raw/fitness-mortality-2024.xml",
+  "topics": [
+    "exercise"
+  ],
+  "licence_note": "CC BY-NC 4.0 (article licence). Tier B. Record + short quotes only; raw file not committed."
+}

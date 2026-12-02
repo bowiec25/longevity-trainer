@@ -1,0 +1,20 @@
+{
+  "id": "spermidine-ageing-2021",
+  "title": "New Insights into the Roles and Mechanisms of Spermidine in Aging and Age-Related Diseases",
+  "authors": "Ni YQ, Liu YS",
+  "publisher": "Aging and Disease",
+  "journal": "Aging and Disease 2021",
+  "tier": "B",
+  "format": "jats-xml",
+  "year": 2021,
+  "doi": "10.14336/AD.2021.0603",
+  "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC8612618/fullTextXML",
+  "retrieved": "2026-12-02",
+  "size": 220157,
+  "sha256": "57ae3aa5e0ab15b004583ab1ffe17038fa08e2aaee08de4d5959753ae0f2fc83",
+  "local_path": "data/raw/spermidine-ageing-2021.xml",
+  "topics": [
+    "supplements-other"
+  ],
+  "licence_note": "CC BY (article licence). Tier B. Record + short quotes only; raw file not committed."
+}

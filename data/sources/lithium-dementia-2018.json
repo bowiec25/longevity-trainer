@@ -1,0 +1,20 @@
+{
+  "id": "lithium-dementia-2018",
+  "title": "Molecular Mechanisms of Lithium Action: Switching the Light on Multiple Targets for Dementia Using Animal Models",
+  "authors": "Kerr F, Bjedov I, Sofola-Adesakin O",
+  "publisher": "Frontiers in Molecular Neuroscience",
+  "journal": "Frontiers in Molecular Neuroscience 2018",
+  "tier": "B",
+  "format": "jats-xml",
+  "year": 2018,
+  "doi": "10.3389/fnmol.2018.00297",
+  "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC6121012/fullTextXML",
+  "retrieved": "2026-12-02",
+  "size": 252810,
+  "sha256": "bcdbe9921d06c5f22fd3010c1c65bb1946d28d35e6f755df019cced4b61dfd55",
+  "local_path": "data/raw/lithium-dementia-2018.xml",
+  "topics": [
+    "supplements-other"
+  ],
+  "licence_note": "CC BY (article licence). Tier B. Record + short quotes only; raw file not committed."
+}

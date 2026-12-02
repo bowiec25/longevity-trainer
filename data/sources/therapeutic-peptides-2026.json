@@ -1,0 +1,21 @@
+{
+  "id": "therapeutic-peptides-2026",
+  "title": "Therapeutic Peptides in Aesthetic, Metabolic and Endocrine Conditions: Effects, Safety, Clinical Applications, and Future Perspectives",
+  "authors": "Renke G, Chinellato L",
+  "publisher": "International Journal of Molecular Sciences",
+  "journal": "International Journal of Molecular Sciences 2026",
+  "tier": "B",
+  "format": "jats-xml",
+  "year": 2026,
+  "doi": "10.3390/ijms27093890",
+  "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC13164565/fullTextXML",
+  "retrieved": "2026-12-02",
+  "size": 222684,
+  "sha256": "0fb9cda19bd3a7c28ddfd353b179e0af03fbbcfa61a4a0daf9a4742ebec7a898",
+  "local_path": "data/raw/therapeutic-peptides-2026.xml",
+  "topics": [
+    "peptides-each",
+    "peptide-what"
+  ],
+  "licence_note": "CC BY 4.0 (article licence). Tier B. Record + short quotes only; raw file not committed."
+}
