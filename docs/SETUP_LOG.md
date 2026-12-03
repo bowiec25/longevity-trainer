@@ -590,3 +590,12 @@ A plain-English record of each step: **what** it does, **why** it's best practic
 - **Bank:** 212 → 247 cards (37 added, 2 writer cards cut); 60 of 60 sub-topics; easy mode 42 of 60.
 - **Still without a clean definition:** PCSK9 inhibitors, acarbose alone, sirtuins, fasting types (no defining sentence in the pinned sources).
 
+## The marker was too fussy (2026-12-03)
+
+> **In plain words:** the marker marked "build mode when food is plentiful, repair mode when short" wrong because it didn't say "stress" and "defence". The user's worry was general: will it reject answers that have the right idea?
+
+- **Why it happened:** its rules said reject anything missing a part of the model answer, and "if unsure, say wrong". So it rejected answers that dropped a qualifier ("chronic", "body-wide") or a secondary detail.
+- **The change:** accept an answer that has the key idea and drops detail the question didn't ask for; still reject wrong facts, wrong species, overselling and half-answers to two-part questions.
+- **The exam (ADR 0011 loop):** the user's disputed answer joined it (24 cases). Before: 21 of 24 agree with the user (3 too-strict marks). After: 23 of 24, twice, with 0 wrong answers accepted.
+- **The card** also now lists the user's wording as an accepted answer.
+

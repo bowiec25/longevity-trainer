@@ -60,6 +60,7 @@ Accept:
 model answer) is there
 - a simpler wording that still gets the key idea right, as long as every part \nthe question asks for is there
 - extra detail, as long as it is correct
+- leaving out a qualifier or a secondary detail of the model answer that the \nquestion didn't ask for (a word like "chronic" or "body-wide", a second effect \nwhen the question asks for what it does, "naturally aged" before "mice")
 - small spelling or grammar slips
 
 Reject:
@@ -72,7 +73,7 @@ Reject:
 example "reverses ageing" when the answer says "unproven in people")
 - a vague answer that would fit many different questions
 
-If you are unsure, say it is wrong: accepting a wrong answer teaches a mistake."""
+If the key idea is there and nothing stated is wrong, accept it. If you are unsure \nwhether the key idea is there, say it is wrong: accepting a wrong answer teaches a \nmistake."""
 
 WORD_KINDS = {"name", "fact"}
 CONCEPT_KINDS = {"term", "explain"}
