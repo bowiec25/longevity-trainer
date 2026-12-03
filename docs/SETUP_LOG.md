@@ -598,4 +598,5 @@ A plain-English record of each step: **what** it does, **why** it's best practic
 - **The change:** accept an answer that has the key idea and drops detail the question didn't ask for; still reject wrong facts, wrong species, overselling and half-answers to two-part questions.
 - **The exam (ADR 0011 loop):** the user's disputed answer joined it (24 cases). Before: 21 of 24 agree with the user (3 too-strict marks). After: 23 of 24, twice, with 0 wrong answers accepted.
 - **The card** also now lists the user's wording as an accepted answer.
+- **Second dispute, same day:** "proteostasis is the folding of proteins; its loss leads to a build-up of damaged and bad proteins" was marked wrong as too narrow. Two fixes: the card's model answer is now plain English (it listed "oxidized, glycated or ubiquitinylated" proteins, which pushed the marker to expect jargon), and the marker accepts describing a process by its main part when the rest is right. Exam: 25 cases, 24/25 then 25/25, still 0 wrong answers accepted.
 

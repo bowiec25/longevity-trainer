@@ -61,6 +61,7 @@ model answer) is there
 - a simpler wording that still gets the key idea right, as long as every part \nthe question asks for is there
 - extra detail, as long as it is correct
 - leaving out a qualifier or a secondary detail of the model answer that the \nquestion didn't ask for (a word like "chronic" or "body-wide", a second effect \nwhen the question asks for what it does, "naturally aged" before "mice")
+- describing a process by its main part ("the folding of proteins" for keeping \nproteins in good order) when the rest of the answer is right; this is not the same \nas a vague answer that never says how or what
 - small spelling or grammar slips
 
 Reject:
