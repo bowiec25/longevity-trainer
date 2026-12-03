@@ -47,6 +47,8 @@ A good question:
 
 7. **Trend questions carry a date.** "Is it growing in popularity?" is welcome (user, 2026-11-12), with an "as of" date and a source for the trend.
 
+8. **Plain words in the question and the answer** (user, 2026-12-03: "I'm fine with jargon in the explanation part but it shouldn't be required in the question or answer"). Write both in everyday words a well-read non-specialist knows. A technical term may appear only when it is the thing being learned (mTOR, autophagy, senolytic), and then a few plain words in brackets say what it is the first time it's not the answer. Never require lab jargon to be marked right ("substrate", "lysine residues", "deacetylate", "ubiquitinylated", "anabolism"): say what it does instead. The source quote shown after the answer keeps its own wording. **The model answer is the short answer to exactly what the question asks** (user, 2026-12-03: three correct answers marked wrong because the model answer carried the paper's padding): "amino acids", not "a series of well-ordered amino acids". Anything extra goes in brackets and is never needed to be marked right. The population rule 2 asks for (in mice, in people) is part of the answer, never padding.
+
 A bad question: is trivia (user: 👎 #8), is vague or oversells (user: 👎 #9), or hides the population behind the claim.
 
 ---

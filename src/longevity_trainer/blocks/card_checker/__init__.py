@@ -44,11 +44,11 @@ BLOCK_SPEC = BlockSpec(
     ],
 )
 
-PROMPT_VERSION = "4"
+PROMPT_VERSION = "6"
 LEARNING_GOALS = ROOT / "docs" / "LEARNING_GOALS.md"
 EXAM_FILE = ROOT / "tests" / "data" / "card_eval.jsonl"
 HOLDOUT_FILE = ROOT / "tests" / "data" / "card_eval_holdout.jsonl"  # never tuned on
-CHECKED_RULES = (2, 3, 4, 5, 6)  # rule 1 is per topic, rule 7 is for trend cards
+CHECKED_RULES = (2, 3, 4, 5, 6, 8)  # rule 1 is per topic, rule 7 is for trend cards
 # A wrongly rejected good card costs one redraft; a bad card let through teaches a
 # mistake. So the bar allows a few false flags but no bad card through (user, 2026-11-12),
 # later a few fringe misses too (user, 2026-11-20: "im fine with a few fringe cases").
@@ -88,8 +88,8 @@ The rules for a good question:
 {RULES_TEXT}
 
 How to judge:
-- Judge only rules 2, 3, 4, 5 and 6. Rule 1 is about a whole topic and rule 7 is \
-about trend cards; ignore both.
+- Judge only rules 2, 3, 4, 5, 6 and 8. Rule 1 is about a whole topic and rule 7 \
+is about trend cards; ignore both.
 - Judge from the card and the quote alone. The quote is an excerpt about the \
 card's topic: words like "it" or "these effects" refer to what the source is \
 discussing, so don't fail a card because the excerpt doesn't repeat the topic's name.
@@ -119,10 +119,24 @@ spelling out an acronym, and answers so obvious or vague that they teach nothing
 - Rule 6: a card may name a well-known trial or term (PEARL, mTOR) as long as the \
 question makes sense to someone who hasn't read this particular paper; "the trial", \
 "this group", "the authors" or "Figure 2" do not.
+- Rule 8: judge only the question and the accepted answers, never the quote. Fail a \
+card only for a word the learner must understand to read the question, or must say \
+to be marked right, that would send a well-read non-specialist to a dictionary \
+("substrate", "residues", "deacetylate"), or whose answer can only be given in \
+jargon. Not jargon: the named thing that is the point of the card; words common in \
+mainstream health news (cholesterol, blood sugar, blood pressure, inflammation, \
+body fat); anything inside brackets, which is optional detail; and a technical \
+alternative answer when a plain one is also accepted. Fail rule 8 only when you can \
+point to the exact word or padding (being unsure is not enough here), and don't let \
+it make you stricter on the other rules. Rule 8 also fails a first accepted answer that is \
+longer than what the question asks: padding or the paper's full sentence that a \
+learner would have to reproduce ("a series of well-ordered amino acids" for "what \
+are peptides made of?"). Extra detail in brackets is fine, and the population \
+rule 2 asks for (in mice, in people) is never padding.
 - A card can break more than one rule: list every rule it breaks.
 - If you are unsure, fail the card: a bad card teaches a mistake.
 
-Reply with ok (true if it breaks none of rules 2-6), rules (the numbers it \
+Reply with ok (true if it breaks none of rules 2-6 and 8), rules (the numbers it \
 breaks; empty if ok), and reason (one or two plain sentences)."""
 
 SCHEMA = {

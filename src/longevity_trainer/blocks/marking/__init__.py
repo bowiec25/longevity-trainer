@@ -55,6 +55,13 @@ CONCEPT_RUBRIC = """\
 would a fair teacher accept it as showing the learner understood the key idea of \
 the model answer?
 
+First decide what the question actually asks for. Judge the answer against that, \
+not against every word of the model answer: words in brackets, and detail the \
+question didn't ask for, are never required. A short answer that is right for the \
+question is right ("amino acids" for "what are peptides made of?"). One exception: \
+when the card says in whom something works (in mice, in people), that is part of \
+the answer, not extra detail.
+
 Accept:
 - the learner's own words, if the key idea (the mechanism, or the main point of the \
 model answer) is there
@@ -75,6 +82,17 @@ example "reverses ageing" when the answer says "unproven in people")
 - a vague answer that would fit many different questions
 
 If the key idea is there and nothing stated is wrong, accept it. If you are unsure \nwhether the key idea is there, say it is wrong: accepting a wrong answer teaches a \nmistake."""
+
+# quizkit's word rubric, plus: judge against what the question asks (2026-12-03)
+WORD_RUBRIC_QUIZ = WORD_RUBRIC.replace(
+    "\n\nAccept:",
+    "\n\nFirst decide what the question actually asks for. Words in brackets in the "
+    "model answer, and detail the question didn't ask for, are never required: a "
+    "short answer that is right for the question is right. One exception: when the "
+    "card says in whom something works (in mice, in people), that is part of the "
+    "answer.\n\nAccept:",
+    1,
+)
 
 WORD_KINDS = {"name", "fact"}
 CONCEPT_KINDS = {"term", "explain"}
@@ -121,7 +139,7 @@ def make_judge(
             **limits,
         )
 
-    words = judge_with(WORD_RUBRIC)
+    words = judge_with(WORD_RUBRIC_QUIZ)
     concepts = judge_with(CONCEPT_RUBRIC, max_chars=CONCEPT_MAX_CHARS)
 
     def judge(question: Question, typed: str) -> Verdict:

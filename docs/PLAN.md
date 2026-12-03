@@ -71,6 +71,7 @@
 - [x] 2j. Tuning paused (user: keep the exams, stop polishing). Last core fill: 5 kept, 2 cut → checker exam (62). Core done except Gompertz how and hallmarks proteostasis (no good source yet). **Ready for the user's full review**
 - [x] 2k. **Every sub-topic covered: 59 of 59** (core 28, useful 20, extra 11); 212 cards. Ready for the user's full review
 - [x] 2l. Definitions pass (2026-12-02): every named hallmark, drug, peptide, supplement and key mechanism gets a plain 'what is it' card; 247 cards, 9 new sources. Next: the user plays and cuts
+- [x] 2m. Plain-words pass (2026-12-03, ADR 0012): rule 8 in LEARNING_GOALS; writer v11, checker v6, marker judges against what the question asks; new `check-bank` and the marker strictness test (`make-short-answers`, `check-marking-eval --short`); 225 card rewrites, 6 cuts; 243 cards. Next: the user plays and flags
 - [ ] **M5 Freshness**
 - [ ] **M6 Smarts + web**
 

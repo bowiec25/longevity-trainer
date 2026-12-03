@@ -115,7 +115,8 @@ def test_name_and_fact_use_word_rubric(mode):
     block.make_judge(ask=ask)(question(mode), "telomeres getting shorter")
     assert len(calls) == 1
     system = calls[0]["system"]
-    assert WORD_RUBRIC.strip() in system
+    assert block.WORD_RUBRIC_QUIZ.strip() in system
+    assert "what the question actually asks" in system
     assert block.CONCEPT_RUBRIC.strip() not in system
 
 
