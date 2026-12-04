@@ -74,6 +74,11 @@ screen.mark(got_it, card_id); screen.next(card_id); screen.stop(); screen.new_qu
 
 The terminal's `play()` keeps its own loop (read, write, quit words) but takes every line from the wording functions, and `longevity quiz` uses `setup`; its output is unchanged.
 
+**Revised for the flag buttons (2026-12-04; detail in `flags/SPEC.md`):**
+- `RoundFiles.flags: Path` (default `flags.FLAG_FILE`, read when built).
+- `ResultView.disputable: bool = False`: the answer was typed, marked wrong, and Claude (`claude` or `cache`) gave the verdict.
+- `QuizScreen.flag(kind, card_id, note="")`: in the `result` phase, for the card shown, saves a `flags.Flag` to `files.flags`; `i_was_right` only when `disputable`; each kind once per card (`QuizScreen.flagged`, emptied on the next question). A save error → `QuizScreen.flag_error` (one line, cleared by the next try; starts `None`); never raises, never changes the score or the card's box.
+
 ## Tools
 - `longevity_trainer.blocks.study`: `deal`, `schedule`, `next_due`, `groups`, `Saver`
 - `longevity_trainer.blocks.marking.make_judge` (default)

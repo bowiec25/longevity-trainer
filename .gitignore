@@ -22,6 +22,7 @@ data/raw/
 # Local data (personal progress, not shared; used from M4)
 data/progress.db
 data/judge_cache.jsonl
+data/flags.jsonl
 
 # Tool caches
 .pytest_cache/
