@@ -40,6 +40,7 @@ BLOCK_SPEC = BlockSpec(
         "ExamReport",
         "MAX_FALSE_FLAG_SHARE",
         "MAX_MISS_SHARE",
+        "MAX_WRONG_RULE_SHARE",
         "MAX_RULES_NAMED",
     ],
 )
@@ -55,6 +56,9 @@ CHECKED_RULES = (2, 3, 4, 5, 6, 8)  # rule 1 is per topic, rule 7 is for trend c
 # Revisit when tuning (docs/FUTURE.md): 1/3 matches what Haiku does today.
 MAX_FALSE_FLAG_SHARE = 1 / 3  # of the good cards
 MAX_MISS_SHARE = Fraction(1, 6)  # of the bad cards; exact, so 2 of 12 sits on the bar
+# Caught bad cards that may name a wrong rule: 2, or a sixth of those caught if more.
+# Was a flat 2, set when the exam had ~12 bad cards; scaled when it grew to 63.
+MAX_WRONG_RULE_SHARE = Fraction(1, 6)
 MAX_RULES_NAMED = (
     3  # a verdict naming more rules than this is a shotgun, not a diagnosis
 )
@@ -273,7 +277,8 @@ class ExamReport(BaseModel):
             self.total > 0
             and self.errors == 0
             and self.bad_cards - self.caught <= self.bad_cards * MAX_MISS_SHARE
-            and self.right_rule >= self.caught - 2
+            and self.caught - self.right_rule
+            <= max(2, self.caught * MAX_WRONG_RULE_SHARE)
             and self.false_flags <= (self.total - self.bad_cards) * MAX_FALSE_FLAG_SHARE
         )
 
