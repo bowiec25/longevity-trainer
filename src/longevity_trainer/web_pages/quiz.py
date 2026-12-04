@@ -135,6 +135,23 @@ elif quiz.view is not None and quiz.phase in ("asking", "own_mark", "result"):
         st.caption(safe(f"Receipt: {r.source}, p. {r.page}"))
         if res.warning:
             st.warning(safe(res.warning))
+        # Feedback for the exams (flags block): no copy-paste into a chat needed.
+        # No note box here: it would steal Enter from "Next" (the click already saves
+        # the card, the answer and the marker's reason).
+        right_col, bad_col = st.columns(2)
+        if res.disputable:  # Claude marked a typed answer wrong
+            if "i_was_right" in quiz.flagged:
+                right_col.write("Saved ✓ (I was right)")
+            elif right_col.button("I was right", key=f"iwr-{view.number}"):
+                quiz.flag("i_was_right", res.card_id)
+                st.rerun()
+        if "bad_card" in quiz.flagged:
+            bad_col.write("Saved ✓ (bad card)")
+        elif bad_col.button("Bad card", key=f"bad-{view.number}"):
+            quiz.flag("bad_card", res.card_id)
+            st.rerun()
+        if quiz.flag_error:
+            st.warning(safe(quiz.flag_error))
         if st.button(  # Enter: no typing box on this screen, so it's free
             "Next →", type="primary", key=f"next-{view.number}", shortcut="Enter"
         ):

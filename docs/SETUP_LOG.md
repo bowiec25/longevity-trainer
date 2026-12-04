@@ -623,3 +623,10 @@ A plain-English record of each step: **what** it does, **why** it's best practic
   - a right answer that didn't repeat the question's own words was marked wrong: the marker now reads the answer in the question's context, counts the parts the question asks for (not the model answer's), and accepts everyday words and same-level confidence words. A separate Claude proposed the wording from the failures. Marker exam: 25/27 twice (23–25 before), 0 wrong answers accepted.
 - **Checker v9** (v6 wording + the two new patterns): main 52/60 caught, 2 good wrongly flagged (v6: 52–55/58, 3–4); held-out 13/14, 2 (v6: 0–1). Kept. Two held-out cases were seen by mistake while reading results, so they moved to the main exam and an independent agent wrote two fresh held-out cases (ADR 0011 rule 4).
 - **Also caught:** three card rewrites from day one had broken marker exam cases (a bracket that gave the answer away, a dropped "e.g. mice", a "how sure" answer with no confidence level); fixed. Lesson: re-run the marker's exam after any card rewrite.
+
+### "I was right" and "Bad card" buttons (2026-12-04)
+
+**In plain words:** instead of pasting odd cards into the chat, one click on the result screen saves the example. "I was right" becomes a labelled case in the marker's exam (`longevity flags --add-to-exams`: your click is the answer key). "Bad card" goes on a triage list that a session turns into a rule, a checker exam case and a card fix, the same pipeline as before without the copy-paste.
+- New `flags` block (script: no judgment needed to save a click). The inbox `data/flags.jsonl` is gitignored (personal play data, like progress.db); the exam cases it produces are committed.
+- The click never changes the score yet (FUTURE). A save error shows a line and the quiz goes on.
+- Built through the loop: SPEC, then test-writer (56 tests, one SPEC/code mismatch fixed in the code, SPEC clarified), then block-reviewer and /code-review.

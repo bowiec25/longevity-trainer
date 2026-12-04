@@ -55,7 +55,14 @@ from longevity_trainer.blocks.card_writer import (
     slug,
     write_cards,
 )
+from longevity_trainer.blocks.flags import (
+    FLAG_FILE,
+    disputed_labels,
+    load_flags,
+    new_marking_cases,
+)
 from longevity_trainer.blocks.marking import (
+    MARKING_EVAL_FILE,
     check_card_ids,
     load_marking_cases,
     make_judge,
@@ -624,6 +631,70 @@ def short_answers_command(dry_run: bool, limit: int | None = None) -> int:
     return 1 if report.failed_topics else 0
 
 
+def flags_command(add_to_exams: bool) -> int:
+    """List the "I was right" / "Bad card" clicks; --add-to-exams turns the "I was
+    right" ones into marker exam cases (the user's click is the label)."""
+    try:
+        flags = load_flags(FLAG_FILE)
+    except (ValueError, OSError) as err:
+        print(f"flags: {err}")
+        return 1
+    if not flags:
+        print("no flags yet")
+        return 0
+    for f in flags:
+        note = f" {_one_line(f.note)}" if f.note else ""
+        print(f'{f.kind} {f.card_id}: "{_one_line(f.typed)}"{note}')
+    right = sum(f.kind == "i_was_right" for f in flags)
+    print(f"{len(flags)} flags: {right} I was right, {len(flags) - right} bad card")
+    if not add_to_exams:
+        return 0
+    try:
+        bank = {c.id: c for c in load_cards()}
+        have = load_marking_cases(MARKING_EVAL_FILE)
+    except (ValueError, OSError) as err:
+        print(f"flags: {err}")
+        return 1
+    new = new_marking_cases(flags, have)
+    kept = []
+    for case in new:
+        if case.card_id not in bank:
+            print(f"skipped {case.card_id}: no longer in the bank")
+        elif matches_an_answer(case.typed, bank[case.card_id]):
+            print(f"skipped {case.card_id}: now an accepted answer (tests nothing)")
+        else:
+            kept.append(case)
+    new = kept
+    for case in disputed_labels(flags, have):
+        print(
+            f'disputed: {case.card_id} "{_one_line(case.typed)}" is labelled wrong '
+            "in the exam; settle it by hand"
+        )
+    if new:
+        out = Path(MARKING_EVAL_FILE)
+        text = "".join(
+            json.dumps(c.model_dump(), ensure_ascii=False) + "\n" for c in [*have, *new]
+        )
+        try:
+            write_atomically(out, text.encode("utf-8"))
+        except OSError as err:
+            print(f"couldn't write {out.name}: {err}")
+            return 1
+    print(f"added {len(new)} cases to the marker's exam")
+    bad = [f for f in flags if f.kind == "bad_card"]
+    if bad:
+        print("to triage (bad cards):")
+        for f in bad:
+            note = f" {_one_line(f.note)}" if f.note else ""
+            print(f"  {f.card_id}: {_one_line(f.question)}{note}")
+    return 0
+
+
+def _one_line(text: str) -> str:
+    """Typed answers come from a multi-line box: keep one flag per printed line."""
+    return " ".join(text.split())
+
+
 def cards_exam(model: str, holdout: bool, limit: int | None, dry_run: bool) -> int:
     """Score the card checker on the exam; exit code 0 = the bar is met."""
     try:
@@ -893,6 +964,14 @@ def main(argv: list[str] | None = None) -> int:
     shorts.add_argument(
         "--limit", type=_positive, default=None, help="first N missing cards only"
     )
+    flag_cmd = sub.add_parser(
+        "flags", help="list the quiz page's 'I was right' / 'Bad card' clicks"
+    )
+    flag_cmd.add_argument(
+        "--add-to-exams",
+        action="store_true",
+        help="add the 'I was right' clicks to the marker's exam",
+    )
     writer = sub.add_parser(
         "write-cards", help="draft cards on a topic from a pinned source (real Claude)"
     )
@@ -962,6 +1041,8 @@ def main(argv: list[str] | None = None) -> int:
         return check_bank_command(args.topic, args.limit, args.model)
     if args.command == "make-short-answers":
         return short_answers_command(args.dry_run, args.limit)
+    if args.command == "flags":
+        return flags_command(args.add_to_exams)
     if args.command == "writer-exam":
         return writer_exam(args.model, args.holdout, args.limit, args.dry_run)
     if args.command == "check-cards-exam":

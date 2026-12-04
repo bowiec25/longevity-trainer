@@ -9,6 +9,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Literal
 
+from longevity_trainer.blocks import flags as flag_inbox
 from longevity_trainer.blocks.card_bank import ROOT, LongevityCard, load_cards
 from longevity_trainer.blocks.marking import make_judge as default_make_judge
 from longevity_trainer.blocks.study import (
@@ -105,12 +106,17 @@ def _cache_default() -> Path:
     return JUDGE_CACHE
 
 
+def _flags_default() -> Path:
+    return flag_inbox.FLAG_FILE  # read when built, so tests can point it elsewhere
+
+
 @dataclass(frozen=True)
 class RoundFiles:
     """Where progress and Claude's verdicts are saved."""
 
     progress: Path = field(default_factory=_progress_default)
     judge_cache: Path = field(default_factory=_cache_default)
+    flags: Path = field(default_factory=_flags_default)  # "I was right" / "Bad card"
 
 
 # --- setting up --------------------------------------------------------------------
@@ -303,6 +309,8 @@ class ResultView:
     lines: list[str]
     receipt: Receipt
     warning: str | None = None
+    # Claude marked a typed answer wrong: "I was right" can dispute it (flags block)
+    disputable: bool = False
 
 
 @dataclass
@@ -323,6 +331,8 @@ class QuizScreen:
     marking: MarkView | None = None
     result: ResultView | None = None
     summary: list[str] = field(default_factory=list)
+    flagged: set[str] = field(default_factory=set)  # kinds clicked for this card
+    flag_error: str | None = None
     _options: RoundOptions | None = field(default=None, init=False)
     _session: QuizSession | None = field(default=None, init=False)
     _saver: Saver | None = field(default=None, init=False)
@@ -396,6 +406,37 @@ class QuizScreen:
             return
         self._advance()
 
+    def flag(self, kind: flag_inbox.FlagKind, card_id: str, note: str = "") -> None:
+        """ "I was right" / "Bad card" on the result shown: saved to the inbox for the
+        exams (flags block). Never changes the score; a save error never stops the quiz."""
+        if self.phase != "result" or self.result is None:
+            return
+        res = self.result
+        if card_id != res.card_id or kind in self.flagged:
+            return
+        if kind == "i_was_right" and not res.disputable:
+            return  # only Claude's wrong marks on a typed answer can be disputed
+        card = self._cards[card_id]
+        self.flag_error = None
+        try:
+            flag_inbox.add_flag(
+                flag_inbox.Flag(
+                    kind=kind,
+                    card_id=card_id,
+                    question=card.question,
+                    answers=list(card.answers),
+                    typed=res.typed,
+                    reason=" / ".join(res.lines),
+                    note=note.strip(),
+                    at=self.now().isoformat(timespec="seconds"),
+                ),
+                self.files.flags,
+            )
+        except (OSError, ValueError) as err:
+            self.flag_error = f"Couldn't save that flag: {err}"
+            return
+        self.flagged.add(kind)
+
     def stop(self) -> None:
         """Stop now: the score so far. An answer waiting for your mark isn't saved."""
         if self.phase not in ("asking", "own_mark", "result"):
@@ -425,6 +466,7 @@ class QuizScreen:
     def _advance(self) -> None:
         session = self._quiz
         self.marking = self.result = None
+        self.flagged, self.flag_error = set(), None
         question = session.current
         if question is None:
             self._finish()
@@ -463,6 +505,12 @@ class QuizScreen:
             lines=lines,
             receipt=card.receipt,
             warning=warning,
+            disputable=(
+                not attempt.correct
+                and bool(attempt.typed.strip())
+                and attempt.verdict is not None
+                and attempt.verdict.source in ("claude", "cache")
+            ),
         )
         self.phase = "result"
 
