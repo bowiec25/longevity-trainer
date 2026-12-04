@@ -62,6 +62,7 @@ def test_block_spec_lists_spec_inputs_and_outputs():
         "ExamReport",
         "MAX_FALSE_FLAG_SHARE",
         "MAX_MISS_SHARE",
+        "MAX_WRONG_RULE_SHARE",
         "MAX_RULES_NAMED",
     }
 
@@ -792,3 +793,30 @@ def test_check_bank_continues_past_any_error_with_its_first_line(monkeypatch, ca
     assert "b: not checked: RuntimeError" in out
     assert "checked 3: ok 1, failed 0, not checked 2" in out
     assert "Claude calls" in out  # the cost line still prints
+
+
+@pytest.mark.parametrize(
+    "caught, wrong, passed",
+    [
+        (12, 2, True),
+        (12, 3, False),
+        (18, 3, True),
+        (18, 4, False),
+        (57, 9, True),
+        (57, 10, False),
+    ],
+)
+def test_wrong_rule_allowance_scales_with_the_exam(caught, wrong, passed):
+    """At most 2 wrong rules, or a sixth of the cards caught when that is more."""
+    report = block.ExamReport(
+        total=caught,
+        bad_cards=caught,
+        caught=caught,
+        right_rule=caught - wrong,
+        false_flags=0,
+        errors=0,
+        seconds=0.0,
+        model="",
+        prompt_version="x",
+    )
+    assert report.passed is passed

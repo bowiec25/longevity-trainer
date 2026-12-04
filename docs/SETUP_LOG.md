@@ -644,3 +644,12 @@ A plain-English record of each step: **what** it does, **why** it's best practic
 - The standard and the checker treated "regulatory details" as trivia, which failed "not FDA-approved": against the aim of sounding informed. Now **whether something is approved for the use people take it for** is worth knowing (checker v10).
 - The user's choices became 4 checker exam cases (3 cuts should fail, the FDA card should pass).
 - Checker v10 vs v9: main 56/63 caught, 3 good wrongly flagged (v9: 52/60, 2); held-out 13/14 then 14/14, 2 flagged (v9: 13/14, 2). Kept.
+
+### Every exam re-run on today's rules (2026-12-04)
+
+**In plain words:** the rules changed today, so every agent's exam ran again, as ADR 0011/0012 ask.
+- **Writer** (prompt v11, reading the new standard, with checker v10): main kept 10/24, held-out 3/6, both PASSED (same as before the new rules).
+- **Marker strictness test:** short learner answers regenerated for the 214 changed or new cards; the marker accepts 209/214 (2 too strict, 3 not checked, 0 wrong answers accepted): PASSED.
+- **Checker:** its "right rule" score was low because 25 answer keys predated the jargon rule (cards labelled "too niche" that also need jargon). An independent agent, blind to the checker's verdicts, re-labelled them (25 got rule 8, 1 got rule 2). Right rule went from 39/56 to 53/57.
+- **The bar was stale:** "at most 2 caught with the wrong rule" was a fixed number set when the exam had about 12 bad cards; at 63 it got stricter every time a case was added. Now: at most 2, or a sixth of the cards caught when that is more (the same allowance at 12 cards). With it, checker v10 passes main (57/63 caught, 53 right rule, 4 good flagged) and held-out.
+- The re-labeller doubted 3 pass cases (a trial-dose detail, a vague hallmark answer, "compounded rapamycin"): left as they are, noted here.

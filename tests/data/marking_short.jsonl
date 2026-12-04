@@ -1,236 +1,241 @@
-{"card_id":"ampk-what-1","typed":"How much energy the cell has","expected":true,"why":"short learner answer (generated, prompt v1)"}
-{"card_id":"ampk-how-1","typed":"Not very; it's unclear if AMPK is the main target","expected":true,"why":"short learner answer (generated, prompt v1)"}
-{"card_id":"biomarkers-surrogates-what-1","typed":"A stand-in measure used instead of the real outcome you care about, like death, so trials can be quicker and cheaper.","expected":true,"why":"short learner answer (generated, prompt v1)"}
-{"card_id":"biomarkers-surrogates-what-2","typed":"Checking that a treatment's effect on the surrogate actually predicts its effect on the real outcome.","expected":true,"why":"short learner answer (generated, prompt v1)"}
-{"card_id":"biomarkers-surrogates-how-1","typed":"It makes the evidence indirect, because the outcome measured isn't the one patients actually care about.","expected":true,"why":"short learner answer (generated, prompt v1)"}
-{"card_id":"blood-markers-what-1","typed":"Whether you look biologically older or younger than your actual age","expected":true,"why":"short learner answer (generated, prompt v1)"}
-{"card_id":"blood-markers-how-1","typed":"It goes up as disease count goes up, so people with more diseases look biologically older","expected":true,"why":"short learner answer (generated, prompt v1)"}
-{"card_id":"blood-markers-how-2","typed":"It's not just measuring disease; it likely picks up ageing effects before illness shows up","expected":true,"why":"short learner answer (generated, prompt v1)"}
-{"card_id":"blood-markers-what-2","typed":"The amount of cholesterol carried in LDL particles, not the particle count","expected":true,"why":"short learner answer (generated, prompt v1)"}
-{"card_id":"blood-markers-what-3","typed":"How many LDL particles there are","expected":true,"why":"short learner answer (generated, prompt v1)"}
-{"card_id":"blood-markers-what-4","typed":"Lipoprotein(a)","expected":true,"why":"short learner answer (generated, prompt v1)"}
-{"card_id":"cgm-how-1","typed":"The sugar in the fluid just under the skin, which closely matches your blood sugar","expected":true,"why":"short learner answer (generated, prompt v1)"}
-{"card_id":"clock-reliability-how-3","typed":"They only show up in old age, so they miss the early changes of ageing in younger people.","expected":true,"why":"short learner answer (generated, prompt v1)"}
-{"card_id":"clock-reliability-catch-1","typed":"Whether those changes are damage or the body compensating for it.","expected":true,"why":"short learner answer (generated, prompt v1)"}
-{"card_id":"creatine-how-1","typed":"It boosts the muscle gains you get from lifting weights.","expected":true,"why":"short learner answer (generated, prompt v1)"}
-{"card_id":"dexa-what-2","typed":"It's low dose, very little radiation","expected":true,"why":"short learner answer (generated, prompt v1)"}
-{"card_id":"dexa-how-1","typed":"BMI can't separate fat from lean mass, but DXA measures body fat directly, like percent fat and fat mass index.","expected":true,"why":"short learner answer (generated, prompt v1)"}
-{"card_id":"diet-cr-fasting-what-1","typed":"Cutting your calories for a period but still getting all the nutrients you need, so no malnutrition.","expected":true,"why":"short learner answer (generated, prompt v1)"}
-{"card_id":"diet-cr-fasting-what-2","typed":"Eating only within a set daily window, around 6 to 8 hours.","expected":true,"why":"short learner answer (generated, prompt v1)"}
-{"card_id":"diet-cr-fasting-how-1","typed":"It skips meals entirely instead of making each meal smaller.","expected":true,"why":"short learner answer (generated, prompt v1)"}
-{"card_id":"diet-cr-fasting-how-2","typed":"When liver glycogen runs out, the body switches to burning fat and making ketones for fuel.","expected":true,"why":"short learner answer (generated, prompt v1)"}
-{"card_id":"diet-cr-fasting-what-3","typed":"Regularly eating fewer calories while still getting enough vitamins, minerals and macronutrients.","expected":true,"why":"short learner answer (generated, prompt v1)"}
-{"card_id":"diet-cr-fasting-what-4","typed":"AMPK goes up, mTOR goes down, and that triggers autophagy, the cell's self-cleaning and recycling.","expected":true,"why":"short learner answer (generated, prompt v1)"}
-{"card_id":"epigenetic-clocks-how-sure-1","typed":"They're more likely to get age-related diseases and die early, including from heart disease.","expected":true,"why":"short learner answer (generated, prompt v1)"}
-{"card_id":"epigenetic-clocks-catch-1","typed":"Weak – the effects are small.","expected":true,"why":"short learner answer (generated, prompt v1)"}
-{"card_id":"epigenetic-clocks-what-1","typed":"How much DNA is methylated (percent methylation) at particular CpG sites.","expected":true,"why":"short learner answer (generated, prompt v1)"}
-{"card_id":"epigenetic-clocks-how-2","typed":"They used a data-driven statistical approach, without assuming any particular biology.","expected":true,"why":"short learner answer (generated, prompt v1)"}
-{"card_id":"evidence-grades-how-2","typed":"Without randomization, the results could be biased by confounding and selection bias.","expected":true,"why":"short learner answer (generated, prompt v1)"}
-{"card_id":"evidence-grades-what-1","typed":"4 levels: high, moderate, low, very low.","expected":true,"why":"short learner answer (generated, prompt v1)"}
-{"card_id":"evidence-grades-what-3","typed":"How confident you can be that the estimated effect is close to the true effect you care about.","expected":true,"why":"short learner answer (generated, prompt v1)"}
-{"card_id":"exercise-what-1","typed":"Very strongly – fitter people consistently have lower risk, both in healthy people and in patients.","expected":true,"why":"short learner answer (generated, prompt v1)"}
-{"card_id":"exercise-what-2","typed":"Roughly half the risk of dying (around 50% lower).","expected":true,"why":"short learner answer (generated, prompt v1)"}
-{"card_id":"full-body-mri-what-1","typed":"One finding leads to a string of more tests and treatments, which can harm the patient when they weren't needed.","expected":true,"why":"short learner answer (generated, prompt v1)"}
-{"card_id":"full-body-mri-how-2","typed":"Because catching and treating something early doesn't always lead to a better result for the patient.","expected":true,"why":"short learner answer (generated, prompt v1)"}
-{"card_id":"genetics-how-1","typed":"Lifestyle counts for more until about your 70s or 80s, then genes become more important the older you get.","expected":true,"why":"short learner answer (generated, prompt v1)"}
-{"card_id":"genetics-how-2","typed":"Several genes working together, including some we haven't found yet, not just one gene.","expected":true,"why":"short learner answer (generated, prompt v1)"}
-{"card_id":"genetics-what-1","typed":"Around 25%","expected":true,"why":"short learner answer (generated, prompt v1)"}
-{"card_id":"geroscience-what-1","typed":"Targeting ageing itself could stop or ease lots of chronic diseases at once.","expected":true,"why":"short learner answer (generated, prompt v1)"}
-{"card_id":"geroscience-how-1","typed":"They only approve drugs for diseases, and ageing isn't classed as a disease, just the biggest risk factor for them.","expected":true,"why":"short learner answer (generated, prompt v1)"}
-{"card_id":"gh-dhea-how-1","typed":"It drops steadily as you get older.","expected":true,"why":"short learner answer (generated, prompt v1)"}
-{"card_id":"glp1-longevity-how-sure-1","typed":"Overweight or obese people who already had heart disease but no diabetes","expected":true,"why":"short learner answer (generated, prompt v1)"}
-{"card_id":"glp1-what-how-2","typed":"They slow how fast the stomach empties.","expected":true,"why":"short learner answer (generated, prompt v1)"}
-{"card_id":"glp1-what-what-1","typed":"GIP receptor","expected":true,"why":"short learner answer (generated, prompt v1)"}
-{"card_id":"gompertz-what-1","typed":"Death rates doubled-up in a steady exponential climb as people got older.","expected":true,"why":"short learner answer (generated, prompt v1)"}
-{"card_id":"gompertz-how-1","typed":"Evolution never got to select for health in old age, so the body breaks down and chronic diseases show up.","expected":true,"why":"short learner answer (generated, prompt v1)"}
-{"card_id":"gompertz-how-2","typed":"Centenarians tend to have less disability and illness late in life.","expected":true,"why":"short learner answer (generated, prompt v1)"}
-{"card_id":"hallmarks-altered-intercellular-communication-what-1","typed":"Scarring-like stiffening of tissue, i.e. fibrosis","expected":true,"why":"short learner answer (generated, prompt v1)"}
-{"card_id":"hallmarks-altered-intercellular-communication-how-2","typed":"Because the brain regulates how the rest of the body's organs age","expected":true,"why":"short learner answer (generated, prompt v1)"}
-{"card_id":"hallmarks-altered-intercellular-communication-what-2","typed":"Make old tissues able to repair and renew themselves again","expected":true,"why":"short learner answer (generated, prompt v1)"}
-{"card_id":"hallmarks-cellular-senescence-how-1","typed":"They secrete inflammatory molecules like cytokines and chemokines, known as the SASP.","expected":true,"why":"short learner answer (generated, prompt v1)"}
-{"card_id":"hallmarks-chronic-inflammation-how-1","typed":"It targeted IL-1β, blocking that inflammation signal.","expected":true,"why":"short learner answer (generated, prompt v1)"}
-{"card_id":"hallmarks-communication-inflammation-and-dysbiosis-how-sure-2","typed":"Young germ-free mice given gut bacteria from old mice became inflamed, so dysbiosis helps cause aging inflammation.","expected":true,"why":"short learner answer (generated, prompt v1)"}
-{"card_id":"hallmarks-disabled-macroautophagy-how-1","typed":"Damaged mitochondria that aren't working properly","expected":true,"why":"short learner answer (generated, prompt v1)"}
-{"card_id":"hallmarks-epigenetic-alterations-how-1","typed":"They change DNA methylation and histone marks, which makes epigenetic clocks run faster.","expected":true,"why":"short learner answer (generated, prompt v1)"}
-{"card_id":"hallmarks-genome-telomeres-and-epigenetics-how-sure-1","typed":"Shorter telomeres mean shorter life, longer telomeres mean longer life.","expected":true,"why":"short learner answer (generated, prompt v1)"}
-{"card_id":"hallmarks-genome-telomeres-and-epigenetics-catch-1","typed":"No. It's linked to ageing, but nobody has proven it causes it.","expected":true,"why":"short learner answer (generated, prompt v1)"}
-{"card_id":"hallmarks-genome-telomeres-and-epigenetics-what-1","typed":"They're based on DNA methylation at certain sites and predict your age and risk of dying.","expected":true,"why":"short learner answer (generated, prompt v1)"}
-{"card_id":"hallmarks-genomic-instability-how-1","typed":"They get less efficient, so DNA damage builds up.","expected":true,"why":"short learner answer (generated, prompt v1)"}
-{"card_id":"hallmarks-genomic-instability-how-3","typed":"It stops stem cells renewing tissue or wears them out, which speeds ageing and disease.","expected":true,"why":"short learner answer (generated, prompt v1)"}
-{"card_id":"hallmarks-genomic-instability-how-4","typed":"They speed up ageing in mice and cause human progeroid (premature ageing) syndromes.","expected":true,"why":"short learner answer (generated, prompt v1)"}
-{"card_id":"hallmarks-genomic-instability-what-1","typed":"Inversely: faster mutation rate means shorter lifespan.","expected":true,"why":"short learner answer (generated, prompt v1)"}
-{"card_id":"hallmarks-loss-of-proteostasis-how-1","typed":"The unfolded protein response in the ER","expected":true,"why":"short learner answer (generated, prompt v1)"}
-{"card_id":"hallmarks-mitochondria-senescence-and-stem-cells-how-2","typed":"It drives long-term inflammation and scarring (fibrosis) in the tissue.","expected":true,"why":"short learner answer (generated, prompt v1)"}
-{"card_id":"hallmarks-mitochondria-senescence-and-stem-cells-how-sure-1","typed":"Clearing senescent cells, by genetic or drug methods, made naturally aged mice live longer and healthier.","expected":true,"why":"short learner answer (generated, prompt v1)"}
-{"card_id":"hallmarks-mitochondrial-dysfunction-what-1","typed":"It goes up.","expected":true,"why":"short learner answer (generated, prompt v1)"}
-{"card_id":"hallmarks-mitochondrial-dysfunction-what-3","typed":"People with Barth syndrome","expected":true,"why":"short learner answer (generated, prompt v1)"}
-{"card_id":"hallmarks-proteostasis-autophagy-and-nutrient-sensing-how-sure-1","typed":"Lab animals like mice, worms and flies","expected":true,"why":"short learner answer (generated, prompt v1)"}
-{"card_id":"hallmarks-stem-cell-exhaustion-how-1","typed":"They go back to their normal cell type, but the ageing marks that were wiped don't come back.","expected":true,"why":"short learner answer (generated, prompt v1)"}
-{"card_id":"hm-what-counts","typed":"It shows up as we get older, speeding it up makes ageing faster, and targeting it can slow, halt or reverse ageing.","expected":true,"why":"short learner answer (generated, prompt v1)"}
-{"card_id":"hm-telomeres-why","typed":"Because most body cells don't switch on telomerase, so nothing rebuilds the telomeres.","expected":true,"why":"short learner answer (generated, prompt v1)"}
-{"card_id":"hm-autophagy-how","typed":"It packs up waste in bubbles that merge with lysosomes, which break it down","expected":true,"why":"short learner answer (generated, prompt v1)"}
-{"card_id":"hm-inflammaging-term","typed":"Low-grade inflammation throughout the body that builds up with age.","expected":true,"why":"short learner answer (generated, prompt v1)"}
-{"card_id":"hbot-how-1","typed":"Oxygen in the blood and tissues goes way up, even without relying on haemoglobin.","expected":true,"why":"short learner answer (generated, prompt v1)"}
-{"card_id":"healthspan-what-1","typed":"Lifespan is how long you live in total; healthspan is how many of those years you're healthy and disease-free.","expected":true,"why":"short learner answer (generated, prompt v1)"}
-{"card_id":"healthspan-how-sure-1","typed":"About 9 years.","expected":true,"why":"short learner answer (generated, prompt v1)"}
-{"card_id":"healthspan-catch-1","typed":"You'd just add more years in poor health, so the gap would get bigger.","expected":true,"why":"short learner answer (generated, prompt v1)"}
-{"card_id":"healthspan-what-3","typed":"People live about 30 years longer, but healthy years haven't increased to match.","expected":true,"why":"short learner answer (generated, prompt v1)"}
-{"card_id":"healthspan-what-4","typed":"A decline across several body systems that leaves a person much more vulnerable.","expected":true,"why":"short learner answer (generated, prompt v1)"}
-{"card_id":"healthspan-what-5","typed":"To make the sick period at the end of life shorter and milder.","expected":true,"why":"short learner answer (generated, prompt v1)"}
-{"card_id":"heart-scans-what-1","typed":"How much hardened plaque is built up in the heart arteries","expected":true,"why":"short learner answer (generated, prompt v1)"}
-{"card_id":"heart-scans-what-2","typed":"Soft plaque, not just the calcified kind","expected":true,"why":"short learner answer (generated, prompt v1)"}
-{"card_id":"heart-scans-how-1","typed":"You can hold off on a statin and rescan in 3–5 years","expected":true,"why":"short learner answer (generated, prompt v1)"}
-{"card_id":"heart-scans-how-2","typed":"It only picks up calcified plaque, so soft plaque gets missed, which happens more in younger people","expected":true,"why":"short learner answer (generated, prompt v1)"}
-{"card_id":"hrt-how-2","typed":"It's generally safer, with benefits beating risks, if she's healthy and under 60 or within 10 years of menopause.","expected":true,"why":"short learner answer (generated, prompt v1)"}
-{"card_id":"insulin-igf1-how-2","typed":"When you're young it helps build tissue, but in adulthood it starts to drive aging.","expected":true,"why":"short learner answer (generated, prompt v1)"}
-{"card_id":"insulin-igf1-what-1","typed":"It makes them live longer.","expected":true,"why":"short learner answer (generated, prompt v1)"}
-{"card_id":"insulin-igf1-what-3","typed":"They peak in the teens/early twenties, then fall as you age.","expected":true,"why":"short learner answer (generated, prompt v1)"}
-{"card_id":"intrinsic-capacity-what-1","typed":"Everything physical and mental a person can use, like walking, seeing, hearing, thinking and memory.","expected":true,"why":"short learner answer (generated, prompt v1)"}
-{"card_id":"intrinsic-capacity-what-3","typed":"Building and keeping the abilities that let people live well as they get older.","expected":true,"why":"short learner answer (generated, prompt v1)"}
-{"card_id":"intrinsic-capacity-how-1","typed":"It's one ingredient of functional ability, along with a person's environment and how the two interact.","expected":true,"why":"short learner answer (generated, prompt v1)"}
-{"card_id":"itp-what-1","typed":"They only work well in one sex, with little or no effect in the other.","expected":true,"why":"short learner answer (generated, prompt v1)"}
-{"card_id":"itp-what-2","typed":"It still extended lifespan when the mice were started on it late in life, at about 19 months.","expected":true,"why":"short learner answer (generated, prompt v1)"}
-{"card_id":"itp-how-2","typed":"Many different labs have got the same result, using different mouse strains and different doses.","expected":true,"why":"short learner answer (generated, prompt v1)"}
-{"card_id":"itp-how-3","typed":"It was the first proof that a drug could significantly extend lifespan in a mammal.","expected":true,"why":"short learner answer (generated, prompt v1)"}
-{"card_id":"metformin-what-1","typed":"Type 2 diabetes","expected":true,"why":"short learner answer (generated, prompt v1)"}
-{"card_id":"metformin-how-sure-1","typed":"No, it made no difference to deaths from any cause.","expected":true,"why":"short learner answer (generated, prompt v1)"}
-{"card_id":"metformin-how-1","typed":"It lowers inflammation","expected":true,"why":"short learner answer (generated, prompt v1)"}
-{"card_id":"more-markers-how-1","typed":"It scares them and leads to extra tests that can themselves cause harm.","expected":true,"why":"short learner answer (generated, prompt v1)"}
-{"card_id":"mtor-how-2","typed":"Nutrient levels, growth signals and the cell's energy state","expected":true,"why":"short learner answer (generated, prompt v1)"}
-{"card_id":"mtor-how-4","typed":"It slows cells from growing and multiplying","expected":true,"why":"short learner answer (generated, prompt v1)"}
-{"card_id":"mtor-what-1","typed":"The main control switch for the cell's response to food, growth signals and energy","expected":true,"why":"short learner answer (generated, prompt v1)"}
-{"card_id":"nad-boosters-catch-1","typed":"It didn't show any real health or functional benefit","expected":true,"why":"short learner answer (generated, prompt v1)"}
-{"card_id":"nad-boosters-catch-2","typed":"It boosted NAD+ and made senescent cells secrete things that fuelled tumour growth","expected":true,"why":"short learner answer (generated, prompt v1)"}
-{"card_id":"nad-boosters-what-1","typed":"They're building blocks from food that the body turns into NAD.","expected":true,"why":"short learner answer (generated, prompt v1)"}
-{"card_id":"nad-boosters-what-2","typed":"They were safe and did raise NAD levels.","expected":true,"why":"short learner answer (generated, prompt v1)"}
-{"card_id":"off-label-newer-what-1","typed":"People with heart failure","expected":true,"why":"short learner answer (generated, prompt v1)"}
-{"card_id":"omega3-how-sure-1","typed":"No, it didn't cut major cardiovascular events.","expected":true,"why":"short learner answer (generated, prompt v1)"}
-{"card_id":"omega3-how-sure-2","typed":"Nothing, it found no effect.","expected":true,"why":"short learner answer (generated, prompt v1)"}
-{"card_id":"pearl-what-1","typed":"No real difference; both were about the same in every group, rapamycin or placebo.","expected":true,"why":"short learner answer (generated, prompt v1)"}
-{"card_id":"pearl-what-2","typed":"Whether taking low-dose rapamycin intermittently for 48 weeks is safe in healthy older adults, compared with placebo.","expected":true,"why":"short learner answer (generated, prompt v1)"}
-{"card_id":"peptide-what-what-1","typed":"A chain of amino acids in a set order","expected":true,"why":"short learner answer (generated, prompt v1)"}
-{"card_id":"peptide-what-what-5","typed":"Stomach and gut enzymes would digest them before they work","expected":true,"why":"short learner answer (generated, prompt v1)"}
-{"card_id":"peptide-what-what-6","typed":"They don't last long: short half-life, cleared quickly","expected":true,"why":"short learner answer (generated, prompt v1)"}
-{"card_id":"peptides-each-what-1","typed":"A tiny natural peptide of three amino acids that carries copper, found in blood plasma","expected":true,"why":"short learner answer (generated, prompt v1)"}
-{"card_id":"peptides-each-what-2","typed":"It drops as you get older","expected":true,"why":"short learner answer (generated, prompt v1)"}
-{"card_id":"peptides-each-how-sure-1","typed":"Skin got thicker and denser, with fewer fine lines and shallower wrinkles","expected":true,"why":"short learner answer (generated, prompt v1)"}
-{"card_id":"peptides-each-what-3","typed":"A 15-amino-acid peptide first isolated from human stomach juice","expected":true,"why":"short learner answer (generated, prompt v1)"}
-{"card_id":"peptides-each-what-4","typed":"Thymosin beta-4, which helps repair tissue","expected":true,"why":"short learner answer (generated, prompt v1)"}
-{"card_id":"peptides-each-what-5","typed":"A long-lasting version of GHRH that aims to bring growth hormone release back to a younger pattern","expected":true,"why":"short learner answer (generated, prompt v1)"}
-{"card_id":"peptides-each-what-7","typed":"A peptide made from mitochondrial DNA that helps control metabolism","expected":true,"why":"short learner answer (generated, prompt v1)"}
-{"card_id":"peptides-each-what-8","typed":"It steadies the mitochondrial membranes, so they make more ATP and there's less oxidative stress","expected":true,"why":"short learner answer (generated, prompt v1)"}
-{"card_id":"peptides-each-what-9","typed":"A four-amino-acid peptide from pineal gland extract, aimed at telomeres","expected":true,"why":"short learner answer (generated, prompt v1)"}
-{"card_id":"peptides-each-what-10","typed":"A lab-made peptide based on a piece of ACTH, developed in Russia","expected":true,"why":"short learner answer (generated, prompt v1)"}
-{"card_id":"peptides-each-what-11","typed":"Russia: Semax for stroke and neurological conditions, Selank for mild anxiety","expected":true,"why":"short learner answer (generated, prompt v1)"}
-{"card_id":"peptides-each-what-12","typed":"A short anti-inflammatory peptide taken from the hormone alpha-MSH","expected":true,"why":"short learner answer (generated, prompt v1)"}
-{"card_id":"peptides-each-what-13","typed":"No, the FDA and similar regulators haven't approved them for those uses","expected":true,"why":"short learner answer (generated, prompt v1)"}
-{"card_id":"physical-activity-how-sure-1","typed":"Around 20 to 30% higher","expected":true,"why":"short learner answer (generated, prompt v1)"}
-{"card_id":"physical-activity-how-sure-2","typed":"Deaths from heart and circulation disease","expected":true,"why":"short learner answer (generated, prompt v1)"}
-{"card_id":"physical-activity-how-sure-3","typed":"Nearly a third","expected":true,"why":"short learner answer (generated, prompt v1)"}
-{"card_id":"physical-activity-how-1","typed":"Doing some activity beats doing none","expected":true,"why":"short learner answer (generated, prompt v1)"}
-{"card_id":"pipeline-bets-how-1","typed":"It's quicker and much cheaper, with a better payoff, than proving a brand-new compound.","expected":true,"why":"short learner answer (generated, prompt v1)"}
-{"card_id":"pipeline-bets-how-2","typed":"Insurers won't pay for an unapproved treatment, so drug makers can't build a profitable business around it.","expected":true,"why":"short learner answer (generated, prompt v1)"}
-{"card_id":"pipeline-bets-what-1","typed":"Metformin, and whether it lowers how often people get chronic diseases.","expected":true,"why":"short learner answer (generated, prompt v1)"}
-{"card_id":"plasma-exchange-what-1","typed":"The plasma gets split from the blood cells, swapped for fluids or IVIG, and the cells go back into the patient.","expected":true,"why":"short learner answer (generated, prompt v1)"}
-{"card_id":"protein-clocks-how-1","typed":"The diseased organ tends to look biologically older than normal.","expected":true,"why":"short learner answer (generated, prompt v1)"}
-{"card_id":"protein-clocks-what-1","typed":"How much older or younger someone's biology looks compared with people their own age.","expected":true,"why":"short learner answer (generated, prompt v1)"}
-{"card_id":"rapamycin-how-sure-3","typed":"Very little human data; the benefits mostly come from animal studies.","expected":true,"why":"short learner answer (generated, prompt v1)"}
-{"card_id":"rapamycin-catch-1","typed":"The compounded rapamycin was absorbed poorly, giving only about a third of the blood levels of the commercial drug.","expected":true,"why":"short learner answer (generated, prompt v1)"}
-{"card_id":"rapamycin-what-3","typed":"Worries about immunosuppression, high cholesterol/blood fats and high blood sugar.","expected":true,"why":"short learner answer (generated, prompt v1)"}
-{"card_id":"rapamycin-how-1","typed":"Slower protein production may help keep proteins in balance (proteostasis), which breaks down with age.","expected":true,"why":"short learner answer (generated, prompt v1)"}
-{"card_id":"reprogramming-what-1","typed":"Briefly turning on OSKM and then stopping before cells fully reprogram, so they go back to being their normal cell type.","expected":true,"why":"short learner answer (generated, prompt v1)"}
-{"card_id":"reprogramming-how-1","typed":"Wiping a cell's specialised programs might also wipe the marks of ageing along with them.","expected":true,"why":"short learner answer (generated, prompt v1)"}
-{"card_id":"reprogramming-how-2","typed":"It makes old tissue repair new damage as well as young tissue does.","expected":true,"why":"short learner answer (generated, prompt v1)"}
-{"card_id":"reprogramming-how-3","typed":"So the cells can turn back into their normal specialised type instead of staying de-differentiated.","expected":true,"why":"short learner answer (generated, prompt v1)"}
-{"card_id":"reprogramming-how-4","typed":"By adding four transcription factors: OCT4, SOX2, KLF4 and MYC.","expected":true,"why":"short learner answer (generated, prompt v1)"}
-{"card_id":"reprogramming-what-2","typed":"It shuts down the cell's identity program, so the cell loses its specialised identity and becomes flexible.","expected":true,"why":"short learner answer (generated, prompt v1)"}
-{"card_id":"reprogramming-what-3","typed":"So the cells can re-differentiate and regain their original identity.","expected":true,"why":"short learner answer (generated, prompt v1)"}
-{"card_id":"wearable-metrics-how-1","typed":"Good at rest, but it gets less accurate once you're moving or exercising.","expected":true,"why":"short learner answer (generated, prompt v1)"}
-{"card_id":"wearable-metrics-what-1","typed":"Around 3% either way, whatever the brand.","expected":true,"why":"short learner answer (generated, prompt v1)"}
-{"card_id":"wearable-metrics-what-2","typed":"They tend to overestimate it.","expected":true,"why":"short learner answer (generated, prompt v1)"}
-{"card_id":"why-we-age-how-1","typed":"Natural selection gets weaker as we get older, so harmful effects late in life don't get removed.","expected":true,"why":"short learner answer (generated, prompt v1)"}
-{"card_id":"why-we-age-what-3","typed":"It isn't programmed.","expected":true,"why":"short learner answer (generated, prompt v1)"}
-{"card_id":"why-we-age-how-2","typed":"Genes affect how well the body maintains and repairs itself, mostly through metabolism, not a fixed clock.","expected":true,"why":"short learner answer (generated, prompt v1)"}
-{"card_id":"young-blood-what-1","typed":"Better memory and thinking","expected":true,"why":"short learner answer (generated, prompt v1)"}
-{"card_id":"young-blood-how-1","typed":"Senescence markers go down in old mice given young blood, but go up in young mice given old blood.","expected":true,"why":"short learner answer (generated, prompt v1)"}
-{"card_id":"young-blood-how-sure-1","typed":"The young mice started showing signs of aging within a few days, which suggests old blood has factors that drive aging.","expected":true,"why":"short learner answer (generated, prompt v1)"}
-{"card_id":"cgm-what-1","typed":"Diabetics, i.e. people with diabetes","expected":true,"why":"short learner answer (generated, prompt v2)"}
-{"card_id":"dexa-what-1","typed":"Sarcopenia, the age-related loss of muscle mass","expected":true,"why":"short learner answer (generated, prompt v2)"}
-{"card_id":"epigenetic-clocks-how-1","typed":"By comparing clock age with actual age: if the clock reads higher, they're biologically older; if lower, younger.","expected":true,"why":"short learner answer (generated, prompt v2)"}
-{"card_id":"epigenetic-clocks-what-2","typed":"PhenoAge and GrimAge (smoking and cardiovascular risk).","expected":true,"why":"short learner answer (generated, prompt v2)"}
-{"card_id":"evidence-grades-what-4","typed":"Whether the studies are too imprecise (wide confidence intervals)","expected":true,"why":"short learner answer (generated, prompt v2)"}
-{"card_id":"glp1-longevity-how-1","typed":"Hunger (eating less)","expected":true,"why":"short learner answer (generated, prompt v2)"}
-{"card_id":"gompertz-what-2","typed":"Roughly 8 years, staying steady","expected":true,"why":"short learner answer (generated, prompt v2)"}
-{"card_id":"hm-telomeres-name","typed":"Telomere wearing down (attrition)","expected":true,"why":"short learner answer (generated, prompt v2)"}
-{"card_id":"hm-autophagy-name","typed":"Loss of the cell's autophagy (self-recycling) function","expected":true,"why":"short learner answer (generated, prompt v2)"}
-{"card_id":"hm-nutrient-name","typed":"Nutrient sensing going wrong (deregulated nutrient sensing)","expected":true,"why":"short learner answer (generated, prompt v2)"}
-{"card_id":"hm-nutrient-how","typed":"With plenty of food and low stress it builds and grows; with shortage or stress it turns on defence and repair.","expected":true,"why":"short learner answer (generated, prompt v2)"}
-{"card_id":"hm-senescence-name","typed":"Cells stop dividing but stay alive, called senescence","expected":true,"why":"short learner answer (generated, prompt v2)"}
-{"card_id":"hm-stemcells-name","typed":"Stem cells running out (stem cell depletion)","expected":true,"why":"short learner answer (generated, prompt v2)"}
-{"card_id":"hm-il6-marker","typed":"Interleukin 6, a protein that rises with inflammation","expected":true,"why":"short learner answer (generated, prompt v2)"}
-{"card_id":"hm-dysbiosis-name","typed":"Gut dysbiosis (an imbalance in the gut microbiome)","expected":true,"why":"short learner answer (generated, prompt v2)"}
-{"card_id":"hrt-what-1","typed":"Symptomatic women under 60, or within 10 years of menopause, with no breast cancer or heart disease.","expected":true,"why":"short learner answer (generated, prompt v2)"}
-{"card_id":"metformin-connect-1","typed":"AMP-activated protein kinase","expected":true,"why":"short learner answer (generated, prompt v2)"}
-{"card_id":"mtor-how-1","typed":"The cell's self-eating recycling process, called autophagy","expected":true,"why":"short learner answer (generated, prompt v2)"}
-{"card_id":"nad-boosters-connect-1","typed":"The sirtuins (SIRT1 to SIRT7)","expected":true,"why":"short learner answer (generated, prompt v2)"}
-{"card_id":"off-label-newer-how-1","typed":"Strong lifespan and healthspan gains in rodents, plus good human evidence of healthier ageing and fewer deaths.","expected":true,"why":"short learner answer (generated, prompt v2)"}
-{"card_id":"omega3-how-1","typed":"Benefits show up in high-risk people on big doses; no benefit in low-risk or already-replete people on smaller doses.","expected":true,"why":"short learner answer (generated, prompt v2)"}
-{"card_id":"peptide-what-what-4","typed":"GLP-1 (glucagon-like peptide-1)","expected":true,"why":"short learner answer (generated, prompt v2)"}
-{"card_id":"peptides-each-what-6","typed":"The ghrelin (GHS) receptor","expected":true,"why":"short learner answer (generated, prompt v2)"}
-{"card_id":"rapamycin-what-1","typed":"mTOR complex 1","expected":true,"why":"short learner answer (generated, prompt v2)"}
-{"card_id":"resveratrol-how-sure-1","typed":"No, the clinical evidence isn't conclusive enough to recommend it anywhere in healthcare.","expected":true,"why":"short learner answer (generated, prompt v2)"}
-{"card_id":"resveratrol-how-sure-2","typed":"Most trials were small and short, and few tracked real patient health outcomes.","expected":true,"why":"short learner answer (generated, prompt v2)"}
-{"card_id":"resveratrol-what-1","typed":"A natural plant polyphenol.","expected":true,"why":"short learner answer (generated, prompt v2)"}
-{"card_id":"senolytics-how-1","typed":"Senescent cells need weeks to build back up after being cleared.","expected":true,"why":"short learner answer (generated, prompt v2)"}
-{"card_id":"senolytics-how-sure-1","typed":"They made the old mice live longer.","expected":true,"why":"short learner answer (generated, prompt v2)"}
-{"card_id":"senolytics-catch-2","typed":"The short- and long-term side effects of clearing senescent cells aren't fully known yet.","expected":true,"why":"short learner answer (generated, prompt v2)"}
-{"card_id":"senolytics-what-1","typed":"Suppressing the SASP to slow ageing.","expected":true,"why":"short learner answer (generated, prompt v2)"}
-{"card_id":"senolytics-what-2","typed":"Small compounds that selectively kill senescent cells.","expected":true,"why":"short learner answer (generated, prompt v2)"}
-{"card_id":"senolytics-what-3","typed":"It acts as a senotherapeutic, targeting senescent cells in both mice and human tissue.","expected":true,"why":"short learner answer (generated, prompt v2)"}
-{"card_id":"sirtuins-nad-how-1","typed":"It helps protect against DNA damage","expected":true,"why":"short learner answer (generated, prompt v2)"}
-{"card_id":"sirtuins-nad-what-4","typed":"Mice become less frail and live longer, males and females alike","expected":true,"why":"short learner answer (generated, prompt v2)"}
-{"card_id":"sirtuins-nad-what-1","typed":"A key coenzyme for redox reactions, also used in cell signaling, DNA repair and epigenetic changes","expected":true,"why":"short learner answer (generated, prompt v2)"}
-{"card_id":"sleep-what-1","typed":"Between 7 and 9 hours","expected":true,"why":"short learner answer (generated, prompt v2)"}
-{"card_id":"sleep-how-1","typed":"Those sleeping under 7 hours may have more health problems than those getting 7 or more.","expected":true,"why":"short learner answer (generated, prompt v2)"}
-{"card_id":"social-other-how-1","typed":"Heavy drinking, whether in binges or ongoing heavy use","expected":true,"why":"short learner answer (generated, prompt v2)"}
-{"card_id":"social-other-how-2","typed":"Total amount drunk and the drinking pattern, like how often and heavy episodes","expected":true,"why":"short learner answer (generated, prompt v2)"}
-{"card_id":"social-other-how-3","typed":"It lowers inflammation","expected":true,"why":"short learner answer (generated, prompt v2)"}
-{"card_id":"statins-lipids-how-1","typed":"LDL and similar cholesterol-rich particles get trapped and build up in the artery's inner lining.","expected":true,"why":"short learner answer (generated, prompt v2)"}
-{"card_id":"statins-lipids-what-1","typed":"A cause, not just a risk marker.","expected":true,"why":"short learner answer (generated, prompt v2)"}
-{"card_id":"statins-lipids-what-3","typed":"How long you're exposed to it, i.e. the years it stays high.","expected":true,"why":"short learner answer (generated, prompt v2)"}
-{"card_id":"statins-lipids-what-4","typed":"A cause.","expected":true,"why":"short learner answer (generated, prompt v2)"}
-{"card_id":"statins-lipids-what-5","typed":"At least once, ideally with the first cholesterol test.","expected":true,"why":"short learner answer (generated, prompt v2)"}
-{"card_id":"stem-cells-exosomes-how-1","typed":"They cite animal studies as proof the treatment works.","expected":true,"why":"short learner answer (generated, prompt v2)"}
-{"card_id":"study-types-what-1","typed":"Systematic reviews and meta-analyses sit at the top.","expected":true,"why":"short learner answer (generated, prompt v2)"}
-{"card_id":"study-types-how-1","typed":"Observational studies are more prone to bias, so pooling them is less reliable than pooling low-bias randomised trials.","expected":true,"why":"short learner answer (generated, prompt v2)"}
-{"card_id":"supplements-other-what-1","typed":"Autophagy, the cell's self-recycling","expected":true,"why":"short learner answer (generated, prompt v2)"}
-{"card_id":"supplements-other-what-2","typed":"A Krebs cycle metabolite made in the body; it drops as you age","expected":true,"why":"short learner answer (generated, prompt v2)"}
-{"card_id":"supplements-other-what-3","typed":"Glycine plus NAC; it corrects low glutathione","expected":true,"why":"short learner answer (generated, prompt v2)"}
-{"card_id":"supplements-other-what-4","typed":"Their bodies synthesize less because they lack glycine and cysteine","expected":true,"why":"short learner answer (generated, prompt v2)"}
-{"card_id":"supplements-other-what-5","typed":"GSK-3","expected":true,"why":"short learner answer (generated, prompt v2)"}
-{"card_id":"tame-what-1","typed":"How long until someone gets any one of five age-related diseases (including heart attack, stroke, cancer) or dies.","expected":true,"why":"short learner answer (generated, prompt v2)"}
-{"card_id":"tame-what-2","typed":"That aging itself can count as a condition doctors treat with a drug.","expected":true,"why":"short learner answer (generated, prompt v2)"}
-{"card_id":"tame-how-2","typed":"Metformin works on many organs in many ways, so one disease endpoint doesn't capture its effects.","expected":true,"why":"short learner answer (generated, prompt v2)"}
-{"card_id":"taurine-how-1","typed":"Not very consistent. Results are mixed, with some studies showing a benefit and others showing none.","expected":true,"why":"short learner answer (generated, prompt v2)"}
-{"card_id":"triad-dogs-what-1","typed":"To test if small, occasional doses of rapamycin help dogs live longer","expected":true,"why":"short learner answer (generated, prompt v2)"}
-{"card_id":"triad-dogs-how-1","typed":"Dogs age several times faster than humans, so results come sooner and cost less","expected":true,"why":"short learner answer (generated, prompt v2)"}
-{"card_id":"trt-what-1","typed":"Low testosterone (male hypogonadism)","expected":true,"why":"short learner answer (generated, prompt v2)"}
-{"card_id":"urolithin-a-what-1","typed":"A byproduct gut bacteria produce when they break down ellagitannins from food.","expected":true,"why":"short learner answer (generated, prompt v2)"}
-{"card_id":"urolithin-a-how-1","typed":"It triggers mitophagy, clearing damaged mitochondria, and makes the remaining ones work better.","expected":true,"why":"short learner answer (generated, prompt v2)"}
-{"card_id":"urolithin-a-how-2","typed":"Gut production varies a lot between people, so a supplement gives steadier levels in the body.","expected":true,"why":"short learner answer (generated, prompt v2)"}
-{"card_id":"urolithin-a-how-3","typed":"Only loosely: results fit the mechanism but varied between trials and weren't pooled, so it isn't proven.","expected":true,"why":"short learner answer (generated, prompt v2)"}
-{"card_id":"vitamin-d-how-1","typed":"The skin, when it's hit by sunlight's UVB rays.","expected":true,"why":"short learner answer (generated, prompt v2)"}
-{"card_id":"vitamin-d-how-sure-1","typed":"Nursing home residents, with calcium added. Vitamin D by itself didn't work.","expected":true,"why":"short learner answer (generated, prompt v2)"}
-{"card_id":"vitamin-d-how-sure-2","typed":"Participants probably already had enough vitamin D, so the results may not apply to people who are deficient.","expected":true,"why":"short learner answer (generated, prompt v2)"}
-{"card_id":"why-we-age-what-1","typed":"A gene that boosts early-life fitness but causes harm in old age, and selection is too weak late in life to remove it.","expected":true,"why":"short learner answer (generated, prompt v2)"}
-{"card_id":"young-blood-what-2","typed":"Growth differentiation factor 11 (GDF11)","expected":true,"why":"short learner answer (generated, prompt v2)"}
-{"card_id":"hallmarks-genomic-instability-what-3","typed":"Genomic instability, from accumulated DNA damage","expected":true,"why":"short learner answer (generated, prompt v2)"}
-{"card_id":"hallmarks-proteostasis-autophagy-and-nutrient-sensing-what-1","typed":"How cells keep their proteins folded and working; losing it lets faulty, clumped proteins pile up.","expected":true,"why":"short learner answer (generated, prompt v2)"}
-{"card_id":"hm-epigenetic-name","typed":"The epigenetic hallmark of aging","expected":true,"why":"short learner answer (generated, prompt v2)"}
-{"card_id":"itp-what-3","typed":"The diabetes drug acarbose","expected":true,"why":"short learner answer (generated, prompt v2)"}
-{"card_id":"peptide-what-what-3","typed":"It was insulin.","expected":true,"why":"short learner answer (generated, prompt v2)"}
-{"card_id":"rapamycin-how-sure-1","typed":"Lab mice","expected":true,"why":"short learner answer (generated, prompt v2)"}
-{"card_id":"reprogramming-how-5","typed":"Cells briefly lose their specialised identity, take on stem-like traits, then mature into specialised cells again.","expected":true,"why":"short learner answer (generated, prompt v2)"}
-{"card_id":"statins-lipids-what-2","typed":"The liver enzyme HMG-CoA reductase, which makes cholesterol","expected":true,"why":"short learner answer (generated, prompt v2)"}
-{"card_id":"study-types-what-2","typed":"Human trials testing the treatment (clinical studies)","expected":true,"why":"short learner answer (generated, prompt v2)"}
-{"card_id":"trt-how-1","typed":"It boosts red blood cell making, so blood gets thicker, which raises the risk of clots like DVT or pulmonary embolism.","expected":true,"why":"short learner answer (generated, prompt v2)"}
+{"card_id":"ampk-what-1","typed":"How much energy the cell has available","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":"8b18e7469757"}
+{"card_id":"ampk-how-1","typed":"If switching on AMPK is really how metformin mainly works","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":"df0d8dc75db9"}
+{"card_id":"biomarkers-surrogates-what-1","typed":"An easier-to-measure outcome used in place of the one that really matters, like death.","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":"83ade6e50958"}
+{"card_id":"biomarkers-surrogates-what-2","typed":"Testing whether a drug's effect on the marker reliably predicts its effect on the real outcome.","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":"17b94502f2ab"}
+{"card_id":"biomarkers-surrogates-how-1","typed":"Indirectness: it doesn't measure what patients actually care about.","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":"28b702b95826"}
+{"card_id":"blood-markers-what-1","typed":"If your body looks biologically older or younger than your age predicts","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":"bb4853c012d6"}
+{"card_id":"blood-markers-how-1","typed":"It goes up as the number of diseases goes up","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":"524e45f826f8"}
+{"card_id":"blood-markers-how-2","typed":"Probably ageing itself, not just illness, picked up before disease appears","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":"1ebd7019860e"}
+{"card_id":"blood-markers-what-2","typed":"The total cholesterol carried in LDL particles, not the particle count","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":"0596e5fc2fb4"}
+{"card_id":"blood-markers-what-3","typed":"How many LDL particles there are","expected":true,"why":"short learner answer (generated, prompt v1)","written_for":""}
+{"card_id":"blood-markers-what-4","typed":"Lipoprotein(a), or Lp(a)","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":"c650738baca8"}
+{"card_id":"cgm-how-1","typed":"Sugar levels in the fluid just under the skin, which closely follow blood glucose.","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":"fc14af828dfc"}
+{"card_id":"clock-reliability-how-3","typed":"They only show up late in life, so they don't pick up ageing's early changes in younger people.","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":"5aad3ec4ac18"}
+{"card_id":"clock-reliability-catch-1","typed":"It's unclear if the changes are real damage or the body trying to cope with it.","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":"99ae5b74f1b1"}
+{"card_id":"creatine-how-1","typed":"It helps older adults build more muscle from lifting; the evidence is strong, with three meta-analyses backing it.","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":"629f52332082"}
+{"card_id":"dexa-what-2","typed":"Very little; it's a low-dose scan, only a few microsieverts","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":"87fa57280dad"}
+{"card_id":"dexa-how-1","typed":"BMI can't tell fat from muscle, but DXA measures body fat directly, like percent fat.","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":"5cf7eea21893"}
+{"card_id":"diet-cr-fasting-what-1","typed":"Cutting your calorie intake while still getting all the nutrients you need","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":"fe65621b46ac"}
+{"card_id":"diet-cr-fasting-what-2","typed":"Eating all your daily food within a set window of roughly 6 to 8 hours","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":"47e5e52e1dd7"}
+{"card_id":"diet-cr-fasting-how-1","typed":"It cuts calories by skipping whole meals, not shrinking each meal","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":"2b4672453806"}
+{"card_id":"diet-cr-fasting-how-2","typed":"When liver glycogen is used up and the body starts burning fat and making ketones","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":"8ee86e387597"}
+{"card_id":"diet-cr-fasting-what-3","typed":"Eating fewer calories over time but still getting enough vitamins, minerals and macros","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":"d0b9c1b8ff8d"}
+{"card_id":"diet-cr-fasting-what-4","typed":"AMPK is activated, mTOR is shut off, and that triggers autophagy","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":"79c20846bfc9"}
+{"card_id":"epigenetic-clocks-how-sure-1","typed":"They're more likely to get age-related illnesses and die early, including from heart disease.","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":"ab15a6b04a48"}
+{"card_id":"epigenetic-clocks-catch-1","typed":"Pretty weak, the effect sizes are small.","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":"ac30753cb8da"}
+{"card_id":"epigenetic-clocks-what-1","typed":"How much DNA is methylated (percent methylation) at particular CpG sites.","expected":true,"why":"short learner answer (generated, prompt v1)","written_for":""}
+{"card_id":"epigenetic-clocks-how-2","typed":"They were found using data and statistics, with no biology assumed up front.","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":"1a69a15d6106"}
+{"card_id":"evidence-grades-how-2","typed":"Without random assignment, confounding and selection bias can distort the results.","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":"a15aae940d97"}
+{"card_id":"evidence-grades-what-1","typed":"4 levels: high, moderate, low and very low.","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":"affa8259601e"}
+{"card_id":"evidence-grades-what-3","typed":"How confident you can be that the estimated effect is close to the true effect.","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":"0725cd04736e"}
+{"card_id":"exercise-what-1","typed":"Very strongly; higher fitness goes with lower death and disease risk across the board.","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":"46c701c937ab"}
+{"card_id":"exercise-what-2","typed":"Around 50% lower risk of death from any cause.","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":"0afab86afcdb"}
+{"card_id":"full-body-mri-what-1","typed":"When one chance finding sets off a run of extra tests and treatments, which can be needless and carry their own harms.","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":"c57d05c40212"}
+{"card_id":"full-body-mri-how-2","typed":"Because catching and treating a cancer early doesn't always lead to a better outcome for the patient.","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":"1c1df6929eb4"}
+{"card_id":"genetics-how-1","typed":"Lifestyle counts most until your 70s or so; after that genes matter more and more.","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":"32e0f68d7f29"}
+{"card_id":"genetics-how-2","typed":"Several genes, some not yet found, likely work together instead of one gene doing it.","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":"1adc4d6ad2f1"}
+{"card_id":"genetics-what-1","typed":"Around 25%, so about a quarter.","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":"7e10b846a328"}
+{"card_id":"geroscience-what-1","typed":"Targeting ageing itself could stop or ease many chronic diseases at once.","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":"678dd73e3992"}
+{"card_id":"geroscience-how-1","typed":"Ageing isn't officially classed as a disease, and regulators only approve drugs for diseases.","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":"715690dadb01"}
+{"card_id":"gh-dhea-how-1","typed":"It drops progressively as people get older, just like the growth hormone/IGF-1 axis.","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":"a53a00e8a8d7"}
+{"card_id":"glp1-longevity-how-sure-1","typed":"Overweight or obese people with heart disease but no diabetes","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":"13cbd8c70434"}
+{"card_id":"glp1-what-how-2","typed":"They slow down how quickly food leaves the stomach.","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":"59ba274cdb41"}
+{"card_id":"glp1-what-what-1","typed":"GIP receptor","expected":true,"why":"short learner answer (generated, prompt v1)","written_for":""}
+{"card_id":"gompertz-what-1","typed":"Death rates go up by a constant percentage each year of age, so they climb exponentially.","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":"ba0369c6b6e3"}
+{"card_id":"gompertz-how-1","typed":"Evolution never selected for keeping the body in good shape at old ages, so things break down.","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":"8e866846c0e3"}
+{"card_id":"gompertz-how-2","typed":"Centenarians tend to have less disability and illness late in life.","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":"14d798efed48"}
+{"card_id":"hallmarks-altered-intercellular-communication-what-1","typed":"Tissue fibrosis, where tissue stiffens and scars","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":"53c953f48abd"}
+{"card_id":"hallmarks-altered-intercellular-communication-how-2","typed":"The brain regulates ageing in other organs, so changing it there affects the whole body's lifespan.","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":"7c9027b3003f"}
+{"card_id":"hallmarks-altered-intercellular-communication-what-2","typed":"They bring back the old mice's ability to repair and renew their tissues.","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":"a806d87e96ac"}
+{"card_id":"hallmarks-cellular-senescence-how-1","typed":"They secrete cytokines and other pro-inflammatory factors (the SASP).","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":"c0b8fbb24799"}
+{"card_id":"hallmarks-chronic-inflammation-how-1","typed":"It shut down IL-1β, a key inflammation messenger.","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":"107c68711049"}
+{"card_id":"hallmarks-communication-inflammation-and-dysbiosis-how-sure-2","typed":"In mice, germ-free young mice given old mice's gut microbes developed inflammation.","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":"fa8822310d45"}
+{"card_id":"hallmarks-disabled-macroautophagy-how-1","typed":"Worn-out or damaged mitochondria","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":"1246e1edd9de"}
+{"card_id":"hallmarks-epigenetic-alterations-how-1","typed":"They change methylation and histone marks on genes, which can make epigenetic clocks run faster.","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":"2165416efa90"}
+{"card_id":"hallmarks-genome-telomeres-and-epigenetics-how-sure-1","typed":"Shorter telomeres make mice die sooner; longer telomeres let them live longer.","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":"662f574ba294"}
+{"card_id":"hallmarks-genome-telomeres-and-epigenetics-catch-1","typed":"Weak. They're linked to ageing, but nobody has shown they cause it.","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":"db9bc2e93c53"}
+{"card_id":"hallmarks-genome-telomeres-and-epigenetics-what-1","typed":"They use methylation at certain DNA sites to predict age and the risk of dying.","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":"ed0bdddf6a15"}
+{"card_id":"hallmarks-genomic-instability-how-1","typed":"They get less efficient, so DNA damage builds up over time.","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":"6cb90754319b"}
+{"card_id":"hallmarks-genomic-instability-how-3","typed":"It stops stem cells renewing tissue or exhausts them, which drives ageing and age-related disease.","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":"be4e26dcb961"}
+{"card_id":"hallmarks-genomic-instability-how-4","typed":"It makes mice age faster, and it's behind human progeroid (early-ageing) syndromes.","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":"3a72ac44d946"}
+{"card_id":"hallmarks-genomic-instability-what-1","typed":"Inversely: species with faster mutation rates live shorter lives.","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":"112c786c042c"}
+{"card_id":"hallmarks-loss-of-proteostasis-how-1","typed":"The unfolded protein response to stress from misfolded proteins","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":"da07a8b23e1e"}
+{"card_id":"hallmarks-mitochondria-senescence-and-stem-cells-how-2","typed":"It drives ongoing inflammation and gradually worsening tissue scarring.","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":"49814f43010a"}
+{"card_id":"hallmarks-mitochondria-senescence-and-stem-cells-how-sure-1","typed":"In naturally aged mice, removing senescent cells by genes or drugs gave them longer, healthier lives.","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":"3053e037b496"}
+{"card_id":"hallmarks-mitochondrial-dysfunction-what-1","typed":"They make more ROS.","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":"7110109bb6fa"}
+{"card_id":"hallmarks-mitochondrial-dysfunction-what-3","typed":"People with Barth syndrome.","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":"06bc5044bbfa"}
+{"card_id":"hallmarks-proteostasis-autophagy-and-nutrient-sensing-how-sure-1","typed":"Lab animals like mice and other model organisms","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":"6ef386756435"}
+{"card_id":"hallmarks-stem-cell-exhaustion-how-1","typed":"The cell regains its original type, but the age-related changes erased during reprogramming don't come back.","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":"d0b5114f1d73"}
+{"card_id":"hm-what-counts","typed":"It appears as we age, speeding it up in experiments hastens ageing, and targeting it could slow, halt or reverse ageing.","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":"1755d1e506f3"}
+{"card_id":"hm-telomeres-why","typed":"Because most body cells don't switch on telomerase, so nothing rebuilds the telomeres.","expected":true,"why":"short learner answer (generated, prompt v1)","written_for":""}
+{"card_id":"hm-autophagy-how","typed":"It engulfs junk in membrane bubbles that join with lysosomes, where it's digested.","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":"16d6152663ff"}
+{"card_id":"hm-inflammaging-term","typed":"Ongoing low-grade inflammation throughout the body that builds up with age.","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":"47f9019065c7"}
+{"card_id":"hbot-how-1","typed":"It boosts oxygen a lot in blood and tissues, even without haemoglobin.","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":"6daece73ec91"}
+{"card_id":"healthspan-what-1","typed":"Lifespan is how long you live in total; healthspan is how many of those years you're disease-free.","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":"13abb152211f"}
+{"card_id":"healthspan-how-sure-1","typed":"Roughly 9 years.","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":"ee5b6fcc7295"}
+{"card_id":"healthspan-catch-1","typed":"People would just spend extra years sick, so the gap gets bigger.","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":"b37fe797f132"}
+{"card_id":"healthspan-what-3","typed":"It's gone up about 30 years, but healthy years haven't kept up.","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":"e1e3e214c7c0"}
+{"card_id":"healthspan-what-4","typed":"Frailty is when several body systems decline together, making a person more vulnerable.","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":"6b9f1e0f1f93"}
+{"card_id":"healthspan-what-5","typed":"Cut down how long and how bad the sickness is in the final years of life.","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":"8532bef9769f"}
+{"card_id":"heart-scans-what-1","typed":"How much calcified plaque has built up in the heart's arteries","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":"949693a86311"}
+{"card_id":"heart-scans-what-2","typed":"Soft plaque too, not just the calcified kind","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":"c1cd5c4acbe3"}
+{"card_id":"heart-scans-how-1","typed":"A zero score means you can reasonably skip the statin for now and rescan in 3 to 5 years","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":"0ea7a55d74c2"}
+{"card_id":"heart-scans-how-2","typed":"It only picks up calcified plaque, so purely soft plaque is missed, which happens more in young people","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":"a5ce63c004c8"}
+{"card_id":"hrt-how-2","typed":"It's safer for healthy women who are under 60 or within 10 years of menopause; there, benefits usually beat the risks.","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":"adc9e215942c"}
+{"card_id":"insulin-igf1-how-2","typed":"It helps growth when you're young but starts speeding ageing in adults.","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":"a674a744f083"}
+{"card_id":"insulin-igf1-what-1","typed":"It makes them live longer.","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":"f8fd35d0f55c"}
+{"card_id":"insulin-igf1-what-3","typed":"IGF1 is highest in the teens (second decade), then it steadily falls as you age.","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":"db7f8351fa07"}
+{"card_id":"intrinsic-capacity-what-1","typed":"Everything physical and mental a person can use, like walking, thinking, seeing, hearing and memory.","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":"b04e6bdc5704"}
+{"card_id":"intrinsic-capacity-what-3","typed":"Building and keeping the abilities that let people live well as they get older.","expected":true,"why":"short learner answer (generated, prompt v1)","written_for":""}
+{"card_id":"intrinsic-capacity-how-1","typed":"The environment around them, and how it interacts with their abilities.","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":"549ac8825d8f"}
+{"card_id":"itp-what-1","typed":"It extends lifespan in males and females, while the other treatments work in only one sex.","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":"bef44350d396"}
+{"card_id":"itp-what-2","typed":"It still extended lifespan when mice only got it late in life, around 19 months.","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":"154d4245ca70"}
+{"card_id":"itp-how-2","typed":"Many different labs got the same result, using different mouse strains and dosing regimens.","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":"d13564bae411"}
+{"card_id":"itp-how-3","typed":"It was the first proof that a drug could significantly extend a mammal's lifespan.","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":"fba485b4299a"}
+{"card_id":"metformin-what-1","typed":"Type 2 diabetes, to lower blood sugar","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":"28bf5982e83c"}
+{"card_id":"metformin-how-sure-1","typed":"It made no difference to death rates, whether from any cause, heart disease or cancer.","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":"a19586709abc"}
+{"card_id":"metformin-how-1","typed":"It reduces inflammation","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":"9f099f95d3d9"}
+{"card_id":"more-markers-how-1","typed":"It causes worry and leads to follow-up tests or procedures that can themselves be risky.","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":"3fc8df3982f6"}
+{"card_id":"mtor-how-2","typed":"Nutrients, growth factors and how much energy the cell has","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":"7f989f520e5f"}
+{"card_id":"mtor-how-4","typed":"It's shown to block cells from growing and multiplying.","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":"0bc5b046d197"}
+{"card_id":"mtor-what-1","typed":"A master regulator of the cell's response","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":"1a47ad4602fe"}
+{"card_id":"nad-boosters-catch-1","typed":"It didn't show real health or fitness benefits in those groups.","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":"01b22144dadf"}
+{"card_id":"nad-boosters-catch-2","typed":"It made senescent cells signal in ways that pushed cancer to progress.","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":"7d71353b13de"}
+{"card_id":"nad-boosters-what-1","typed":"They're vitamin B3 forms the body converts into NAD.","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":"28235cdc63cb"}
+{"card_id":"nad-boosters-what-2","typed":"They were safe, with no toxicity, and raised NAD levels.","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":"a245ec4ea19a"}
+{"card_id":"off-label-newer-what-1","typed":"People with heart failure","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":"bbd96144116e"}
+{"card_id":"omega3-how-sure-1","typed":"It didn't lower major cardiovascular events; the trial came out null.","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":"2455caaa6cf6"}
+{"card_id":"omega3-how-sure-2","typed":"It found no effect on its prespecified clinical outcomes.","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":"cd6a1e54796d"}
+{"card_id":"pearl-what-1","typed":"No real difference; side effects were similar to placebo.","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":"052af8fc382c"}
+{"card_id":"pearl-what-2","typed":"Whether taking low-dose rapamycin now and then for 48 weeks is safe in healthy, normally ageing adults.","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":"896600d90181"}
+{"card_id":"peptide-what-what-1","typed":"A chain of amino acids in a set order","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":"35291f2b0a34"}
+{"card_id":"peptide-what-what-5","typed":"Stomach and gut enzymes would quickly digest them","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":"bcb9965cc558"}
+{"card_id":"peptide-what-what-6","typed":"They're unstable, get broken down and cleared from the body fast","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":"b8f2384665e5"}
+{"card_id":"peptides-each-what-1","typed":"A tiny natural peptide of three amino acids that carries copper, found in blood.","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":"1b528d621b06"}
+{"card_id":"peptides-each-what-2","typed":"It drops by over half, from about 200 to 80 ng/mL.","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":"d3d89411fb62"}
+{"card_id":"peptides-each-how-sure-1","typed":"Skin got thicker and denser with fewer, shallower wrinkles, in 71 women with sun-damaged skin.","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":"fe2a78568f84"}
+{"card_id":"peptides-each-what-3","typed":"A 15-amino-acid peptide first isolated from human stomach (gastric) juice.","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":"de359ce1117d"}
+{"card_id":"peptides-each-what-4","typed":"Thymosin beta-4, which matters for repairing tissue.","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":"67252c9f655d"}
+{"card_id":"peptides-each-what-5","typed":"A long-acting GHRH analog, meant to restore more youthful growth hormone release.","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":"0486044e2f37"}
+{"card_id":"peptides-each-what-7","typed":"A peptide made by mitochondrial DNA that helps regulate metabolism.","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":"d9a245902ada"}
+{"card_id":"peptides-each-what-8","typed":"The mitochondria, where it stabilizes their membranes.","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":"b98c68987db8"}
+{"card_id":"peptides-each-what-9","typed":"A four-amino-acid peptide from pineal gland extracts, aimed at telomeres.","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":"2fe92c767517"}
+{"card_id":"peptides-each-what-10","typed":"A synthetic Russian-developed peptide of seven amino acids, derived from a fragment of ACTH.","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":"c56f94ba5f2c"}
+{"card_id":"peptides-each-what-11","typed":"Semax is approved for stroke and neurological diseases; Selank for mild anxiety.","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":"d5c8a2e89054"}
+{"card_id":"peptides-each-what-12","typed":"A short anti-inflammatory peptide derived from the hormone alpha-MSH.","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":"d3641c7953a5"}
+{"card_id":"peptides-each-what-13","typed":"They're not FDA-approved (or approved by similar regulators) for those uses.","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":"d4acec872840"}
+{"card_id":"physical-activity-how-sure-1","typed":"Roughly a quarter to a third higher risk of dying (20–30%)","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":"b003c66d6d04"}
+{"card_id":"physical-activity-how-sure-2","typed":"Death from heart and circulation disease","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":"d30a791093e6"}
+{"card_id":"physical-activity-how-sure-3","typed":"Close to a third, around 31%","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":"e35642b703b1"}
+{"card_id":"physical-activity-how-1","typed":"Doing some activity is better than doing none","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":"e93574a153c7"}
+{"card_id":"pipeline-bets-how-1","typed":"It gets evidence sooner and costs much less than testing new drugs.","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":"bf549286a686"}
+{"card_id":"pipeline-bets-how-2","typed":"Insurers won't pay for unapproved uses, so there's no way to make a profit.","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":"0570aaf6d42e"}
+{"card_id":"pipeline-bets-what-1","typed":"Metformin; it looks at whether it cuts the rate of chronic diseases like age-related illness.","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":"f445f4afa241"}
+{"card_id":"plasma-exchange-what-1","typed":"Their plasma is taken out and replaced with fluid or IVIG, then the blood cells are given back.","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":"ef3bbc06d4a9"}
+{"card_id":"protein-clocks-how-1","typed":"That organ tends to show as biologically older than it should.","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":"e2222535fc58"}
+{"card_id":"protein-clocks-what-1","typed":"Your biological age measured against people your own age.","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":"4fc7f7aeb189"}
+{"card_id":"rapamycin-how-sure-3","typed":"Not much; human data on healthy ageing is thin","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":"b9587c71af2a"}
+{"card_id":"rapamycin-catch-1","typed":"The compounded version only reached about a third of the blood level of the branded pill.","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":"44fc3e237165"}
+{"card_id":"rapamycin-what-3","typed":"Worries about a weakened immune system, high cholesterol/blood fats and high blood sugar.","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":"324f8e1abd21"}
+{"card_id":"rapamycin-how-1","typed":"It could help cells keep their proteins in good working order, which gets worse with age.","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":"bbc435686fd9"}
+{"card_id":"reprogramming-what-1","typed":"Turning reprogramming on for a short time, then stopping before the cells fully change, so they revert to normal.","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":"3b0e9b922998"}
+{"card_id":"reprogramming-how-1","typed":"Losing its identity may also clear the epigenetic and gene-activity changes that come with age.","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":"efba7231a8c4"}
+{"card_id":"reprogramming-how-2","typed":"It makes old tissue heal later injuries about as well as young tissue.","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":"0df10d75c437"}
+{"card_id":"reprogramming-how-3","typed":"Switching them off lets the cells redifferentiate and regain their original identity instead of staying stem-like.","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":"a18cfe930d16"}
+{"card_id":"reprogramming-how-4","typed":"By introducing four transcription factors: OCT4, SOX2, KLF4 and MYC.","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":"af223c3cc39b"}
+{"card_id":"reprogramming-what-2","typed":"It turns down the cell's identity genes, so the cell dedifferentiates and becomes more plastic.","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":"efb8bd2dcbf8"}
+{"card_id":"reprogramming-what-3","typed":"So the cells can redifferentiate and get back their original identity rather than staying dedifferentiated.","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":"6c59fb2d43ed"}
+{"card_id":"wearable-metrics-how-1","typed":"It's reliable when you're resting but gets much less accurate once you're exercising or moving.","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":"ab4f8d7adc48"}
+{"card_id":"wearable-metrics-what-1","typed":"Roughly 3% too high or too low, whichever brand.","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":"83f55c1cc4f5"}
+{"card_id":"wearable-metrics-what-2","typed":"They tend to overestimate it, so they show more sleep than you really got.","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":"bee2e4165899"}
+{"card_id":"why-we-age-how-1","typed":"Natural selection gets weaker as we get older, so harmful mutations can build up or early-life benefits win.","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":"357ac86dede5"}
+{"card_id":"why-we-age-what-3","typed":"It isn't programmed.","expected":true,"why":"short learner answer (generated, prompt v1)","written_for":""}
+{"card_id":"why-we-age-how-2","typed":"They shape how well the body maintains and repairs itself, mostly via metabolism, not a fixed clock.","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":"9ac9dfe6a1d2"}
+{"card_id":"young-blood-what-1","typed":"Improved memory in the old mice","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":"e5cc24c80104"}
+{"card_id":"young-blood-how-1","typed":"Old mice show less senescence, young mice show more.","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":"107441d20189"}
+{"card_id":"young-blood-how-sure-1","typed":"They began ageing within days, so old blood likely carries factors that speed ageing.","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":"98ae04e5020d"}
+{"card_id":"cgm-what-1","typed":"Diabetics, i.e. people with diabetes","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":""}
+{"card_id":"dexa-what-1","typed":"Sarcopenia, the loss of muscle with ageing","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":"25043fdec540"}
+{"card_id":"epigenetic-clocks-how-1","typed":"You compare the clock's age with the person's actual age and look at the gap.","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":"c58b5c420152"}
+{"card_id":"epigenetic-clocks-what-2","typed":"PhenoAge, then GrimAge","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":"ba61f3068839"}
+{"card_id":"evidence-grades-what-4","typed":"Imprecision","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":"3a3f2ddacc53"}
+{"card_id":"glp1-longevity-how-1","typed":"Hunger (eating less)","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":""}
+{"card_id":"gompertz-what-2","typed":"Roughly every 8 years.","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":"45b731777906"}
+{"card_id":"hm-telomeres-name","typed":"Telomere wearing down (attrition)","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":""}
+{"card_id":"hm-autophagy-name","typed":"Loss of the cell's autophagy (self-recycling) function","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":""}
+{"card_id":"hm-nutrient-name","typed":"Nutrient sensing going wrong (deregulated nutrient sensing)","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":"f1a2e6b22bf7"}
+{"card_id":"hm-nutrient-how","typed":"With plenty of food it drives growth and building; under stress or scarcity it turns on cell defences.","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":"a9b23f6b3843"}
+{"card_id":"hm-senescence-name","typed":"Cells stop dividing but stay alive, called senescence","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":""}
+{"card_id":"hm-stemcells-name","typed":"Stem cells running out (stem cell depletion)","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":""}
+{"card_id":"hm-il6-marker","typed":"A greater chance of dying from any cause.","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":"59664490b7c1"}
+{"card_id":"hm-dysbiosis-name","typed":"Gut dysbiosis (an imbalance in the gut microbiome)","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":""}
+{"card_id":"hrt-what-1","typed":"Symptomatic women under 60, or within 10 years of menopause, with no breast cancer or heart disease.","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":""}
+{"card_id":"metformin-connect-1","typed":"AMP-activated protein kinase","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":""}
+{"card_id":"mtor-how-1","typed":"The cell's self-eating recycling process, called autophagy","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":""}
+{"card_id":"nad-boosters-connect-1","typed":"The sirtuins","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":"3bfda4950683"}
+{"card_id":"off-label-newer-how-1","typed":"They extended lifespan and healthspan in rodents, and in humans they showed longer healthy life and fewer deaths.","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":"0b903e90518e"}
+{"card_id":"omega3-how-1","typed":"Benefits show up in high-risk people on big doses; no benefit in low-risk or already-replete people on smaller doses.","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":""}
+{"card_id":"peptide-what-what-4","typed":"Glucagon-like peptide-1 (GLP-1)","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":"c9a6ec177c9d"}
+{"card_id":"peptides-each-what-6","typed":"The ghrelin (GHS) receptor","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":""}
+{"card_id":"rapamycin-what-1","typed":"mTORC1, a growth-signalling complex","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":"a9a284d12d99"}
+{"card_id":"resveratrol-how-sure-1","typed":"Weak; nothing conclusive enough to recommend it","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":"01c42fbdc7f9"}
+{"card_id":"resveratrol-how-sure-2","typed":"They were mostly brief and had few participants, and rarely tracked real health outcomes.","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":"80da48749394"}
+{"card_id":"resveratrol-what-1","typed":"A natural plant chemical, a type of polyphenol","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":"e9f2a2ee5bfc"}
+{"card_id":"senolytics-how-1","typed":"The cells need weeks to build back up, so doses can be spaced out.","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":"8cd23c88da16"}
+{"card_id":"senolytics-how-sure-1","typed":"They made old mice live longer, by up to 35% more remaining life.","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":"f15a63485ca8"}
+{"card_id":"senolytics-catch-2","typed":"Nobody yet knew the short- or long-term side effects of clearing those cells.","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":"d4d1a9a8a079"}
+{"card_id":"senolytics-what-1","typed":"To dampen the SASP signals from old cells and slow ageing.","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":"95dd4810df9f"}
+{"card_id":"senolytics-what-2","typed":"Drugs that selectively kill senescent cells.","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":"5488ec96d369"}
+{"card_id":"senolytics-what-3","typed":"It's a senotherapeutic: it acts on senescent cells in both mice and human tissue.","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":"79400a45511f"}
+{"card_id":"sirtuins-nad-how-1","typed":"It helps protect DNA from damage.","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":"4d48cc4c5ee4"}
+{"card_id":"sirtuins-nad-what-4","typed":"Mice engineered with more SIRT6 lived longer and were less frail, males and females.","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":"d386b9974d44"}
+{"card_id":"sirtuins-nad-what-1","typed":"A coenzyme that helps enzymes with energy (redox) reactions; also used in DNA repair and signalling.","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":"31950b621f81"}
+{"card_id":"sleep-what-1","typed":"Seven to nine hours","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":"490562f0c5c9"}
+{"card_id":"sleep-how-1","typed":"Under 7 hours","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":"5e346bd63693"}
+{"card_id":"social-other-how-1","typed":"Heavy drinking, either in big binges or steady heavy use","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":"a490b96d2b95"}
+{"card_id":"social-other-how-2","typed":"Total amount drunk and how you drink, especially how often and heavy sessions","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":"4c3eaaff2ff9"}
+{"card_id":"social-other-how-3","typed":"It can cut inflammation","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":"ee885f292f81"}
+{"card_id":"statins-lipids-how-1","typed":"Fatty LDL-type particles get stuck and pile up in the inner artery wall.","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":"334eeedeb9e3"}
+{"card_id":"statins-lipids-what-1","typed":"LDL is a direct cause of the disease, not just a warning sign.","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":"0fc93c8cfce1"}
+{"card_id":"statins-lipids-what-3","typed":"How many years LDL stays high, the total time exposed.","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":"2b3f23798dbe"}
+{"card_id":"statins-lipids-what-4","typed":"High Lp(a) is a cause of heart disease, not just linked to it.","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":"d1b6ade50cc9"}
+{"card_id":"statins-lipids-what-5","typed":"Once at least, ideally with the first cholesterol check.","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":"971dc6967f34"}
+{"card_id":"stem-cells-exosomes-how-1","typed":"They cite animal studies as evidence the treatment works.","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":"7a23d3eaa181"}
+{"card_id":"study-types-what-1","typed":"Systematic reviews and meta-analyses sit at the top.","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":"bca4bd00f2c3"}
+{"card_id":"study-types-how-1","typed":"Observational studies have a higher risk of bias, so their pooled result is less reliable than one from good trials.","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":"d384017bc639"}
+{"card_id":"supplements-other-what-1","typed":"Autophagy, where cells recycle their old damaged parts","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":"32b9c14a7f6f"}
+{"card_id":"supplements-other-what-2","typed":"A molecule made in the body's Krebs energy cycle; it drops as you age","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":"f480835151ee"}
+{"card_id":"supplements-other-what-3","typed":"Glycine plus NAC; it corrects low glutathione","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":""}
+{"card_id":"supplements-other-what-4","typed":"Their bodies make less, since glycine and cysteine are in short supply","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":"b71e0d5238eb"}
+{"card_id":"supplements-other-what-5","typed":"GSK-3","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":""}
+{"card_id":"tame-what-1","typed":"How soon someone gets a major age-related illness like heart disease, stroke or cancer, or dies","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":"ab4c27b5ac8c"}
+{"card_id":"tame-what-2","typed":"That getting older can be treated as a medical condition in its own right","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":"0d1ddf3551cf"}
+{"card_id":"tame-how-2","typed":"Metformin works on many organs and in many ways, not just one target","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":"189d221b961c"}
+{"card_id":"taurine-how-1","typed":"Not very; results are split, with some studies showing gains and others showing none.","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":"2acc6de3d7e8"}
+{"card_id":"triad-dogs-what-1","typed":"To see if small, occasional doses of rapamycin help pet dogs live longer","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":"25b3a6dcc2e4"}
+{"card_id":"triad-dogs-how-1","typed":"Dogs age roughly 7–10 times faster than humans, so results come sooner and cost less effort","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":"0582acb88093"}
+{"card_id":"trt-what-1","typed":"Low testosterone, or male hypogonadism","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":"b247e825911d"}
+{"card_id":"urolithin-a-what-1","typed":"A byproduct gut microbes make when they break down ellagitannins in plant foods.","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":"31e9db30ea4c"}
+{"card_id":"urolithin-a-how-1","typed":"It switches on mitophagy, so cells clear damaged mitochondria, and it helps the remaining ones work more efficiently.","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":"824c4d80f22e"}
+{"card_id":"urolithin-a-how-2","typed":"Gut bacteria differ between people, so some make little. Taking it directly gives steadier levels in the body.","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":"732db6d71331"}
+{"card_id":"urolithin-a-how-3","typed":"Only weakly. Trial results fit the mitophagy idea but were inconsistent and haven't been pooled, so it isn't confirmed.","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":"9b25719f27a5"}
+{"card_id":"vitamin-d-how-1","typed":"Mostly the skin, when UVB rays from the sun hit it.","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":"c8518f95a992"}
+{"card_id":"vitamin-d-how-sure-1","typed":"Nursing home residents, with calcium. Vitamin D by itself didn't help.","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":"8df586c0dd15"}
+{"card_id":"vitamin-d-how-sure-2","typed":"The people in the trials weren't deficient, since they already had enough vitamin D.","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":"99907c516748"}
+{"card_id":"why-we-age-what-1","typed":"A gene that boosts fitness when young but causes harm when old, and selection overlooks the late harm.","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":"cd8ce4795491"}
+{"card_id":"young-blood-what-2","typed":"Growth differentiation factor 11 (GDF11)","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":""}
+{"card_id":"hallmarks-genomic-instability-what-3","typed":"Genomic instability, from accumulated DNA damage","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":""}
+{"card_id":"hallmarks-proteostasis-autophagy-and-nutrient-sensing-what-1","typed":"How cells keep proteins folded and working; losing it lets damaged, misfolded proteins build up and clump.","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":"f070b65eabc9"}
+{"card_id":"hm-epigenetic-name","typed":"The epigenetic hallmark of aging","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":""}
+{"card_id":"itp-what-3","typed":"The diabetes drug acarbose","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":""}
+{"card_id":"peptide-what-what-3","typed":"It was insulin.","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":""}
+{"card_id":"rapamycin-how-sure-1","typed":"Lab mice","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":""}
+{"card_id":"reprogramming-how-5","typed":"Both involve cells temporarily dedifferentiating into a more embryonic, progenitor-like state, then redifferentiating.","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":"dbb34cc8dd65"}
+{"card_id":"statins-lipids-what-2","typed":"Risk falls in step with the LDL drop: a bigger fall means fewer events.","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":"16d4199ff622"}
+{"card_id":"study-types-what-2","typed":"They tell you most clearly if a treatment or lifestyle change works and is safe for people.","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":"35bbe6c42015"}
+{"card_id":"trt-how-1","typed":"It boosts red blood cell making, so blood gets thicker, which raises the risk of clots like DVT or pulmonary embolism.","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":""}
+{"card_id":"biomarkers-surrogates-how-2","typed":"It cut blood sugar and was approved, but later was linked to more heart failure admissions and heart attacks.","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":"e2937807ca29"}
+{"card_id":"claim-questions-how-1","typed":"A fixed percentage cut takes off more points when someone's starting risk is high and fewer when it's low.","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":"6bfe6d1290d8"}
+{"card_id":"damage-vs-information-how-1","typed":"They start using genes that don't fit their tissue, so they de-differentiate and stop doing their proper job.","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":"5781fc4ea05a"}
+{"card_id":"epigenetic-clocks-catch-2","typed":"The sites were picked for tracking calendar age, so ones that drifted from it were dropped.","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":"10c8efccedec"}
+{"card_id":"hallmarks-mitochondria-senescence-and-stem-cells-how-4","typed":"Damage piles up over time, so they make less energy and more toxic oxygen by-products, harming the cell.","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":"ea3bfac97e01"}
