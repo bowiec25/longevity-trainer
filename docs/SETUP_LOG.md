@@ -630,3 +630,10 @@ A plain-English record of each step: **what** it does, **why** it's best practic
 - New `flags` block (script: no judgment needed to save a click). The inbox `data/flags.jsonl` is gitignored (personal play data, like progress.db); the exam cases it produces are committed.
 - The click never changes the score yet (FUTURE). A save error shows a line and the quiz goes on.
 - Built through the loop: SPEC, then test-writer (56 tests, one SPEC/code mismatch fixed in the code, SPEC clarified), then block-reviewer and /code-review.
+
+### Whole-bank re-check after the new rules (2026-12-04)
+
+- `check-bank` (checker v9) over all 242 cards: 207 ok, 34 failed, 1 timed out. Mostly claims beyond the quote (13) and weak questions (10).
+- An agent rewrote 28 from their own quotes; the re-check passed 21. I fixed 5 more by hand (each re-checked). 26 rewritten cards now pass; the timed-out card passed. Receipts 242/242.
+- 9 cards are left for the user: 6 the agent judged unsaveable from their quote, 3 still failing after rewrite.
+- None of the changed cards are in the marker's exam, so no exam case broke.
