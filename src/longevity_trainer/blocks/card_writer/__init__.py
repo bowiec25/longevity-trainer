@@ -64,7 +64,7 @@ BLOCK_SPEC = BlockSpec(
     ],
 )
 
-PROMPT_VERSION = "10"
+PROMPT_VERSION = "11"
 SOURCES_DIR = ROOT / "data" / "sources"
 TOPICS_FILE = ROOT / "data" / "topics.jsonl"
 MAX_SOURCE_CHARS = 200_000
@@ -88,6 +88,7 @@ Your task: write cards on ONE topic, using ONLY the source text you are given.
 - Never quote the learner's primer, if it is given: every quote comes only from the source text.
 - THE QUOTE ALONE MUST BACK THE WHOLE CARD. A strict checker will reject any card whose answer, or whose question, states a fact the quote doesn't. So:
   - keep each answer to ONE short claim, taken from the quote; never add facts from elsewhere in the source or from your own knowledge;
+  - the first answer is the short answer to exactly what the question asks, in everyday words, as a learner would type it ("amino acids", not "a series of well-ordered amino acids"); put any extra detail in brackets, and add other plain ways of saying it as further answers; the population (in mice, in people) is never extra detail;
   - the question must not assert anything the quote doesn't say (if the quote doesn't name the drug, the trial or the population, pick a quote that does, or leave it out of the question);
   - a plain-English paraphrase of the quote in the answer is fine;
   - before keeping a card, check every word of the question and answer against the quote: a place or institution, a population or age group, a time word ("so far", "still", "now"), a comparison, a hedge ("not proven", "lower than claimed") or a combined use that the quote doesn't itself state must come out. When rules below ask you to name the thing or the population, find a quote that states it; never fill the gap yourself, and if no quote states it, skip the card;

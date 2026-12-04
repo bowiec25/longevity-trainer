@@ -206,7 +206,7 @@ def test_picking_a_shelf_deals_only_its_cards(tmp_path):
     at.button(key="start").click().run()
     quiz = at.session_state["quiz"]
     assert quiz.view.total == 2
-    assert quiz.view.topic in {"metformin", "rapamycin"}  # not hallmarks
+    assert quiz.view.topic == "Drugs & treatments"  # the shelf, not hallmarks
 
 
 def test_settings_are_locked_while_a_quiz_runs(tmp_path):

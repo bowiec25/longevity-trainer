@@ -60,6 +60,9 @@ def test_block_spec_lists_spec_inputs_and_outputs():
         "make_judge",
         "SUBJECT",
         "CONCEPT_RUBRIC",
+        "WORD_RUBRIC_QUIZ",
+        "ASKS_PARAGRAPH",
+        "rubric_fingerprints",
         "Verdict",
         "MarkingCase",
         "MARKING_EVAL_FILE",
@@ -115,7 +118,8 @@ def test_name_and_fact_use_word_rubric(mode):
     block.make_judge(ask=ask)(question(mode), "telomeres getting shorter")
     assert len(calls) == 1
     system = calls[0]["system"]
-    assert WORD_RUBRIC.strip() in system
+    assert block.WORD_RUBRIC_QUIZ.strip() in system
+    assert "what the question actually asks" in system
     assert block.CONCEPT_RUBRIC.strip() not in system
 
 
@@ -1059,3 +1063,76 @@ def test_cli_real_run_prints_the_model_and_the_prompt_version(monkeypatch, capsy
     assert re.search(
         rf"prompt[^\n]*(?<!\d){re.escape(PROMPT_VERSION)}(?!\d)", out, re.IGNORECASE
     ), out
+
+
+# -- Revised after /code-review (2026-12-03): WORD_RUBRIC_QUIZ, rubric_fingerprints --
+
+ACCEPT = chr(10) * 2 + "Accept:"
+
+
+def test_word_rubric_quiz_puts_asks_paragraph_before_accept():
+    quiz = block.WORD_RUBRIC_QUIZ
+    head, sep, tail = WORD_RUBRIC.partition(ACCEPT)
+    assert sep, "guard: quizkit's WORD_RUBRIC has an Accept: section"
+    assert block.ASKS_PARAGRAPH.strip() in quiz
+    assert quiz.index(block.ASKS_PARAGRAPH.strip()) < quiz.index(ACCEPT)
+    assert quiz.startswith(head)
+    assert quiz.endswith(sep + tail)
+
+
+def test_word_rubric_without_accept_section_fails_at_import():
+    """Never silently marks with the old rule: the import itself raises ImportError."""
+    import subprocess
+    import sys
+
+    code = chr(10).join(
+        [
+            "import sys, quizkit.blocks.judge as j",
+            "bad = j.WORD_RUBRIC.replace('Accept:', 'Allow:')",
+            "for m in list(sys.modules.values()):",
+            "    name = getattr(m, '__name__', '') or ''",
+            "    if name.startswith('quizkit') and hasattr(m, 'WORD_RUBRIC'):",
+            "        m.WORD_RUBRIC = bad",
+            "try:",
+            "    import longevity_trainer.blocks.marking",
+            "except ImportError:",
+            "    sys.exit(7)",
+            "sys.exit(0)",
+        ]
+    )
+    result = subprocess.run(
+        [sys.executable, "-c", code],
+        check=False,
+        capture_output=True,
+        text=True,
+        timeout=60,
+    )
+    assert result.returncode == 7, result.stdout + result.stderr
+
+
+def test_rubric_fingerprints_format_and_values():
+    import hashlib
+
+    def h(text):
+        return hashlib.sha256(text.strip().encode("utf-8")).hexdigest()[:8]
+
+    got = block.rubric_fingerprints()
+    assert re.fullmatch(r"word [0-9a-f]{8}, concept [0-9a-f]{8}", got), got
+    assert got == f"word {h(block.WORD_RUBRIC_QUIZ)}, concept {h(block.CONCEPT_RUBRIC)}"
+
+
+def test_cli_model_line_prints_rubric_fingerprints(monkeypatch, capsys):
+    fake_reply = ClaudeReply(
+        text="{}",
+        model="claude-haiku-x",
+        input_tokens=100,
+        output_tokens=10,
+        cost_usd=0.001,
+    )
+    monkeypatch.setattr(cli, "_counting_ask", lambda: (no_claude, [fake_reply]))
+    monkeypatch.setattr(cli, "make_judge", fake_judge_maker)
+    monkeypatch.setattr(cli, "run_marking_eval", lambda *a, **k: eval_report(True))
+    code, out = run_cli(capsys)
+    assert code == 0
+    (line,) = [x for x in out.splitlines() if x.startswith("model:")]
+    assert block.rubric_fingerprints() in line

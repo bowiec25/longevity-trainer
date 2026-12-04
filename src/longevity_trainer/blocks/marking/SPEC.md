@@ -37,7 +37,7 @@ From the command line: `uv run longevity check-marking-eval [--limit N] [--dry-r
 ## Outputs
 | Output | Type | Plain meaning |
 |---|---|---|
-| `make_judge` | a `Judge` (`(Question, str) -> Verdict`) | Routes by `question.mode`: `name` and `fact` go to a judge with quizkit's `WORD_RUBRIC` (same meaning, synonyms, small slips); `term` and `explain` go to a judge with `CONCEPT_RUBRIC` and room for a sentence or two (up to 400 characters) |
+| `make_judge` | a `Judge` (`(Question, str) -> Verdict`) | Routes by `question.mode`: `name` and `fact` go to a judge with `WORD_RUBRIC_QUIZ`: quizkit's `WORD_RUBRIC` (same meaning, synonyms, small slips) plus a paragraph to judge against what the question asks, with words in brackets and detail it didn't ask for never required, except the population (2026-12-03); `term` and `explain` go to a judge with `CONCEPT_RUBRIC` and room for a sentence or two (up to 400 characters) |
 | `SUBJECT` | `str` | The one sentence telling Claude what the quiz is: longevity science, where the learner types a short answer or explanation in their own words |
 | `CONCEPT_RUBRIC` | `str` | The marking rules for explanations. **Accept:** own words; a simpler wording if the key idea (the mechanism, or the main point of the model answer) is there and every part the question asks for is covered; extra correct detail; leaving out a qualifier or secondary detail the question didn't ask for ("chronic", "body-wide", a second effect, "naturally aged"; added 2026-12-03 after the user's "build vs repair mode" answer was marked wrong); describing a process by its main part ("the folding of proteins" for proteostasis) when the rest is right, which is not the same as a vague answer that never says how or what (added 2026-12-03 after the user's proteostasis answer); small slips. **Reject:** a wrong or missing key idea; a related but different mechanism; an answer covering only some of the parts asked for; anything stated that contradicts the model answer; moving a finding to a different species or group (mice → people, patients → healthy people); overselling (e.g. "reverses ageing" when the answer says "unproven in people"); a vague answer that would fit many questions. Key idea there and nothing wrong → accept; unsure whether the key idea is there → wrong |
 | `MarkingCase` | pydantic model (frozen, extra fields forbidden) | One labelled answer: `card_id` (a card in the bank), `typed` (not blank), `expected` (bool: should it count as right?), `why` (the label's reason, may be empty) |
@@ -48,6 +48,10 @@ From the command line: `uv run longevity check-marking-eval [--limit N] [--dry-r
 | `Verdict` | `quizkit.models.Verdict` | As `ClaudeJudge` returns it: `correct`, a short `reason`, `source` (`claude`, `cache`, or `not_checked` when Claude couldn't be asked) |
 
 Both routes share the one `cache_file`; a verdict's cache key includes its rubric, so the two never mix. They also share **one failure count**: Claude failing 2 times in a row, on either route, switches marking off for the run (every later answer gets a `not_checked` verdict at once, without waiting).
+
+**Revised after /code-review (2026-12-03):** `WORD_RUBRIC_QUIZ` = quizkit's `WORD_RUBRIC` with `ASKS_PARAGRAPH` inserted before its "Accept:" section; if `WORD_RUBRIC` has no "
+
+Accept:" the module raises `ImportError` at import (never silently marks with the old rule). `rubric_fingerprints() -> str`: `"word <8 hex>, concept <8 hex>"` (SHA-256 of each stripped rubric); `check-marking-eval` prints it on its model line, so a rubric change shows in the record (the judge cache already keys on the rubric, so saved verdicts never go stale).
 
 ## Tools
 - `quizkit.blocks.judge.ClaudeJudge`, `WORD_RUBRIC`
@@ -72,7 +76,7 @@ Both routes share the one `cache_file`; a verdict's cache key includes its rubri
 
 ## How to test
 Automatic tests in `tests/blocks/test_marking.py`, with a **fake `ask`** (never the real Claude, `tests/conftest.py`):
-- **Routing:** a `name` and a `fact` question reach Claude with `WORD_RUBRIC` in the system prompt; a `term` and an `explain` question with `CONCEPT_RUBRIC`
+- **Routing:** a `name` and a `fact` question reach Claude with `WORD_RUBRIC_QUIZ` (which contains `WORD_RUBRIC`'s rules) in the system prompt; a `term` and an `explain` question with `CONCEPT_RUBRIC`
 - **The subject** sentence is in every prompt
 - **Length limits:** a 150-character explanation is sent to Claude; a 150-character name answer is "too long"; a 401-character explanation is "too long"
 - **Verdicts pass through:** the fake's yes/no and reason come back as the `Verdict`; a failing `ask` gives `not_checked`

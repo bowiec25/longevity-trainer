@@ -654,7 +654,32 @@ def test_start_shows_the_first_question(files):
     c = card_of(screen, cards)
     assert (v.number, v.total) == (1, 3)
     assert v.question == c.question
-    assert v.topic == c.topic
+    # the shelf, never the sub-topic; these topics aren't in the map -> their group
+    assert v.topic == shelf_shown(c.topic)
+
+
+def shelf_shown(card_topic):
+    """What the SPEC says QuestionView.topic shows (the real topic map)."""
+    area = topic_map.area_of(card_topic, topic_map.load_topic_map())
+    return area or card_topic.split(":", 1)[0].strip()
+
+
+def test_view_topic_is_the_shelf_not_the_sub_topic(files):
+    """A sub-topic like 'hallmarks: telomere attrition' can be the answer."""
+    card = make_card("h-1", topic="hallmarks: telomere attrition")
+    v = started(files, [card]).view
+    assert v.topic == topic_map.area_of(card.topic, topic_map.load_topic_map())
+    assert v.topic == "How we age"
+    assert "telomere attrition" not in v.topic
+
+
+def test_view_topic_of_an_unknown_topic_is_its_group(files):
+    from longevity_trainer.blocks.study import group_of
+
+    card = make_card("z-1", topic="zeta-unknown: some part")
+    v = started(files, [card]).view
+    assert v.topic == group_of(card.topic) == "zeta-unknown"
+    assert "some part" not in v.topic
 
 
 def test_reading_never_moves_the_quiz_on(files):

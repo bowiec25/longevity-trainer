@@ -465,14 +465,14 @@ def test_report_records_time_and_prompt_version():
 
 def test_load_exam_reads_the_real_exam():
     cases = block.load_exam(EXAM_FILE)
-    assert len(cases) == 64
+    assert len(cases) == 76
     assert all(isinstance(c, block.ExamCase) for c in cases)
     assert all(isinstance(c.card, LongevityCard) for c in cases)
     assert {c.expected for c in cases} == {"pass", "fail"}
 
 
 def test_load_exam_defaults_to_the_real_exam():
-    assert len(block.load_exam()) == 64
+    assert len(block.load_exam()) == 76
 
 
 def good_line(case_id="x1", **changes) -> dict:
@@ -669,3 +669,126 @@ def test_verdict_naming_four_rules_is_caught_not_right_rule():
     check = multi_rule_check({"b0": [2, 3, 4, 6]})
     report = block.run_exam(cases, check=check, show=lambda s: None)
     assert (report.caught, report.right_rule) == (1, 0)
+
+
+# -- check-bank: re-check every card in the bank (SPEC, 2026-12-03) -----------------
+
+
+def _bank_card(card_id, topic="rapamycin"):
+    return block_card(card_id, topic)
+
+
+def block_card(card_id, topic):
+    from longevity_trainer.blocks.card_bank import LongevityCard
+
+    return LongevityCard.model_validate(
+        {
+            "id": card_id,
+            "kind": "fact",
+            "topic": topic,
+            "question": f"Question {card_id}?",
+            "answers": [f"Answer {card_id}"],
+            "receipt": {
+                "source": "harrison-2009",
+                "quote": "a quote long enough to pass the key check",
+                "page": 1,
+            },
+        }
+    )
+
+
+def _patch_bank(monkeypatch, cards, verdicts):
+    from quizkit.claude import ClaudeError
+
+    checked: list[str] = []
+
+    def fake_check(card, **kwargs):
+        checked.append(card.id)
+        v = verdicts.get(card.id, "ok")
+        if v == "error":
+            raise ClaudeError("offline")
+        if v == "ok":
+            return block.CardVerdict(ok=True, rules=[], reason="fine")
+        return block.CardVerdict(ok=False, rules=v, reason="jargon")
+
+    monkeypatch.setattr("longevity_trainer.cli.load_cards", lambda *a, **k: cards)
+    monkeypatch.setattr("longevity_trainer.cli.check_card", fake_check)
+    return checked
+
+
+def test_check_bank_lists_failures_and_exits_1(monkeypatch, capsys):
+    from longevity_trainer.cli import main
+
+    cards = [_bank_card("a"), _bank_card("b"), _bank_card("c")]
+    _patch_bank(monkeypatch, cards, {"b": [8], "c": "error"})
+    assert main(["check-bank"]) == 1
+    out = capsys.readouterr().out
+    assert "b: rules [8]: jargon" in out
+    assert "c: not checked" in out
+    assert "checked 3: ok 1, failed 1, not checked 1" in out
+
+
+def test_check_bank_all_ok_exits_0(monkeypatch, capsys):
+    from longevity_trainer.cli import main
+
+    _patch_bank(monkeypatch, [_bank_card("a")], {})
+    assert main(["check-bank"]) == 0
+
+
+def test_check_bank_topic_checks_only_that_topic(monkeypatch, capsys):
+    from longevity_trainer.cli import main
+
+    cards = [_bank_card("a", "rapamycin"), _bank_card("b", "sleep")]
+    checked = _patch_bank(monkeypatch, cards, {})
+    main(["check-bank", "--topic", "sleep"])
+    assert checked == ["b"]
+
+
+def test_check_bank_prints_the_model_and_checker_prompt_version(monkeypatch, capsys):
+    from longevity_trainer.cli import main
+
+    _patch_bank(monkeypatch, [_bank_card("a")], {})
+    assert main(["check-bank", "--model", "haiku"]) == 0
+    out = capsys.readouterr().out
+    assert f"model: haiku; checker prompt v{block.PROMPT_VERSION}" in out
+
+
+def test_check_bank_unknown_topic_says_so_and_exits_1(monkeypatch, capsys):
+    from longevity_trainer.cli import main
+
+    checked = _patch_bank(monkeypatch, [_bank_card("a", "rapamycin")], {})
+    assert main(["check-bank", "--topic", "nosuch"]) == 1
+    out = capsys.readouterr().out
+    assert "check-bank: no cards for topic 'nosuch'" in out
+    assert checked == []
+
+
+def test_check_bank_continues_past_any_error_with_its_first_line(monkeypatch, capsys):
+    """A non-Claude error is a 'not checked' line too; the run goes on to the total."""
+    from longevity_trainer.cli import main
+
+    cards = [_bank_card("a"), _bank_card("b"), _bank_card("c")]
+    errors = {
+        "a": ValueError(
+            chr(10) + "   " + chr(10) + "first real line" + chr(10) + "more"
+        ),
+        "b": RuntimeError(""),
+    }
+    checked: list[str] = []
+
+    def fake_check(card, **kwargs):
+        checked.append(card.id)
+        if card.id in errors:
+            raise errors[card.id]
+        return block.CardVerdict(ok=True, rules=[], reason="fine")
+
+    monkeypatch.setattr("longevity_trainer.cli.load_cards", lambda *a, **k: cards)
+    monkeypatch.setattr("longevity_trainer.cli.check_card", fake_check)
+    assert main(["check-bank"]) == 1
+    out = capsys.readouterr().out
+    assert checked == ["a", "b", "c"]
+    assert "a: not checked: first real line" in out
+    assert "more" not in out
+    assert "b: not checked: RuntimeError" in out
+    assert "checked 3: ok 1, failed 0, not checked 2" in out
+    assert "Claude calls" in out  # the cost line still prints

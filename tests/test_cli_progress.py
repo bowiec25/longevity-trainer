@@ -9,7 +9,7 @@ import pytest
 
 from longevity_trainer import cli
 from longevity_trainer.blocks import quiz_round
-from longevity_trainer.blocks.card_bank import load_cards
+from longevity_trainer.blocks.card_bank import ROOT, load_cards
 from longevity_trainer.blocks.study import SKILL, Saver
 from quizkit.blocks.progress_store import ProgressStore
 
@@ -17,7 +17,9 @@ NOW = datetime(2026, 11, 12, 9, 0, tzinfo=UTC)
 
 
 def card(card_id):
-    return next(c for c in load_cards() if c.id == card_id)
+    # the live bank first (stats read live text); frozen copies of cut cards after
+    frozen = load_cards(ROOT / "tests" / "data" / "frozen_cards")
+    return next(c for c in [*load_cards(), *frozen] if c.id == card_id)
 
 
 @pytest.fixture

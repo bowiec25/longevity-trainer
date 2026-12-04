@@ -17,7 +17,14 @@ from quizkit.blocks.receipts import find_quote, load_source, page_keys
 EVAL = ROOT / "tests" / "data" / "card_eval.jsonl"
 HOLDOUT = ROOT / "tests" / "data" / "card_eval_holdout.jsonl"  # never tuned on
 FILES = pytest.mark.parametrize("path", [EVAL, HOLDOUT], ids=["main", "holdout"])
-CHECKER_RULES = (2, 3, 4, 5, 6)  # rule 1 is per topic, rule 7 waits for M5
+CHECKER_RULES = (
+    2,
+    3,
+    4,
+    5,
+    6,
+    8,
+)  # rule 1 is per topic, rule 7 waits for M5; 8 = plain words
 
 
 def cases(path: Path = EVAL) -> list[dict]:

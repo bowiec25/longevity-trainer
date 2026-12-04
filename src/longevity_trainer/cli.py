@@ -46,6 +46,9 @@ from longevity_trainer.blocks.card_checker import (
     load_exam,
     run_exam,
 )
+from longevity_trainer.blocks.card_checker import (
+    PROMPT_VERSION as CHECKER_PROMPT_VERSION,
+)
 from longevity_trainer.blocks.card_writer import (
     ASKS,
     REQUIRED_ASKS,
@@ -56,6 +59,7 @@ from longevity_trainer.blocks.marking import (
     check_card_ids,
     load_marking_cases,
     make_judge,
+    rubric_fingerprints,
     run_marking_eval,
 )
 from longevity_trainer.blocks.primer_check import load_primer, tag_cards
@@ -75,6 +79,16 @@ from longevity_trainer.blocks.quiz_round import (
     score_line,
     setup,
 )
+from longevity_trainer.blocks.short_answers import (
+    PROMPT_VERSION as SHORT_PROMPT_VERSION,
+)
+from longevity_trainer.blocks.short_answers import (
+    SHORT_FILE,
+    is_fresh,
+    load_short_cases,
+    make_short_answers,
+    matches_an_answer,
+)
 from longevity_trainer.blocks.study import group_of, stats_lines
 from longevity_trainer.blocks.topic_map import (
     coverage_lines,
@@ -90,6 +104,7 @@ from quizkit.blocks.receipts import check_all
 from quizkit.blocks.web_launch import serve
 from quizkit.claude import ClaudeError, ask_claude
 from quizkit.download import DownloadError
+from quizkit.files import write_atomically
 from quizkit.models import Judge
 
 QUIT_WORDS = {"q", "quit", "exit"}
@@ -448,13 +463,44 @@ def write_cards_command(
     return 0
 
 
-def marking_eval(limit: int | None, dry_run: bool) -> int:
-    """Score Claude's marking on the answers you labelled; exit code 0 = bar met."""
+def marking_eval(limit: int | None, dry_run: bool, short: bool = False) -> int:
+    """Score Claude's marking on the answers you labelled; exit code 0 = bar met.
+
+    With short=True: the generated short learner answers (all should be right).
+    """
     try:
-        cases = load_marking_cases()
+        cards = load_cards()
+        if short:
+            known = {c.id for c in cards}
+            cases = load_short_cases(SHORT_FILE)
+            gone = [c.card_id for c in cases if c.card_id not in known]
+            if gone:
+                print(f"skipped (card no longer in the bank): {', '.join(gone)}")
+            cases = [c for c in cases if c.card_id in known]
+            by_id = {c.id: c for c in cards}
+            old = [c.card_id for c in cases if not is_fresh(c, by_id[c.card_id])]
+            if old:
+                print(
+                    "skipped (written for an older version of the card; run "
+                    f"make-short-answers): {', '.join(old)}"
+                )
+            cases = [c for c in cases if c.card_id not in old]
+            stale = [
+                c.card_id for c in cases if matches_an_answer(c.typed, by_id[c.card_id])
+            ]
+            if stale:
+                print(
+                    "skipped (now an accepted answer, so it wouldn't test the marker): "
+                    + ", ".join(stale)
+                )
+            cases = [c for c in cases if c.card_id not in stale]
+            if not cases:
+                print("no short answers to mark yet: run make-short-answers")
+                return 1
+        else:
+            cases = load_marking_cases()
         if limit is not None:
             cases = cases[:limit]
-        cards = load_cards()
         check_card_ids(cases, cards)
     except (ValueError, OSError) as err:
         print(f"check-marking-eval: {err}")
@@ -478,9 +524,104 @@ def marking_eval(limit: int | None, dry_run: bool) -> int:
             "logged in?), so this isn't a result about marking."
         )
     models = ", ".join(sorted({r.model for r in replies})) or "none answered"
-    print(f"model: {models}; judge prompt v{JUDGE_PROMPT_VERSION}")
+    print(
+        f"model: {models}; judge prompt v{JUDGE_PROMPT_VERSION}; "
+        f"rubrics {rubric_fingerprints()}"
+    )
     print(_cost_line(replies))
     return 0 if report.passed else 1
+
+
+def check_bank_command(topic: str | None, limit: int | None, model: str) -> int:
+    """Run the card checker on the cards already in the bank; 0 = all ok."""
+    try:
+        cards = load_cards()
+    except (ValueError, OSError) as err:
+        print(f"check-bank: {err}")
+        return 1
+    if topic is not None:
+        cards = [c for c in cards if c.topic == topic]
+        if not cards:
+            print(f"check-bank: no cards for topic {topic!r}")
+            return 1
+    if limit is not None:
+        cards = cards[:limit]
+    ask, replies = _counting_ask()
+    ok = failed = errors = 0
+    for card in cards:
+        try:
+            verdict = check_card(card, ask=ask, model=model)
+        except Exception as err:  # noqa: BLE001 - one card failing never stops the run
+            errors += 1
+            lines = [x.strip() for x in str(err).splitlines() if x.strip()]
+            print(
+                f"{card.id}: not checked: {lines[0] if lines else type(err).__name__}"
+            )
+            continue
+        if verdict.ok:
+            ok += 1
+        else:
+            failed += 1
+            print(f"{card.id}: rules {list(verdict.rules)}: {verdict.reason}")
+    print(f"checked {len(cards)}: ok {ok}, failed {failed}, not checked {errors}")
+    print(f"model: {model}; checker prompt v{CHECKER_PROMPT_VERSION}")
+    print(_cost_line(replies))
+    return 0 if failed == 0 and errors == 0 else 1
+
+
+def short_answers_command(dry_run: bool, limit: int | None = None) -> int:
+    """Write a short learner answer for every card that has none, or whose saved
+    one was written for an older version of the card (question or answers changed).
+    Saves after each topic, so a killed run keeps what it already got."""
+    try:
+        cards = load_cards()
+        existing = load_short_cases(SHORT_FILE)
+    except (ValueError, OSError) as err:
+        print(f"make-short-answers: {err}")
+        return 1
+    by_id = {c.id: c for c in cards}
+    fresh = {
+        c.card_id
+        for c in existing
+        if c.card_id in by_id and is_fresh(c, by_id[c.card_id])
+    }
+    missing = [c for c in cards if c.id not in fresh]
+    if limit is not None:
+        missing = missing[:limit]
+    if dry_run:
+        for card in missing:
+            print(f"{card.id}: {card.question}")
+        print(
+            f"{len(missing)} cards without a current short answer; "
+            "no Claude calls (dry run)"
+        )
+        return 0
+    saved = {c.card_id: c for c in existing}  # stale ones stay until replaced
+    out = Path(SHORT_FILE)
+
+    def save(topic_cases: list) -> None:
+        for case in topic_cases:
+            saved[case.card_id] = case
+        out.parent.mkdir(parents=True, exist_ok=True)
+        text = "".join(c.model_dump_json() + "\n" for c in saved.values())
+        write_atomically(out, text.encode("utf-8"))
+
+    ask, replies = _counting_ask()
+    try:
+        report = make_short_answers(missing, set(), ask=ask, on_topic=save)
+    except OSError as err:
+        print(f"couldn't write {out.name}: {err}")
+        return 1
+    new = report.cases
+    for line in [*report.dropped, *report.failed_topics]:
+        print(line)
+    print(
+        f"added {len(new)} short answers; dropped {len(report.dropped)}; "
+        f"topics failed {len(report.failed_topics)}"
+    )
+    print(f"model: sonnet; short-answers prompt v{SHORT_PROMPT_VERSION}")
+    print(_cost_line(replies))
+    return 1 if report.failed_topics else 0
 
 
 def cards_exam(model: str, holdout: bool, limit: int | None, dry_run: bool) -> int:
@@ -730,6 +871,28 @@ def main(argv: list[str] | None = None) -> int:
     mark_eval.add_argument(
         "--dry-run", action="store_true", help="list the answers; don't call Claude"
     )
+    mark_eval.add_argument(
+        "--short",
+        action="store_true",
+        help="mark the generated short learner answers instead (all should be right)",
+    )
+    bank = sub.add_parser(
+        "check-bank",
+        help="run the card checker on every card in the bank (real Claude)",
+    )
+    bank.add_argument("--topic", default=None, help="only this topic's cards")
+    bank.add_argument("--limit", type=_positive, default=None, help="first N only")
+    bank.add_argument("--model", default="haiku", help="Claude model (default haiku)")
+    shorts = sub.add_parser(
+        "make-short-answers",
+        help="add a short learner answer for every card that has none (real Claude)",
+    )
+    shorts.add_argument(
+        "--dry-run", action="store_true", help="list the cards; don't call Claude"
+    )
+    shorts.add_argument(
+        "--limit", type=_positive, default=None, help="first N missing cards only"
+    )
     writer = sub.add_parser(
         "write-cards", help="draft cards on a topic from a pinned source (real Claude)"
     )
@@ -794,7 +957,11 @@ def main(argv: list[str] | None = None) -> int:
     if args.command == "check-receipts":
         return check_all_receipts()
     if args.command == "check-marking-eval":
-        return marking_eval(args.limit, args.dry_run)
+        return marking_eval(args.limit, args.dry_run, args.short)
+    if args.command == "check-bank":
+        return check_bank_command(args.topic, args.limit, args.model)
+    if args.command == "make-short-answers":
+        return short_answers_command(args.dry_run, args.limit)
     if args.command == "writer-exam":
         return writer_exam(args.model, args.holdout, args.limit, args.dry_run)
     if args.command == "check-cards-exam":

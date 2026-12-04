@@ -9,7 +9,7 @@ from pathlib import Path
 import pytest
 
 import longevity_trainer.blocks.study as block
-from longevity_trainer.blocks.card_bank import load_cards
+from longevity_trainer.blocks.card_bank import ROOT, load_cards
 from longevity_trainer.blocks.study import (
     SKILL,
     Saver,
@@ -71,7 +71,9 @@ def test_block_spec_lists_the_new_spec_items(name):
 
 
 def card(card_id):
-    return next(c for c in load_cards() if c.id == card_id)
+    # the live bank first (stats read live text); frozen copies of cut cards after
+    frozen = load_cards(ROOT / "tests" / "data" / "frozen_cards")
+    return next(c for c in [*load_cards(), *frozen] if c.id == card_id)
 
 
 def attempt(c, typed):

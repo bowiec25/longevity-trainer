@@ -2,12 +2,14 @@
 
 import pytest
 
-from longevity_trainer.blocks.card_bank import load_cards
+from longevity_trainer.blocks.card_bank import ROOT, load_cards
 from longevity_trainer.cli import main, play
 
 
 def card(card_id):
-    return next(c for c in load_cards() if c.id == card_id)
+    # frozen copies first, so editing or cutting a bank card can't break these tests
+    frozen = load_cards(ROOT / "tests" / "data" / "frozen_cards")
+    return next(c for c in [*frozen, *load_cards()] if c.id == card_id)
 
 
 def run(cards, typed):

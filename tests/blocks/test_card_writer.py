@@ -881,9 +881,9 @@ def test_cli_prints_a_line_per_draft_and_the_report(cli, results, capsys):
 # ---- Added after the SPEC review (PROMPT_VERSION 3, page markers, CLI bank) -------
 
 
-def test_prompt_version_is_10():
-    """v10: every word from the quote, no single-study details (SPEC 2026-11-20)."""
-    assert block.PROMPT_VERSION == "10"
+def test_prompt_version_is_11():
+    """v11: plain words in question and answer (LEARNING_GOALS rule 8, 2026-12-03)."""
+    assert block.PROMPT_VERSION == "11"
 
 
 def test_system_prompt_has_the_v10_rules():
