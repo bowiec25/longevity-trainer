@@ -637,3 +637,10 @@ A plain-English record of each step: **what** it does, **why** it's best practic
 - An agent rewrote 28 from their own quotes; the re-check passed 21. I fixed 5 more by hand (each re-checked). 26 rewritten cards now pass; the timed-out card passed. Receipts 242/242.
 - 9 cards are left for the user: 6 the agent judged unsaveable from their quote, 3 still failing after rewrite.
 - None of the changed cards are in the marker's exam, so no exam case broke.
+
+### The user's keep/cut on the last 9 cards, and approval status (2026-12-04)
+
+- Kept 6 the checker failed (approval status of hyped peptides, PEARL side effects, SIRT6 in mice, what BPC-157 / Semax / KPV are); cut 3 (WHO definition wording, the epigenetic-clock raw measurement, GlyNAC in old mice). Bank: 239 cards.
+- The standard and the checker treated "regulatory details" as trivia, which failed "not FDA-approved": against the aim of sounding informed. Now **whether something is approved for the use people take it for** is worth knowing (checker v10).
+- The user's choices became 4 checker exam cases (3 cuts should fail, the FDA card should pass).
+- Checker v10 vs v9: main 56/63 caught, 3 good wrongly flagged (v9: 52/60, 2); held-out 13/14 then 14/14, 2 flagged (v9: 13/14, 2). Kept.
