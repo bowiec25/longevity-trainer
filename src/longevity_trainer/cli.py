@@ -59,6 +59,7 @@ from longevity_trainer.blocks.marking import (
     check_card_ids,
     load_marking_cases,
     make_judge,
+    rubric_fingerprints,
     run_marking_eval,
 )
 from longevity_trainer.blocks.primer_check import load_primer, tag_cards
@@ -83,6 +84,7 @@ from longevity_trainer.blocks.short_answers import (
 )
 from longevity_trainer.blocks.short_answers import (
     SHORT_FILE,
+    is_fresh,
     load_short_cases,
     make_short_answers,
     matches_an_answer,
@@ -102,6 +104,7 @@ from quizkit.blocks.receipts import check_all
 from quizkit.blocks.web_launch import serve
 from quizkit.claude import ClaudeError, ask_claude
 from quizkit.download import DownloadError
+from quizkit.files import write_atomically
 from quizkit.models import Judge
 
 QUIT_WORDS = {"q", "quit", "exit"}
@@ -475,6 +478,13 @@ def marking_eval(limit: int | None, dry_run: bool, short: bool = False) -> int:
                 print(f"skipped (card no longer in the bank): {', '.join(gone)}")
             cases = [c for c in cases if c.card_id in known]
             by_id = {c.id: c for c in cards}
+            old = [c.card_id for c in cases if not is_fresh(c, by_id[c.card_id])]
+            if old:
+                print(
+                    "skipped (written for an older version of the card; run "
+                    f"make-short-answers): {', '.join(old)}"
+                )
+            cases = [c for c in cases if c.card_id not in old]
             stale = [
                 c.card_id for c in cases if matches_an_answer(c.typed, by_id[c.card_id])
             ]
@@ -514,7 +524,10 @@ def marking_eval(limit: int | None, dry_run: bool, short: bool = False) -> int:
             "logged in?), so this isn't a result about marking."
         )
     models = ", ".join(sorted({r.model for r in replies})) or "none answered"
-    print(f"model: {models}; judge prompt v{JUDGE_PROMPT_VERSION}")
+    print(
+        f"model: {models}; judge prompt v{JUDGE_PROMPT_VERSION}; "
+        f"rubrics {rubric_fingerprints()}"
+    )
     print(_cost_line(replies))
     return 0 if report.passed else 1
 
@@ -538,10 +551,11 @@ def check_bank_command(topic: str | None, limit: int | None, model: str) -> int:
     for card in cards:
         try:
             verdict = check_card(card, ask=ask, model=model)
-        except ClaudeError as err:
+        except Exception as err:  # noqa: BLE001 - one card failing never stops the run
             errors += 1
+            lines = [x.strip() for x in str(err).splitlines() if x.strip()]
             print(
-                f"{card.id}: not checked: {str(err).splitlines()[0] if str(err) else err!r}"
+                f"{card.id}: not checked: {lines[0] if lines else type(err).__name__}"
             )
             continue
         if verdict.ok:
@@ -556,39 +570,49 @@ def check_bank_command(topic: str | None, limit: int | None, model: str) -> int:
 
 
 def short_answers_command(dry_run: bool, limit: int | None = None) -> int:
-    """Add a generated short learner answer for every card that has none."""
+    """Write a short learner answer for every card that has none, or whose saved
+    one was written for an older version of the card (question or answers changed).
+    Saves after each topic, so a killed run keeps what it already got."""
     try:
         cards = load_cards()
         existing = load_short_cases(SHORT_FILE)
     except (ValueError, OSError) as err:
         print(f"make-short-answers: {err}")
         return 1
-    have = {c.card_id for c in existing}
-    missing = [c for c in cards if c.id not in have]
+    by_id = {c.id: c for c in cards}
+    fresh = {
+        c.card_id
+        for c in existing
+        if c.card_id in by_id and is_fresh(c, by_id[c.card_id])
+    }
+    missing = [c for c in cards if c.id not in fresh]
     if limit is not None:
         missing = missing[:limit]
-        keep = {c.id for c in missing}
-        cards = [c for c in cards if c.id in keep or c.id in have]
     if dry_run:
         for card in missing:
             print(f"{card.id}: {card.question}")
-        print(f"{len(missing)} cards without a short answer; no Claude calls (dry run)")
+        print(
+            f"{len(missing)} cards without a current short answer; "
+            "no Claude calls (dry run)"
+        )
         return 0
-    ask, replies = _counting_ask()
-    report = make_short_answers(cards, have, ask=ask)
-    new = [c for c in report.cases if c.card_id not in have]
+    saved = {c.card_id: c for c in existing}  # stale ones stay until replaced
     out = Path(SHORT_FILE)
-    out.parent.mkdir(parents=True, exist_ok=True)
-    fd, tmp = tempfile.mkstemp(dir=out.parent, suffix=".tmp")
+
+    def save(topic_cases: list) -> None:
+        for case in topic_cases:
+            saved[case.card_id] = case
+        out.parent.mkdir(parents=True, exist_ok=True)
+        text = "".join(c.model_dump_json() + "\n" for c in saved.values())
+        write_atomically(out, text.encode("utf-8"))
+
+    ask, replies = _counting_ask()
     try:
-        with os.fdopen(fd, "w", encoding="utf-8", newline="\n") as fh:
-            for case in [*existing, *new]:
-                fh.write(case.model_dump_json() + "\n")
-        os.replace(tmp, out)
+        report = make_short_answers(missing, set(), ask=ask, on_topic=save)
     except OSError as err:
-        Path(tmp).unlink(missing_ok=True)
         print(f"couldn't write {out.name}: {err}")
         return 1
+    new = report.cases
     for line in [*report.dropped, *report.failed_topics]:
         print(line)
     print(

@@ -49,6 +49,10 @@ From the command line: `uv run longevity check-marking-eval [--limit N] [--dry-r
 
 Both routes share the one `cache_file`; a verdict's cache key includes its rubric, so the two never mix. They also share **one failure count**: Claude failing 2 times in a row, on either route, switches marking off for the run (every later answer gets a `not_checked` verdict at once, without waiting).
 
+**Revised after /code-review (2026-12-03):** `WORD_RUBRIC_QUIZ` = quizkit's `WORD_RUBRIC` with `ASKS_PARAGRAPH` inserted before its "Accept:" section; if `WORD_RUBRIC` has no "
+
+Accept:" the module raises `ImportError` at import (never silently marks with the old rule). `rubric_fingerprints() -> str`: `"word <8 hex>, concept <8 hex>"` (SHA-256 of each stripped rubric); `check-marking-eval` prints it on its model line, so a rubric change shows in the record (the judge cache already keys on the rubric, so saved verdicts never go stale).
+
 ## Tools
 - `quizkit.blocks.judge.ClaudeJudge`, `WORD_RUBRIC`
 - `quizkit.claude.ask_claude` (default `ask`)

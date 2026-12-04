@@ -52,6 +52,9 @@ def test_block_spec_lists_spec_inputs_and_outputs():
         "SHORT_FILE",
         "load_short_cases",
         "matches_an_answer",
+        "ShortCase",
+        "card_fingerprint",
+        "is_fresh",
         "MAX_CHARS",
         "PROMPT_VERSION",
         "SYSTEM",
@@ -125,11 +128,20 @@ def fake_ask(by_topic: dict[str, object]):
     return ask, calls
 
 
-def run(by_topic, cards=CARDS, have=frozenset()):
+def run(by_topic, cards=CARDS, have=frozenset(), on_topic=None):
     ask, calls = fake_ask(by_topic)
     shown: list[str] = []
-    report = block.make_short_answers(cards, set(have), ask=ask, show=shown.append)
+    report = block.make_short_answers(
+        cards, set(have), ask=ask, show=shown.append, on_topic=on_topic
+    )
     return report, calls, shown
+
+
+CARD = {c.id: c for c in CARDS}
+
+
+def fp(card_id: str) -> str:
+    return block.card_fingerprint(CARD[card_id])
 
 
 def ans(card_id: str, short: str) -> dict:
@@ -206,11 +218,85 @@ def test_good_answers_become_expected_true_cases_in_card_order():
         }
     )
     assert report.cases == [
-        MarkingCase(card_id="alpha-one", typed="mTOR", expected=True, why=why()),
-        MarkingCase(card_id="beta-one", typed="deep sleep", expected=True, why=why()),
-        MarkingCase(card_id="alpha-two", typed="longer life", expected=True, why=why()),
+        block.ShortCase(
+            card_id=cid, typed=typed, expected=True, why=why(), written_for=fp(cid)
+        )
+        for cid, typed in [
+            ("alpha-one", "mTOR"),
+            ("beta-one", "deep sleep"),
+            ("alpha-two", "longer life"),
+        ]
     ]
+    assert all(isinstance(c, MarkingCase) for c in report.cases)
     assert report.dropped == [] and report.failed_topics == []
+
+
+def test_on_topic_gets_each_topics_new_cases():
+    got: list[list[str]] = []
+    run(
+        {
+            "rapamycin": [ans("alpha-two", "longer life"), ans("alpha-one", "mTOR")],
+            "sleep": [ans("beta-one", "deep sleep")],
+        },
+        on_topic=lambda cases: got.append(sorted(c.card_id for c in cases)),
+    )
+    assert sorted(got) == [["alpha-one", "alpha-two"], ["beta-one"]]
+
+
+def test_on_topic_not_called_for_a_topic_with_no_case():
+    got: list[list[str]] = []
+    run(
+        {
+            "rapamycin": ClaudeError("offline"),
+            "sleep": [ans("beta-one", "Accepted answer for beta-one")],  # dropped
+        },
+        on_topic=lambda cases: got.append([c.card_id for c in cases]),
+    )
+    assert got == []
+
+
+@pytest.mark.parametrize("err", [RuntimeError("boom"), KeyError("x"), TypeError("t")])
+def test_any_exception_from_a_topic_lists_it_and_others_still_run(err):
+    report, _, _ = run({"rapamycin": err, "sleep": [ans("beta-one", "deep sleep")]})
+    assert [c.card_id for c in report.cases] == ["beta-one"]
+    assert len(report.failed_topics) == 1
+    assert report.failed_topics[0].startswith("rapamycin:")
+
+
+# -- card_fingerprint / is_fresh -----------------------------------------------------
+
+
+def test_card_fingerprint_is_12_hex_and_stable():
+    card = CARD["beta-one"]
+    f = block.card_fingerprint(card)
+    assert len(f) == 12 and all(ch in "0123456789abcdef" for ch in f)
+    assert block.card_fingerprint(make_card("beta-one", "sleep")) == f
+
+
+@pytest.mark.parametrize(
+    "changes",
+    [
+        {"question": "A different question about deep sleep?"},
+        {"answers": ["Accepted answer for beta-one"]},
+        {"answers": ["Accepted answer for beta-one", "A new wording"]},
+    ],
+)
+def test_card_fingerprint_changes_with_question_or_answers(changes):
+    old = block.card_fingerprint(CARD["beta-one"])
+    assert block.card_fingerprint(make_card("beta-one", "sleep", **changes)) != old
+
+
+def test_is_fresh_true_until_the_card_changes():
+    case = short_case("beta-one", "deep sleep")
+    assert block.is_fresh(case, CARD["beta-one"]) is True
+    changed = make_card("beta-one", "sleep", question="A new question on sleep?")
+    assert block.is_fresh(case, changed) is False
+
+
+def test_case_without_written_for_is_stale():
+    case = short_case("beta-one", "deep sleep", fresh=False)
+    assert case.written_for == ""
+    assert block.is_fresh(case, CARD["beta-one"]) is False
 
 
 def test_why_names_the_prompt_version():
@@ -322,8 +408,16 @@ def write_cases(path: Path, cases: list[MarkingCase]) -> None:
     )
 
 
-def short_case(card_id: str, typed: str = "a short answer") -> MarkingCase:
-    return MarkingCase(card_id=card_id, typed=typed, expected=True, why="short")
+def short_case(card_id: str, typed: str = "a short answer", fresh: bool = True):
+    """A ShortCase; fresh = written for the current version of the CARDS card."""
+    written_for = fp(card_id) if fresh and card_id in CARD else ""
+    return block.ShortCase(
+        card_id=card_id,
+        typed=typed,
+        expected=True,
+        why="short",
+        written_for=written_for,
+    )
 
 
 def test_load_missing_file_gives_empty_list(tmp_path):
@@ -334,7 +428,18 @@ def test_load_good_file_gives_the_cases(tmp_path):
     path = tmp_path / "short.jsonl"
     cases = [short_case("alpha-one", "mTOR"), short_case("beta-one", "deep sleep")]
     write_cases(path, cases)
-    assert block.load_short_cases(path) == cases
+    loaded = block.load_short_cases(path)
+    assert loaded == cases
+    assert all(isinstance(c, block.ShortCase) for c in loaded)
+
+
+def test_load_line_without_written_for_is_stale(tmp_path):
+    path = tmp_path / "short.jsonl"
+    row = {"card_id": "beta-one", "typed": "deep sleep", "expected": True, "why": ""}
+    path.write_text(json.dumps(row) + "\n", encoding="utf-8")
+    (case,) = block.load_short_cases(path)
+    assert case.written_for == ""
+    assert block.is_fresh(case, CARD["beta-one"]) is False
 
 
 # -- CLI: longevity make-short-answers ---------------------------------------------
@@ -377,71 +482,153 @@ def test_cli_dry_run_lists_missing_cards_and_calls_nothing(
     assert short_file.read_text("utf-8") == before
 
 
+def test_cli_dry_run_lists_stale_cards_too(short_file, monkeypatch, capsys):
+    write_cases(short_file, [short_case("alpha-one", "mTOR", fresh=False)])
+    monkeypatch.setattr(cli, "make_short_answers", no_claude)
+    code, out = run_cli(capsys, "make-short-answers", "--dry-run")
+    assert code == 0
+    assert all(cid in out for cid in ["alpha-one", "beta-one", "alpha-two"])
+
+
 def report_of(cases=(), dropped=(), failed_topics=()):
     return block.ShortReport(
         cases=list(cases), dropped=list(dropped), failed_topics=list(failed_topics)
     )
 
 
-def test_cli_run_appends_new_cases_without_duplicating(short_file, monkeypatch, capsys):
-    seen: list[set] = []
-    new = [short_case("beta-one", "deep sleep"), short_case("alpha-two", "longer")]
+def fake_maker(topics: list[list], seen: list | None = None, **report):
+    """A make_short_answers that records the cards it got, then hands each topic's
+    cases to on_topic (as the real one saves per topic) and returns a report."""
 
-    def fake_make(cards, have, *args, **kwargs):
-        seen.append(set(have))
-        return report_of(cases=new, dropped=["ghost: unknown card"])
+    def make(cards, have, *args, on_topic=None, **kwargs):
+        if seen is not None:
+            seen.append([c.id for c in cards])
+        for cases in topics:
+            if on_topic is not None:
+                on_topic(list(cases))
+        return report_of(cases=[c for t in topics for c in t], **report)
 
-    monkeypatch.setattr(cli, "make_short_answers", fake_make)
+    return make
+
+
+@pytest.fixture
+def writes(monkeypatch):
+    """Count calls to cli.write_atomically (still really writing)."""
+    calls: list = []
+    real = cli.write_atomically
+
+    def counting(dest, data):
+        calls.append(dest)
+        return real(dest, data)
+
+    monkeypatch.setattr(cli, "write_atomically", counting)
+    return calls
+
+
+def by_id(path: Path) -> dict[str, dict]:
+    return {row["card_id"]: row for row in read_lines(path)}
+
+
+def test_cli_run_saves_each_topic_and_passes_only_missing_cards(
+    short_file, monkeypatch, capsys, writes
+):
+    seen: list[list[str]] = []
+    topics = [[short_case("beta-one", "deep sleep")], [short_case("alpha-two", "x")]]
+    monkeypatch.setattr(
+        cli,
+        "make_short_answers",
+        fake_maker(topics, seen, dropped=["ghost: unknown card"]),
+    )
     code, out = run_cli(capsys, "make-short-answers")
     assert code == 0
-    assert seen == [{"alpha-one"}]
-    ids = [row["card_id"] for row in read_lines(short_file)]
-    assert ids == ["alpha-one", "beta-one", "alpha-two"]
-    assert block.load_short_cases(short_file)[1:] == new
+    assert seen == [["beta-one", "alpha-two"]]
+    assert len(writes) == 2  # once per topic
+    rows = by_id(short_file)
+    assert sorted(rows) == ["alpha-one", "alpha-two", "beta-one"]
+    assert len(read_lines(short_file)) == 3  # no duplicates
+    assert rows["beta-one"]["written_for"] == fp("beta-one")
     assert "ghost: unknown card" in out
     assert "added 2 short answers; dropped 1; topics failed 0" in out
     assert "Claude calls" in out  # the cost line
 
 
-def test_cli_run_leaves_no_temp_file_behind(short_file, monkeypatch, capsys):
-    monkeypatch.setattr(
-        cli,
-        "make_short_answers",
-        lambda *a, **k: report_of(cases=[short_case("beta-one", "deep sleep")]),
+def test_cli_run_replaces_a_stale_case_and_keeps_others(
+    short_file, monkeypatch, capsys
+):
+    write_cases(
+        short_file,
+        [
+            short_case("alpha-one", "old answer", fresh=False),
+            short_case("beta-one", "deep sleep"),
+        ],
     )
+    seen: list[list[str]] = []
+    topics = [[short_case("alpha-one", "new answer"), short_case("alpha-two", "y")]]
+    monkeypatch.setattr(cli, "make_short_answers", fake_maker(topics, seen))
+    assert run_cli(capsys, "make-short-answers")[0] == 0
+    assert seen == [["alpha-one", "alpha-two"]]
+    lines = read_lines(short_file)
+    assert sorted(r["card_id"] for r in lines) == ["alpha-one", "alpha-two", "beta-one"]
+    rows = by_id(short_file)
+    assert rows["alpha-one"]["typed"] == "new answer"
+    assert rows["alpha-one"]["written_for"] == fp("alpha-one")
+    assert rows["beta-one"]["typed"] == "deep sleep"
+
+
+def test_cli_run_leaves_no_temp_file_behind(short_file, monkeypatch, capsys):
+    topics = [[short_case("beta-one", "deep sleep")]]
+    monkeypatch.setattr(cli, "make_short_answers", fake_maker(topics))
     assert run_cli(capsys, "make-short-answers")[0] == 0
     assert [p.name for p in short_file.parent.iterdir()] == [short_file.name]
 
 
-def test_cli_run_exits_1_when_a_topic_failed(short_file, monkeypatch, capsys):
+def test_cli_run_exits_1_when_a_topic_failed_and_keeps_finished_topics(
+    short_file, monkeypatch, capsys
+):
+    topics = [[short_case("beta-one", "deep sleep")]]
     monkeypatch.setattr(
         cli,
         "make_short_answers",
-        lambda *a, **k: report_of(
-            cases=[short_case("beta-one", "deep sleep")],
-            failed_topics=["rapamycin: timed out"],
-        ),
+        fake_maker(topics, failed_topics=["rapamycin: timed out"]),
     )
     code, out = run_cli(capsys, "make-short-answers")
     assert code == 1
     assert "rapamycin: timed out" in out
     assert "added 1 short answers; dropped 0; topics failed 1" in out
-    assert [r["card_id"] for r in read_lines(short_file)] == ["alpha-one", "beta-one"]
+    assert sorted(by_id(short_file)) == ["alpha-one", "beta-one"]
+
+
+def test_cli_run_with_no_case_writes_nothing(short_file, monkeypatch, capsys, writes):
+    before = short_file.read_bytes()
+    monkeypatch.setattr(
+        cli, "make_short_answers", fake_maker([], failed_topics=["sleep: offline"])
+    )
+    run_cli(capsys, "make-short-answers")
+    assert writes == []
+    assert short_file.read_bytes() == before
+
+
+def test_cli_run_with_no_case_and_no_file_creates_none(
+    tmp_path, monkeypatch, capsys, writes
+):
+    path = tmp_path / "marking_short.jsonl"
+    monkeypatch.setattr(cli, "SHORT_FILE", path)
+    monkeypatch.setattr(cli, "load_cards", lambda *a, **k: list(CARDS))
+    monkeypatch.setattr(cli, "make_short_answers", fake_maker([]))
+    run_cli(capsys, "make-short-answers")
+    assert writes == []
+    assert not path.exists()
 
 
 def test_cli_run_with_missing_short_file_creates_it(tmp_path, monkeypatch, capsys):
     path = tmp_path / "marking_short.jsonl"
     monkeypatch.setattr(cli, "SHORT_FILE", path)
     monkeypatch.setattr(cli, "load_cards", lambda *a, **k: list(CARDS))
-    seen: list[set] = []
-
-    def fake_make(cards, have, *args, **kwargs):
-        seen.append(set(have))
-        return report_of(cases=[short_case("beta-one", "deep sleep")])
-
-    monkeypatch.setattr(cli, "make_short_answers", fake_make)
+    seen: list[list[str]] = []
+    topics = [[short_case("beta-one", "deep sleep")]]
+    monkeypatch.setattr(cli, "make_short_answers", fake_maker(topics, seen))
     assert run_cli(capsys, "make-short-answers")[0] == 0
-    assert seen == [set()]
+    assert seen == [["alpha-one", "beta-one", "alpha-two"]]
     assert [r["card_id"] for r in read_lines(path)] == ["beta-one"]
 
 
@@ -510,14 +697,33 @@ def test_cli_check_marking_eval_short_skips_cases_that_now_match_an_answer(
     assert "beta-one" in out
 
 
+def test_cli_check_marking_eval_short_skips_stale_cases(
+    short_file, monkeypatch, capsys
+):
+    seen = short_eval_setup(
+        monkeypatch,
+        short_file,
+        [
+            short_case("alpha-one", "mTOR"),
+            short_case("beta-one", "deep sleep", fresh=False),
+        ],
+    )
+    code, out = run_cli(capsys, "check-marking-eval", "--short")
+    assert code == 0
+    assert [[c.card_id for c in cases] for cases in seen] == [["alpha-one"]]
+    (line,) = [x for x in out.splitlines() if "older version of the card" in x]
+    assert "beta-one" in line and "make-short-answers" in line
+
+
 @pytest.mark.parametrize(
     "cases",
     [
         [short_case("card-gone-from-bank", "x")],
         [short_case("beta-one", "Accepted answer for beta-one")],
+        [short_case("beta-one", "deep sleep", fresh=False)],
         [],
     ],
-    ids=["all-gone", "all-match", "empty-file"],
+    ids=["all-gone", "all-match", "all-stale", "empty-file"],
 )
 def test_cli_check_marking_eval_short_with_nothing_left_exits_1_with_hint(
     short_file, monkeypatch, capsys, cases
@@ -588,16 +794,10 @@ def test_load_repeated_card_id_raises(tmp_path):
 
 
 def test_cli_limit_passes_only_one_missing_card_on(short_file, monkeypatch, capsys):
-    seen: list[tuple[list[str], set]] = []
-
-    def fake_make(cards, have, *args, **kwargs):
-        seen.append(([c.id for c in cards], set(have)))
-        return report_of()
-
-    monkeypatch.setattr(cli, "make_short_answers", fake_make)
+    seen: list[list[str]] = []
+    monkeypatch.setattr(cli, "make_short_answers", fake_maker([], seen))
     assert run_cli(capsys, "make-short-answers", "--limit", "1")[0] == 0
-    ((ids, have),) = seen
-    assert [i for i in ids if i not in have] == ["beta-one"]
+    assert seen == [["beta-one"]]
 
 
 def test_cli_dry_run_limit_lists_only_the_first_missing_card(
@@ -610,7 +810,7 @@ def test_cli_dry_run_limit_lists_only_the_first_missing_card(
 
 
 def test_cli_run_prints_the_model_and_prompt_version(short_file, monkeypatch, capsys):
-    monkeypatch.setattr(cli, "make_short_answers", lambda *a, **k: report_of())
+    monkeypatch.setattr(cli, "make_short_answers", fake_maker([]))
     code, out = run_cli(capsys, "make-short-answers")
     assert code == 0
     assert f"model: sonnet; short-answers prompt v{block.PROMPT_VERSION}" in out

@@ -11,7 +11,14 @@ from typing import Literal
 
 from longevity_trainer.blocks.card_bank import ROOT, LongevityCard, load_cards
 from longevity_trainer.blocks.marking import make_judge as default_make_judge
-from longevity_trainer.blocks.study import Saver, deal, groups, next_due, schedule
+from longevity_trainer.blocks.study import (
+    Saver,
+    deal,
+    group_of,
+    groups,
+    next_due,
+    schedule,
+)
 from longevity_trainer.blocks.topic_map import Topic, area_of, areas_in, load_topic_map
 from quizkit.blocks.base import BlockSpec
 from quizkit.blocks.engine import Attempt, QuizResult, QuizSession
@@ -429,9 +436,15 @@ class QuizScreen:
             number=done.answered + done.skipped + 1,
             total=done.total,
             question=card.question,
-            topic=card.topic,
+            topic=self._label(card),
         )
         self.phase = "asking"
+
+    def _label(self, card: LongevityCard) -> str:
+        """The shelf shown above a question: never the sub-topic, which can be the
+        answer ("hallmarks: telomere attrition")."""
+        topics = self.topics if self.topics is not None else load_topic_map()
+        return area_of(card.topic, topics) or group_of(card.topic)
 
     def _final(self, attempt: Attempt, lines: list[str]) -> None:
         """An answer is final: save it first, then show it."""
