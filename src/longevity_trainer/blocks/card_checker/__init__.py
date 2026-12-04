@@ -44,7 +44,7 @@ BLOCK_SPEC = BlockSpec(
     ],
 )
 
-PROMPT_VERSION = "9"  # v6 wording + the yes/no and answer-matches-question lines in LEARNING_GOALS (v7 reverted)
+PROMPT_VERSION = "10"  # v9 + approval status is worth knowing (user, 2026-12-04)
 LEARNING_GOALS = ROOT / "docs" / "LEARNING_GOALS.md"
 EXAM_FILE = ROOT / "tests" / "data" / "card_eval.jsonl"
 HOLDOUT_FILE = ROOT / "tests" / "data" / "card_eval_holdout.jsonl"  # never tuned on
@@ -110,7 +110,8 @@ trials, ask whether someone who follows the longevity field (drugs, trials, test
 supplements, lifestyle) would need this fact. Worth knowing: what a thing is and \
 what it is for, its main target and what changes in the body in plain words \
 (rapamycin acts on mTOR, metformin is linked to AMPK), whether it works in humans, \
-how strong the evidence is, its risks, how to read a test. Too niche, even when the \
+how strong the evidence is, its risks, whether it is approved for the use people \
+take it for, how to read a test. Too niche, even when the \
 quote backs it and the mechanism is the topic: the molecular steps between a thing \
 and its main target or effect (the enzyme in the chain, the receptor on which cell \
 type, the protein family involved), lab or sensor methods, one experiment in a dish or in \
