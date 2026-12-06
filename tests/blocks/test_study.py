@@ -3,6 +3,7 @@
 The behaviour tests were written from SPEC.md "How to test", before the code.
 """
 
+import itertools
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
@@ -20,13 +21,14 @@ from longevity_trainer.blocks.study import (
     stats_lines,
 )
 from quizkit.blocks.base import missing_spec_sections, spec_section
-from quizkit.blocks.engine import QuizSession
+from quizkit.blocks.engine import Attempt, QuizSession
 from quizkit.blocks.progress_store import (
     AnswerRecord,
     BoxState,
     ProgressFileError,
     ProgressStore,
 )
+from quizkit.models import Verdict
 from quizkit.modes import Mode, build_question
 
 SPEC_MD = Path(block.__file__).parent / "SPEC.md"
@@ -103,8 +105,8 @@ def test_skill_is_recall():
     assert SKILL == "recall"
 
 
-def test_due_weight_is_5():
-    assert DUE_WEIGHT == 5
+def test_due_weight_is_2():
+    assert DUE_WEIGHT == 2
 
 
 @pytest.mark.parametrize(
@@ -156,16 +158,21 @@ def test_deal_sometimes_deals_a_new_card_before_a_due_one():
     cards, sched = five_cards_and_schedule()
     _, _, _, d, _ = cards
     firsts = [deal(cards, 5, schedule=sched, now=NOW, seed=s)[0].id for s in SEEDS]
-    assert d.id in firsts  # P(new first) = 1/11 per seed
+    assert d.id in firsts  # P(new first) = 1/5 per seed at DUE_WEIGHT 2
     assert any(f != d.id for f in firsts)
 
 
 def test_deal_a_due_card_is_in_a_round_more_often_than_a_new_one():
-    """n=1: each due card weighs DUE_WEIGHT (5), the new one 1."""
+    """n=1: each due card weighs DUE_WEIGHT (2), the new one 1.
+
+    Re-margined from "> 2x" (tuned to weight 5) to "more often": at weight 2 the
+    expected ratio is exactly 2x (2/5 vs 1/5), so "> 2x" would be a coin toss.
+    """
     cards, sched = five_cards_and_schedule()
-    _, b, _, d, _ = cards
+    _, b, c, d, _ = cards
     picks = [deal(cards, 1, schedule=sched, now=NOW, seed=s)[0].id for s in SEEDS]
-    assert picks.count(b.id) > 2 * picks.count(d.id)
+    assert picks.count(b.id) > picks.count(d.id)
+    assert picks.count(c.id) > picks.count(d.id)
 
 
 def test_deal_practise_adds_not_due_cards_after_soonest_first():
@@ -557,3 +564,207 @@ def test_stats_lines_with_no_misses_has_no_most_missed(store):
 def test_stats_lines_now_without_timezone_raises_value_error(store):
     with pytest.raises(ValueError):
         stats_lines(load_cards(), store, datetime(2026, 11, 12, 9, 0))
+
+
+# --- avoid (ADR 0014) --------------------------------------------------------------
+
+
+def five_new_cards():
+    ids = [
+        "hm-telomeres-name",
+        "hm-dysbiosis-name",
+        "hm-il6-marker",
+        "hm-telomeres-why",
+    ]
+    cards = [card(i) for i in ids]
+    return [*cards, cards[0].model_copy(update={"id": "extra-card"})]
+
+
+def test_deal_avoid_cards_are_left_out_when_the_others_fill_n():
+    cards = five_new_cards()
+    avoid = (cards[0].id, cards[1].id)
+    for seed in range(20):
+        dealt = deal(cards, 3, seed=seed, avoid=avoid)
+        assert len(dealt) == 3
+        assert not {x.id for x in dealt} & set(avoid)
+
+
+def test_deal_avoid_cards_fill_the_rest_after_the_others():
+    cards = five_new_cards()
+    avoid = (cards[0].id, cards[1].id)
+    for seed in range(20):
+        dealt = deal(cards, 5, seed=seed, avoid=avoid)
+        assert {x.id for x in dealt[:3]} == {c.id for c in cards[2:]}
+        assert {x.id for x in dealt[3:]} == set(avoid)
+
+
+def test_deal_avoid_with_a_schedule_still_leaves_out_not_due_cards():
+    cards, sched = five_cards_and_schedule()
+    a, b, c, d, _ = cards
+    for seed in range(20):
+        dealt = deal(cards, 5, schedule=sched, now=NOW, seed=seed, avoid=(b.id, a.id))
+        assert {x.id for x in dealt[:2]} == {c.id, d.id}
+        assert [x.id for x in dealt[2:]] == [b.id]  # a is not due: still left out
+
+
+def test_deal_avoid_ids_not_in_the_bank_are_ignored():
+    cards = five_new_cards()
+    dealt = deal(cards, 10, seed=4, avoid=("no-such-card", "another-ghost"))
+    assert sorted(x.id for x in dealt) == sorted(c.id for c in cards)
+
+
+def test_deal_avoid_same_seed_gives_same_order():
+    cards = load_cards()
+    avoid = tuple(c.id for c in cards[:5])
+    first = [x.id for x in deal(cards, len(cards), seed=9, avoid=avoid)]
+    assert first == [x.id for x in deal(cards, len(cards), seed=9, avoid=avoid)]
+    assert set(first[-5:]) == set(avoid)
+
+
+# --- Saver.overrule (ADR 0014) -------------------------------------------------------
+
+
+def seed_box(store, card_id, box=3, right=2, wrong=0, at=NOW - timedelta(days=5)):
+    """An earlier answer that left the card in `box` (due by NOW)."""
+    store.record(
+        AnswerRecord(
+            at=at,
+            card_id=card_id,
+            skill=SKILL,
+            mode="name",
+            typed="earlier",
+            correct=True,
+            decided_by="grader",
+        ),
+        BoxState(
+            card_id=card_id,
+            skill=SKILL,
+            box=box,
+            due=NOW - timedelta(days=1),
+            last_seen=at,
+            right=right,
+            wrong=wrong,
+        ),
+    )
+
+
+def clock(first, then):
+    """`first` on the first call, `then` on every later one."""
+    it = itertools.chain([first], itertools.repeat(then))
+    return lambda: next(it)
+
+
+def test_overrule_after_wrong_answer_in_box_3_counts_it_right(tmp_path):
+    store = ProgressStore(tmp_path / "a.db", busy_seconds=0.1)
+    twin = ProgressStore(tmp_path / "b.db", busy_seconds=0.1)  # answered right
+    seed_box(store, WRONG_ID)
+    seed_box(twin, WRONG_ID)
+    later = NOW + timedelta(hours=2)
+    saver = Saver(store, now=clock(NOW, later), warn=lambda _m: None)
+    saver(attempt(card(WRONG_ID), "no idea"))
+    assert store.box(WRONG_ID, SKILL).box == 1
+    assert saver.overrule(WRONG_ID) is True
+
+    latest = store.answers()[-1]
+    assert latest.card_id == WRONG_ID
+    assert latest.correct is True and latest.decided_by == "self"
+    assert latest.at == NOW and latest.typed == "no idea"  # time kept, not `later`
+    assert len(store.answers()) == 2  # changed in place
+
+    Saver(twin, now=lambda: NOW, warn=lambda _m: None)(
+        attempt(card(WRONG_ID), "dysbiosis")
+    )
+    got, expected = store.box(WRONG_ID, SKILL), twin.box(WRONG_ID, SKILL)
+    assert got.box == 4
+    assert got == expected  # box, due, last_seen, right/wrong as if right
+    assert (got.right, got.wrong) == (3, 0)
+
+
+def test_overrule_on_a_new_card_goes_to_box_2(store):
+    saver = Saver(store, now=lambda: NOW, warn=lambda _m: None)
+    saver(attempt(card(WRONG_ID), "no idea"))
+    assert saver.overrule(WRONG_ID) is True
+    note = store.box(WRONG_ID, SKILL)
+    assert note.box == 2
+    assert (note.right, note.wrong) == (1, 0)
+
+
+def test_overrule_twice_is_false_the_second_time(store):
+    saver = Saver(store, now=lambda: NOW, warn=lambda _m: None)
+    saver(attempt(card(WRONG_ID), "no idea"))
+    assert saver.overrule(WRONG_ID) is True
+    answers, note = store.answers(), store.box(WRONG_ID, SKILL)
+    assert saver.overrule(WRONG_ID) is False
+    assert store.answers() == answers
+    assert store.box(WRONG_ID, SKILL) == note
+
+
+def test_overrule_a_card_this_saver_never_saved_is_false(store):
+    seed_box(store, WRONG_ID, box=1, right=0, wrong=1)  # saved by someone else
+    saver = Saver(store, now=lambda: NOW, warn=lambda _m: None)
+    saver(attempt(card(RIGHT_ID), "telomere attrition"))
+    answers, note = store.answers(), store.box(WRONG_ID, SKILL)
+    assert saver.overrule(WRONG_ID) is False
+    assert saver.overrule("no-such-card") is False
+    assert store.answers() == answers
+    assert store.box(WRONG_ID, SKILL) == note
+
+
+def test_overrule_a_card_saved_right_is_false(store):
+    saver = Saver(store, now=lambda: NOW, warn=lambda _m: None)
+    saver(attempt(card(RIGHT_ID), "telomere attrition"))
+    answers, note = store.answers(), store.box(RIGHT_ID, SKILL)
+    assert saver.overrule(RIGHT_ID) is False
+    assert store.answers() == answers
+    assert store.box(RIGHT_ID, SKILL) == note
+
+
+def test_overrule_uses_the_last_answer_this_saver_saved_for_the_card(store):
+    """Right then wrong on the same card: the wrong (latest) one is overruled."""
+    saver = Saver(store, now=lambda: NOW, warn=lambda _m: None)
+    saver(attempt(card(WRONG_ID), "dysbiosis"))
+    saver(attempt(card(WRONG_ID), "no idea"))
+    assert saver.overrule(WRONG_ID) is True
+    assert [a.correct for a in store.answers()] == [True, True]
+    assert store.box(WRONG_ID, SKILL).box == 3  # box 2 -> 3, as if right twice
+
+
+class BrokenOverruleStore(ProgressStore):
+    def overrule_last(self, card_id, skill, box):
+        raise ProgressFileError("the progress file is busy")
+
+
+def test_overrule_store_error_is_passed_on(tmp_path):
+    store = BrokenOverruleStore(tmp_path / "progress.db", busy_seconds=0.1)
+    saver = Saver(store, now=lambda: NOW, warn=lambda _m: None)
+    saver(attempt(card(WRONG_ID), "no idea"))
+    with pytest.raises(ProgressFileError):
+        saver.overrule(WRONG_ID)
+
+
+def test_overrule_after_an_answer_whose_save_failed_is_false(tmp_path):
+    flaky = FlakyStore(tmp_path / "progress.db", busy_seconds=0.1, fails=1)
+    saver = Saver(flaky, now=lambda: NOW, warn=lambda _m: None)
+    saver(attempt(card(WRONG_ID), "no idea"))  # not saved
+    assert saver.unsaved == 1
+    assert saver.overrule(WRONG_ID) is False
+    assert flaky.answers() == []
+    assert flaky.box(WRONG_ID, SKILL) is None
+
+
+def test_overrule_after_a_not_checked_answer_is_false(store):
+    seed_box(store, WRONG_ID)  # box 3
+    wrong = attempt(card(WRONG_ID), "no idea")
+    not_checked = Attempt(
+        question=wrong.question,
+        typed=wrong.typed,
+        grade=wrong.grade,
+        verdict=Verdict(correct=False, reason="offline", source="not_checked"),
+    )
+    saver = Saver(store, now=lambda: NOW, warn=lambda _m: None)
+    saver(not_checked)
+    answers, note = store.answers(), store.box(WRONG_ID, SKILL)
+    assert answers[-1].decided_by == "not_checked"
+    assert saver.overrule(WRONG_ID) is False
+    assert store.answers() == answers
+    assert store.box(WRONG_ID, SKILL) == note

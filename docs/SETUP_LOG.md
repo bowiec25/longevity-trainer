@@ -662,3 +662,11 @@ A plain-English record of each step: **what** it does, **why** it's best practic
 - quizkit's `build_deck` gains an optional `due_weight` (left out, nothing changes for another quiz); longevity's `deal` uses 5 (a guess to tune). ADR 0013.
 - On the user's real progress (13 due, 219 new), five simulated 10-card rounds had 1, 2, 0, 1 and 3 due cards, mixed in.
 
+### Unstick cards (2026-12-06)
+
+**In plain words:** after the mix, the user still felt stuck on some cards. Two causes: easy mode is small (76 cards), so weight 5 made rounds about 42% repeats, and the marker kept marking right creatine answers wrong, sending that card back to the start each time.
+- Weight 5 → 2: easy mode about 22% repeats, hard about 7%.
+- The last round's cards sit out the next round (unless nothing else is left). Not a timer, which the user turned down.
+- "I was right" now counts it right: the saved answer is changed to right (by "self") and the card's box moves as if it had been right; the round's score counts it. It still goes into the marker's exam, so the marker gets fixed too.
+- ADR 0014.
+

@@ -4,7 +4,7 @@ See SPEC.md in this folder (ADR 0003, ADR 0009).
 """
 
 from collections.abc import Callable
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Literal
@@ -13,6 +13,7 @@ from longevity_trainer.blocks import flags as flag_inbox
 from longevity_trainer.blocks.card_bank import ROOT, LongevityCard, load_cards
 from longevity_trainer.blocks.marking import make_judge as default_make_judge
 from longevity_trainer.blocks.study import (
+    SKILL,
     Saver,
     deal,
     group_of,
@@ -58,6 +59,7 @@ BLOCK_SPEC = BlockSpec(
         "own_mark_line",
         "NOT_THIS_TIME",
         "WEB_HARD_HINT",
+        "COUNTED_RIGHT",
         "receipt_line",
         "score_line",
         "QuizScreen",
@@ -71,6 +73,7 @@ SELF_YES = Verdict(correct=True, reason="you marked it right", source="self")
 SELF_NO = Verdict(correct=False, reason="you marked it wrong", source="self")
 OWN_MARK_QUESTION = "Count it as right?"
 NOT_THIS_TIME = "✗ Not this time"
+COUNTED_RIGHT = "✓ Counted as right (you said you were right)."
 WEB_PRACTISE_HINT = "turn on Practise"
 WEB_HARD_HINT = "turn on Hard mode"
 
@@ -196,6 +199,12 @@ def setup(
             plan = schedule(store)
         except ProgressFileError as err:
             raise SetupProblem([f"can't read {files.progress.name}: {err}"]) from err
+    recent: list[str] = []  # the last round's cards: not straight back (ADR 0014)
+    if store is not None:
+        try:
+            recent = [a.card_id for a in store.answers(skill=SKILL)[-options.n :]]
+        except ProgressFileError as err:
+            raise SetupProblem([f"can't read {files.progress.name}: {err}"]) from err
     cards = deal(
         bank,
         options.n,
@@ -204,6 +213,7 @@ def setup(
         now=now,
         seed=options.seed,
         practise=options.practise,
+        avoid=recent,
     )
     if not cards:
         soonest = next_due(bank, plan or {}, topic=options.topic)
@@ -275,8 +285,9 @@ def receipt_line(card: LongevityCard) -> str:
     return f'Receipt: "{r.quote}" ({r.source}, p. {r.page})'
 
 
-def score_line(result: QuizResult) -> str:
-    return f"Score: {result.correct} / {result.answered}"
+def score_line(result: QuizResult, extra_right: int = 0) -> str:
+    """`extra_right`: answers counted right afterwards ("I was right")."""
+    return f"Score: {result.correct + extra_right} / {result.answered}"
 
 
 # --- the quiz for a screen that redraws on every click -----------------------------
@@ -333,11 +344,13 @@ class QuizScreen:
     summary: list[str] = field(default_factory=list)
     flagged: set[str] = field(default_factory=set)  # kinds clicked for this card
     flag_error: str | None = None
+    overruled: int = 0  # answers turned right by "I was right" this round
     _options: RoundOptions | None = field(default=None, init=False)
     _session: QuizSession | None = field(default=None, init=False)
     _saver: Saver | None = field(default=None, init=False)
     _cards: dict[str, LongevityCard] = field(default_factory=dict, init=False)
     _warnings: list[str] = field(default_factory=list, init=False)
+    _flag_saved: set[str] = field(default_factory=set, init=False)  # this card's
 
     # --- clicks -------------------------------------------------------------------
 
@@ -408,7 +421,8 @@ class QuizScreen:
 
     def flag(self, kind: flag_inbox.FlagKind, card_id: str, note: str = "") -> None:
         """ "I was right" / "Bad card" on the result shown: saved to the inbox for the
-        exams (flags block). Never changes the score; a save error never stops the quiz."""
+        exams (flags block). "I was right" also counts it right (ADR 0014); "Bad card"
+        never changes the score. A save error never stops the quiz."""
         if self.phase != "result" or self.result is None:
             return
         res = self.result
@@ -418,6 +432,9 @@ class QuizScreen:
             return  # only Claude's wrong marks on a typed answer can be disputed
         card = self._cards[card_id]
         self.flag_error = None
+        if kind in self._flag_saved:  # a retry after the mark couldn't be changed
+            self._count_right(card_id)
+            return
         try:
             flag_inbox.add_flag(
                 flag_inbox.Flag(
@@ -435,7 +452,37 @@ class QuizScreen:
         except (OSError, ValueError) as err:
             self.flag_error = f"Couldn't save that flag: {err}"
             return
-        self.flagged.add(kind)
+        if kind == "i_was_right":
+            self._flag_saved.add(kind)  # never saved twice, even if retried
+            self._count_right(card_id)
+        else:
+            self.flagged.add(kind)
+
+    def _count_right(self, card_id: str) -> None:
+        """ "I was right" counts it right: the score now, and the saved answer and
+        box when saving (ADR 0014). The flag is already saved. If the mark can't be
+        changed, the button stays so it can be tried again."""
+        assert self.result is not None
+        if self._saver is not None:
+            try:
+                changed = self._saver.overrule(card_id)
+            except (ProgressFileError, ValueError) as err:  # e.g. busy, or replaced
+                self.flag_error = f"Saved the flag, but couldn't change the mark: {err}"
+                return
+            if not changed:
+                self.flag_error = "Saved the flag, but couldn't change the mark."
+                return
+        self.flagged.add("i_was_right")
+        self.overruled += 1
+        self.result = replace(
+            self.result,
+            right=True,
+            disputable=False,
+            lines=[
+                COUNTED_RIGHT,
+                *(x for x in self.result.lines if x != NOT_THIS_TIME),
+            ],
+        )
 
     def stop(self) -> None:
         """Stop now: the score so far. An answer waiting for your mark isn't saved."""
@@ -459,6 +506,7 @@ class QuizScreen:
     def _reset(self) -> None:
         self.problems, self.summary, self._warnings = [], [], []
         self.nothing_due = False
+        self.overruled = 0
         self.view = self.marking = self.result = None
         self._options = self._session = self._saver = None
         self._cards = {}
@@ -467,6 +515,7 @@ class QuizScreen:
         session = self._quiz
         self.marking = self.result = None
         self.flagged, self.flag_error = set(), None
+        self._flag_saved = set()
         question = session.current
         if question is None:
             self._finish()
@@ -515,7 +564,8 @@ class QuizScreen:
         self.phase = "result"
 
     def _finish(self) -> None:
-        summary = [score_line(self._quiz.result())]
+        result = self._quiz.result()
+        summary = [score_line(result, extra_right=self.overruled)]
         if self._saver is not None:
             summary.append(f"{self._saver.saved} answers saved")
             if self._saver.unsaved:

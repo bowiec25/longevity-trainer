@@ -74,6 +74,7 @@
 - [x] 2m. Plain-words pass (2026-12-03, ADR 0012): rule 8 in LEARNING_GOALS; writer v11, checker v6, marker judges against what the question asks; new `check-bank` and the marker strictness test (`make-short-answers`, `check-marking-eval --short`); 225 card rewrites, 6 cuts; 243 cards. Next: the user plays and flags
 - [x] 2n. "I was right" and "Bad card" buttons (2026-12-04, `flags` block): clicks go to `data/flags.jsonl`; `longevity flags --add-to-exams` turns "I was right" into marker exam cases; bad cards are triaged into a rule + checker exam case + card fix.
 - [x] 2o. A round mixes due and new cards (2026-12-06, ADR 0013): the user was "only training a subset" (12 missed cards opened every round). `deal` now draws due and new cards at random, each due card 5× as likely (`DUE_WEIGHT`); quizkit's `build_deck` gains an optional `due_weight`
+- [x] 2p. Unstick cards (2026-12-06, ADR 0014): still "stuck on some". Due weight 5 → 2 (easy mode had been ~42% repeats); the last round's cards sit out the next; "I was right" now counts it right (score and box; `ProgressStore.overrule_last`, `Saver.overrule`)
 - [ ] **M5 Freshness**
 - [ ] **M6 Smarts + web**
 

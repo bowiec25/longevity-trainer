@@ -3,22 +3,33 @@
 See SPEC.md in this folder (ADR 0003).
 """
 
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Collection, Sequence
 from datetime import UTC, datetime
 
 from longevity_trainer.blocks.card_bank import LongevityCard
 from quizkit.blocks.base import BlockSpec
 from quizkit.blocks.deck_builder import build_deck
 from quizkit.blocks.engine import Attempt
-from quizkit.blocks.progress_store import ProgressFileError, ProgressStore
+from quizkit.blocks.leitner import next_box
+from quizkit.blocks.progress_store import BoxState, ProgressFileError, ProgressStore
 from quizkit.modes import Mode
-from quizkit.progress import save_attempt, skill_stats
+from quizkit.progress import save_attempt, skill_stats, who_decided
 
 BLOCK_SPEC = BlockSpec(
     name="study",
     kind="script",
     goal="Deal the cards to study (due and new mixed) by topic group, save each answer and its Leitner box, and summarise progress per group.",
-    inputs=["cards", "n", "topic", "schedule", "now", "seed", "practise", "store"],
+    inputs=[
+        "cards",
+        "n",
+        "topic",
+        "schedule",
+        "now",
+        "seed",
+        "practise",
+        "avoid",
+        "store",
+    ],
     outputs=[
         "SKILL",
         "group_of",
@@ -36,8 +47,9 @@ SKILL = "recall"  # every card asks you to recall a fact: one Leitner box per ca
 _DEAL_MODE = Mode(name="recall", show=["question"], skill=SKILL)  # only the order
 MOST_MISSED = 5
 # A due card (e.g. one you missed) is this many times as likely to be dealt as a new
-# one, so a round mixes both (ADR 0013; a guess, user 2026-12-06: tune after use).
-DUE_WEIGHT = 5.0
+# one, so a round mixes both (ADR 0013). Was 5: easy mode's small pool made rounds
+# about 45% repeats (ADR 0014, 2026-12-06).
+DUE_WEIGHT = 2.0
 
 
 def _now() -> datetime:
@@ -65,10 +77,31 @@ def deal(
     now: datetime | None = None,
     seed: int | None = None,
     practise: bool = False,
+    avoid: Collection[str] = (),
 ) -> list[LongevityCard]:
     """Up to `n` cards: due and new mixed at random (each due card DUE_WEIGHT times
     as likely as a new one). Cards not due yet only with `practise` (answering one
-    early would move it up a box early)."""
+    early would move it up a box early). Cards in `avoid` (the last round's) only
+    if the others don't fill `n`, and after them."""
+    avoid = set(avoid)
+    fresh = [c for c in cards if c.id not in avoid]
+    first = _deal(fresh, n, topic, schedule, now, seed, practise)  # checks n too
+    if len(first) >= n or not avoid:
+        return first
+    held = [c for c in cards if c.id in avoid]
+    return first + _deal(held, n - len(first), topic, schedule, now, seed, practise)
+
+
+def _deal(
+    cards: list[LongevityCard],
+    n: int,
+    topic: Topics,
+    schedule: dict[str, datetime] | None,
+    now: datetime | None,
+    seed: int | None,
+    practise: bool,
+) -> list[LongevityCard]:
+    """`deal` without `avoid`."""
     if n < 1:
         raise ValueError(f"n must be at least 1, not {n}")
     if now is not None:
@@ -135,10 +168,14 @@ class Saver:
         self.warn = warn
         self.saved = 0
         self.unsaved = 0
+        # card id -> (box note before its last saved answer, that answer's time if
+        # it was wrong and not yet overruled)
+        self._last: dict[str, tuple[BoxState | None, datetime | None]] = {}
 
     def __call__(self, attempt: Attempt) -> None:
         try:
-            save_attempt(self.store, attempt, SKILL, self.now())
+            at = self.now()
+            old, _ = save_attempt(self.store, attempt, SKILL, at)
         except ProgressFileError as err:
             self.unsaved += 1
             if self.unsaved == 1:
@@ -148,6 +185,23 @@ class Saver:
                 )
             return
         self.saved += 1
+        # What overrule needs to redo the box. Nothing to undo for a right answer, or
+        # one nobody could check (its box was deliberately left alone).
+        undo = not attempt.correct and who_decided(attempt) != "not_checked"
+        self._last[attempt.question.card_id] = (old, at if undo else None)
+
+    def overrule(self, card_id: str) -> bool:
+        """ "I was right": the wrong answer this Saver last saved for `card_id`
+        becomes right, its box worked out again as if it had been right. False if
+        there is nothing to overrule. A progress-file problem is passed on."""
+        old, at = self._last.get(card_id, (None, None))
+        if at is None:
+            return False
+        box = next_box(old, card_id, SKILL, True, at)
+        assert box is not None  # correct=True always gives a note
+        self.store.overrule_last(card_id, SKILL, box)
+        self._last[card_id] = (old, None)  # once only
+        return True
 
 
 def _boxes(by_box: dict[int, int]) -> list[str]:

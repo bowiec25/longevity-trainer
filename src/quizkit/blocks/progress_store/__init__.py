@@ -206,6 +206,28 @@ class ProgressStore:
             if box is not None:
                 self._save_box(con, box)
 
+    def overrule_last(self, card_id: str, skill: str, box: BoxState) -> None:
+        """The latest answer for this card and skill becomes right, marked by the
+        learner ("I was right"), and `box` is saved with it: all or nothing."""
+        if (box.card_id, box.skill) != (card_id, skill):
+            raise ValueError(
+                f"the box note is for {box.card_id!r} / {box.skill!r}, not "
+                f"{card_id!r} / {skill!r}"
+            )
+        with self._open("save to") as con, con:  # `with con`: all or nothing
+            row = con.execute(
+                "SELECT id FROM answers WHERE card_id = ? AND skill = ?"
+                " ORDER BY at DESC, id DESC LIMIT 1",
+                (card_id, skill),
+            ).fetchone()
+            if row is None:
+                raise ValueError(f"no saved answer for {card_id!r} / {skill!r}")
+            con.execute(
+                "UPDATE answers SET correct = 1, decided_by = 'self' WHERE id = ?",
+                (row[0],),
+            )
+            self._save_box(con, box)
+
     @staticmethod
     def _save_answer(con: sqlite3.Connection, answer: AnswerRecord) -> None:
         con.execute(

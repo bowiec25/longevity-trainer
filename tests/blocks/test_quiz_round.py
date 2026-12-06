@@ -260,6 +260,16 @@ def test_score_line():
     assert block.score_line(session.result()) == "Score: 1 / 2"
 
 
+def test_score_line_adds_extra_right():
+    """Answers counted right afterwards by "I was right" (ADR 0014)."""
+    cards = three_cards()
+    session = QuizSession([c.to_question() for c in cards])
+    session.answer("first answer")
+    session.answer("wrong")
+    assert block.score_line(session.result(), extra_right=0) == "Score: 1 / 2"
+    assert block.score_line(session.result(), extra_right=1) == "Score: 2 / 2"
+
+
 # --- setup: dealing ----------------------------------------------------------------
 
 
@@ -271,10 +281,15 @@ def due_later_and_new(files):
     return cards
 
 
-def test_setup_deals_due_then_new(files):
+def test_setup_deals_due_and_new_and_last_rounds_cards_last(files):
+    """Due c-1 and new c-3 are dealt, not-due c-2 isn't.
+
+    Changed for ADR 0014: c-1 is one of the last `n` saved answers, so it is
+    `avoid`ed and, with too few others to fill n, comes after new c-3.
+    """
     cards = due_later_and_new(files)
     r = block.setup(block.RoundOptions(seed=1, judge=False), files, bank=cards, now=NOW)
-    assert [c.id for c in r.cards] == ["c-1", "c-3"]
+    assert [c.id for c in r.cards] == ["c-3", "c-1"]
 
 
 def test_setup_returns_a_frozen_round_with_a_saver(files):
@@ -1735,3 +1750,55 @@ def test_quiz_screen_easy_nothing_due_uses_both_web_hints(files):
     assert screen.problems == [
         expected_nothing_due(files, cards[:1], "turn on Practise", block.WEB_HARD_HINT)
     ]
+
+
+# --- setup: last round's cards don't come straight back (ADR 0014) -------------------
+
+
+def missed_yesterday(files, cards, ids):
+    """Save a wrong answer (box 1, due again at once) for each id, oldest first."""
+    for k, card_id in enumerate(ids):
+        c = next(x for x in cards if x.id == card_id)
+        save_answer(files.progress, c, "wrong", NOW - timedelta(days=2, minutes=-k))
+
+
+def test_setup_avoids_last_rounds_cards_when_others_fill_n(files):
+    cards = gamma_cards()
+    missed_yesterday(files, cards, ["c-1", "c-2"])
+    for seed in range(10):
+        r = block.setup(
+            block.RoundOptions(n=2, seed=seed, judge=False, save=False),
+            files,
+            bank=cards,
+            now=NOW,
+        )
+        assert {c.id for c in r.cards} == {"c-3", "c-4"}
+
+
+def test_setup_deals_last_rounds_cards_after_the_others_when_needed(files):
+    cards = gamma_cards()
+    missed_yesterday(files, cards, ["c-1", "c-2"])
+    for seed in range(10):
+        r = block.setup(
+            block.RoundOptions(n=4, seed=seed, judge=False, save=False),
+            files,
+            bank=cards,
+            now=NOW,
+        )
+        got = [c.id for c in r.cards]
+        assert set(got[:2]) == {"c-3", "c-4"}
+        assert set(got[2:]) == {"c-1", "c-2"}
+
+
+def test_setup_avoids_only_the_last_n_saved_answers(files):
+    """n=1: only the newest saved answer (c-2) is avoided, so c-1 is dealt."""
+    cards = three_cards()[:2]
+    missed_yesterday(files, cards, ["c-1", "c-2"])
+    for seed in range(10):
+        r = block.setup(
+            block.RoundOptions(n=1, seed=seed, judge=False, save=False),
+            files,
+            bank=cards,
+            now=NOW,
+        )
+        assert [c.id for c in r.cards] == ["c-1"]

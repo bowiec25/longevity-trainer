@@ -1,6 +1,6 @@
 # 0013: A round mixes due and new cards (weighted random draw)
 
-- **Status:** Accepted (2026-12-06)
+- **Status:** Accepted (2026-12-06); the weight was lowered to 2 by 0014
 - **In plain words:** a round no longer deals every card you missed before any new card. It draws at random from both piles, with each missed (due) card 5 times as likely as a new one. Like a teacher who mostly brings new flashcards but keeps slipping the ones you got wrong back into the stack.
 
 ## Context
