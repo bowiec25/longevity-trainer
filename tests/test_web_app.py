@@ -128,11 +128,13 @@ def test_stop_ends_the_quiz_and_new_quiz_goes_back(tmp_path):
 
 
 def test_nothing_due_says_turn_on_practise(tmp_path):
+    """Two right rounds space the only card out (ADR 0017: one isn't enough)."""
     at = page(tmp_path)
-    at.button(key="start").click().run()
-    answer(at, card("hm-telomeres-name").answers[0])
-    button(at, "Next →").click().run()
-    at.button(key="new").click().run()
+    for _ in range(2):
+        at.button(key="start").click().run()
+        answer(at, card("hm-telomeres-name").answers[0])
+        button(at, "Next →").click().run()
+        at.button(key="new").click().run()
     at.button(key="start").click().run()
     out = texts(at)
     assert "Nothing due" in out and "turn on Practise" in out
@@ -158,7 +160,8 @@ def test_stats_page_shows_the_stats_lines(tmp_path):
     stats.run()
     assert not stats.exception
     out = texts(stats)
-    assert "box 2: 1" in out
+    assert "box 1: 1" in out and "box 2" not in out  # ADR 0017: a new right card
+    assert "due now: 1" in out
 
 
 def test_stats_page_with_a_bad_progress_file_says_so(tmp_path):

@@ -115,6 +115,13 @@ def save_answer(path, card, typed, when):
     Saver(ProgressStore(path), now=lambda: when)(attempt_for(card, typed))
 
 
+def save_spaced(path, card, when):
+    """Two right answers at `when`: box 2, due a day later (ADR 0017: one right
+    answer leaves a new card in box 1, due again at once)."""
+    for _ in range(2):
+        save_answer(path, card, card.answers[0], when)
+
+
 @pytest.fixture
 def files(tmp_path):
     return block.RoundFiles(
@@ -274,10 +281,10 @@ def test_score_line_adds_extra_right():
 
 
 def due_later_and_new(files):
-    """c-1 due now (answered wrong), c-2 due tomorrow (answered right), c-3 new."""
+    """c-1 due now (answered wrong), c-2 due tomorrow (right twice), c-3 new."""
     cards = three_cards()
     save_answer(files.progress, cards[0], "wrong", NOW - timedelta(days=10))
-    save_answer(files.progress, cards[1], "second answer", NOW)
+    save_spaced(files.progress, cards[1], NOW)
     return cards
 
 
@@ -290,6 +297,32 @@ def test_setup_deals_due_and_new_and_last_rounds_cards_last(files):
     cards = due_later_and_new(files)
     r = block.setup(block.RoundOptions(seed=1, judge=False), files, bank=cards, now=NOW)
     assert [c.id for c in r.cards] == ["c-3", "c-1"]
+
+
+def test_setup_gives_box_1_cards_the_learning_places(files):
+    """setup passes learning(store) to deal (ADR 0017): two cards missed earlier
+    (box 1, due) are in every round among many new cards, not always first."""
+    missed = [make_card(f"m-{i}") for i in range(2)]
+    spaced = [make_card(f"s-{i}") for i in range(3)]
+    new = [make_card(f"n-{i:02d}") for i in range(30)]
+    save_answer(files.progress, missed[0], "wrong", NOW - timedelta(days=3))
+    save_answer(files.progress, missed[1], "wrong", NOW - timedelta(days=2))
+    for c in spaced:  # box 2, not due; the last answers (held back), not missed
+        save_spaced(files.progress, c, NOW - timedelta(hours=1))
+    bank = [*new, *spaced, *missed]
+    fronts = set()
+    for seed in range(30):
+        r = block.setup(
+            block.RoundOptions(n=4, seed=seed, judge=False, save=False),
+            files,
+            bank=bank,
+            now=NOW,
+        )
+        ids = [c.id for c in r.cards]
+        assert {"m-0", "m-1"} <= set(ids)
+        assert len(ids) == 4
+        fronts.add(frozenset(ids[:2]))
+    assert fronts != {frozenset({"m-0", "m-1"})}  # shuffled, not always first
 
 
 def test_setup_returns_a_frozen_round_with_a_saver(files):
@@ -450,7 +483,7 @@ def test_a_make_judge_that_raises_is_not_caught(files):
 
 def all_answered_right(files, cards):
     for c in cards:
-        save_answer(files.progress, c, c.answers[0], NOW)
+        save_spaced(files.progress, c, NOW)
 
 
 def expected_nothing_due(files, cards, hint, hard_hint=None):
@@ -1598,10 +1631,8 @@ def test_easy_nothing_due_says_when_the_next_easy_card_is_due(files):
     easy = tagged("e-1", "easy")
     hard_new = tagged("h-1", "hard")
     hard_sooner = tagged("h-2", "hard")
-    save_answer(files.progress, easy, easy.answers[0], NOW)
-    save_answer(
-        files.progress, hard_sooner, hard_sooner.answers[0], NOW - timedelta(hours=12)
-    )
+    save_spaced(files.progress, easy, NOW)
+    save_spaced(files.progress, hard_sooner, NOW - timedelta(hours=12))
     bank = [easy, hard_new, hard_sooner]
     sched = schedule(ProgressStore(files.progress))
     assert next_due([easy], sched) != next_due(bank, sched)  # the test means something

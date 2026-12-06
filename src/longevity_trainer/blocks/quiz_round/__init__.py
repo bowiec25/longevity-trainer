@@ -18,6 +18,7 @@ from longevity_trainer.blocks.study import (
     deal,
     group_of,
     groups,
+    learning,
     next_due,
     schedule,
 )
@@ -194,10 +195,12 @@ def setup(
     saving = options.save and not options.practise
     store = None
     plan = None  # no progress yet: every card is new
+    in_box_1: list[str] = []  # cards still being learned (ADR 0017)
     if files.progress.exists():
         store = _open(files.progress)
         try:
             plan = schedule(store)
+            in_box_1 = learning(store)
         except ProgressFileError as err:
             raise SetupProblem([f"can't read {files.progress.name}: {err}"]) from err
     recent: list[str] = []  # the last round's cards: not straight back (ADR 0014)
@@ -215,6 +218,7 @@ def setup(
         seed=options.seed,
         practise=options.practise,
         avoid=recent,
+        learning=in_box_1,
     )
     if not cards:
         soonest = next_due(bank, plan or {}, topic=options.topic)

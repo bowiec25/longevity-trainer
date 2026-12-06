@@ -13,15 +13,19 @@ import longevity_trainer.blocks.study as block
 from longevity_trainer.blocks.card_bank import ROOT, load_cards
 from longevity_trainer.blocks.study import (
     DUE_WEIGHT,
+    LEARNING_SLOTS,
+    RULE,
     SKILL,
     Saver,
     deal,
     group_of,
+    learning,
     schedule,
     stats_lines,
 )
 from quizkit.blocks.base import missing_spec_sections, spec_section
 from quizkit.blocks.engine import Attempt, QuizSession
+from quizkit.blocks.leitner import DEFAULT_RULE, LeitnerRule
 from quizkit.blocks.progress_store import (
     AnswerRecord,
     BoxState,
@@ -63,7 +67,18 @@ def test_inputs_and_outputs_match_spec():
             )
 
 
-@pytest.mark.parametrize("name", ["practise", "next_due", "groups", "DUE_WEIGHT"])
+@pytest.mark.parametrize(
+    "name",
+    [
+        "practise",
+        "next_due",
+        "groups",
+        "DUE_WEIGHT",
+        "RULE",
+        "LEARNING_SLOTS",
+        "learning",
+    ],
+)
 def test_block_spec_lists_the_new_spec_items(name):
     """BLOCK_SPEC was updated with the SPEC's new input and outputs."""
     listed = [*block.BLOCK_SPEC.inputs, *block.BLOCK_SPEC.outputs]
@@ -107,6 +122,14 @@ def test_skill_is_recall():
 
 def test_due_weight_is_2():
     assert DUE_WEIGHT == 2
+
+
+def test_rule_has_default_waits_and_new_right_box_1():
+    """ADR 0017: RULE = quizkit's DEFAULT_RULE waits, but a new right card -> box 1."""
+    assert isinstance(RULE, LeitnerRule)
+    assert RULE.waits == DEFAULT_RULE.waits
+    assert RULE.new_right_box == 1
+    assert "RULE" in block.BLOCK_SPEC.outputs
 
 
 @pytest.mark.parametrize(
@@ -430,14 +453,72 @@ def test_schedule_only_reads_the_recall_skill(store):
 # --- Saver -----------------------------------------------------------------------
 
 
-def test_saver_right_on_new_card_goes_to_box_2_wrong_to_box_1_due_now(store):
+def test_saver_right_on_new_card_goes_to_box_1_wrong_to_box_1_due_now(store):
+    """ADR 0017: a new card answered right stays in box 1, due again at once."""
     saver = answer_right_and_wrong(store)
-    assert store.box(RIGHT_ID, SKILL).box == 2
+    right = store.box(RIGHT_ID, SKILL)
+    assert (right.box, right.due) == (1, NOW)
+    assert (right.right, right.wrong) == (1, 0)
     wrong = store.box(WRONG_ID, SKILL)
     assert wrong.box == 1
     assert wrong.due == NOW
     assert saver.saved == 2
     assert saver.unsaved == 0
+
+
+def test_saver_second_right_moves_a_card_to_box_2(store):
+    """ADR 0017: only a second right answer spaces a new card out."""
+    later = NOW + timedelta(hours=1)
+    saver = Saver(store, now=clock(NOW, later), warn=lambda _m: None)
+    saver(attempt(card(RIGHT_ID), "telomere attrition"))
+    assert store.box(RIGHT_ID, SKILL).box == 1
+    saver(attempt(card(RIGHT_ID), "telomere attrition"))
+    note = store.box(RIGHT_ID, SKILL)
+    assert note.box == 2
+    assert note.due == later + RULE.waits[1]
+    assert (note.right, note.wrong) == (2, 0)
+
+
+def test_saver_wrong_after_a_first_right_goes_back_to_box_1_due_now(store):
+    later = NOW + timedelta(hours=1)
+    saver = Saver(store, now=clock(NOW, later), warn=lambda _m: None)
+    saver(attempt(card(WRONG_ID), "dysbiosis"))
+    saver(attempt(card(WRONG_ID), "no idea"))
+    note = store.box(WRONG_ID, SKILL)
+    assert (note.box, note.due) == (1, later)
+    assert (note.right, note.wrong) == (1, 1)
+
+
+def test_saver_leaves_boxes_already_saved_as_they_are(store):
+    """A card already in box 3 still moves up one box on a right answer."""
+    seed_box(store, RIGHT_ID)  # box 3
+    Saver(store, now=lambda: NOW, warn=lambda _m: None)(
+        attempt(card(RIGHT_ID), "telomere attrition")
+    )
+    note = store.box(RIGHT_ID, SKILL)
+    assert (note.box, note.due) == (4, NOW + DEFAULT_RULE.waits[3])
+
+
+def test_a_new_card_answered_right_comes_back_next_time_unless_avoided(store):
+    """A round far smaller than the bank still brings it back (a learning place)."""
+    saver = Saver(store, now=lambda: NOW, warn=lambda _m: None)
+    saver(attempt(card(RIGHT_ID), "telomere attrition"))
+    cards = load_cards()
+    sched, box_1 = schedule(store), learning(store)
+    assert len(cards) > 3 * 10
+    for seed in range(20):
+        dealt = deal(cards, 3, schedule=sched, now=NOW, seed=seed, learning=box_1)
+        assert RIGHT_ID in {x.id for x in dealt}  # box 1: due again at once
+        held = deal(
+            cards,
+            3,
+            schedule=sched,
+            now=NOW,
+            seed=seed,
+            avoid=[RIGHT_ID],
+            learning=box_1,
+        )
+        assert RIGHT_ID not in {x.id for x in held}  # sits out the next round
 
 
 def test_saver_saves_answers_under_the_recall_skill_at_now(store):
@@ -494,7 +575,7 @@ def test_saver_keeps_trying_and_saves_once_record_works_again(tmp_path):
     assert saver.unsaved == 2
     assert len(warnings) == 1
     assert [(a.card_id, a.correct) for a in flaky.answers()] == [(RIGHT_ID, True)]
-    assert flaky.box(RIGHT_ID, SKILL).box == 2  # saved as a new card answered right
+    assert flaky.box(RIGHT_ID, SKILL).box == 1  # saved as a new card answered right
 
 
 # --- a missed card comes back -----------------------------------------------------
@@ -533,8 +614,8 @@ def test_stats_lines_with_store_counts_boxes_due_and_accuracy(store):
     k = sum(group_of(c.topic) == "hallmarks" for c in cards)
     hallmarks = next(ln for ln in lines if ln.startswith("  hallmarks:"))
     assert hallmarks == (
-        f"  hallmarks: {k} cards · new {k - 2} · box 1: 1 · box 2: 1 · due now: 1"
-    )
+        f"  hallmarks: {k} cards · new {k - 2} · box 1: 2 · due now: 2"
+    )  # the right new card is in box 1 too, due at once (ADR 0017)
     rapamycin = next(ln for ln in lines if ln.startswith("  rapamycin:"))
     assert "new" in rapamycin
     assert "box 1" not in rapamycin  # only boxes in use
@@ -542,10 +623,9 @@ def test_stats_lines_with_store_counts_boxes_due_and_accuracy(store):
     every = next(ln for ln in lines if ln.startswith("All:"))
     assert f"{len(cards)} cards" in every
     assert f"new {len(cards) - 2}" in every
-    assert "box 1: 1" in every
-    assert "box 2: 1" in every
-    assert "due now: 1" in every
-    assert "box 3" not in text
+    assert "box 1: 2" in every
+    assert "due now: 2" in every
+    assert "box 2" not in text and "box 3" not in text
 
     assert "Last 7 days: 1 / 2 right" in lines
     missed_at = lines.index("Most missed:")
@@ -680,12 +760,14 @@ def test_overrule_after_wrong_answer_in_box_3_counts_it_right(tmp_path):
     assert (got.right, got.wrong) == (3, 0)
 
 
-def test_overrule_on_a_new_card_goes_to_box_2(store):
-    saver = Saver(store, now=lambda: NOW, warn=lambda _m: None)
+def test_overrule_on_a_new_card_goes_to_box_1_due_at_once(store):
+    """ADR 0017: overrule uses RULE, so an overruled new card lands in box 1."""
+    later = NOW + timedelta(hours=2)
+    saver = Saver(store, now=clock(NOW, later), warn=lambda _m: None)
     saver(attempt(card(WRONG_ID), "no idea"))
     assert saver.overrule(WRONG_ID) is True
     note = store.box(WRONG_ID, SKILL)
-    assert note.box == 2
+    assert (note.box, note.due) == (1, NOW)  # that answer's time, no wait
     assert (note.right, note.wrong) == (1, 0)
 
 
@@ -726,7 +808,8 @@ def test_overrule_uses_the_last_answer_this_saver_saved_for_the_card(store):
     saver(attempt(card(WRONG_ID), "no idea"))
     assert saver.overrule(WRONG_ID) is True
     assert [a.correct for a in store.answers()] == [True, True]
-    assert store.box(WRONG_ID, SKILL).box == 3  # box 2 -> 3, as if right twice
+    # new -> box 1 (first right, ADR 0017) -> box 2: as if right twice
+    assert store.box(WRONG_ID, SKILL).box == 2
 
 
 class BrokenOverruleStore(ProgressStore):
@@ -768,3 +851,180 @@ def test_overrule_after_a_not_checked_answer_is_false(store):
     assert saver.overrule(WRONG_ID) is False
     assert store.answers() == answers
     assert store.box(WRONG_ID, SKILL) == note
+
+
+# --- learning places (ADR 0017) ------------------------------------------------------
+
+
+def test_learning_slots_is_2():
+    assert LEARNING_SLOTS == 2
+
+
+def test_learning_of_an_empty_store_is_empty(store):
+    assert list(learning(store)) == []
+
+
+@pytest.mark.parametrize("first", [RIGHT_ID, WRONG_ID])
+def test_learning_is_box_1_ids_most_recently_answered_first(store, first):
+    """Box 1 only (not box 3), the latest answer first, whatever the order."""
+    second = WRONG_ID if first == RIGHT_ID else RIGHT_ID
+    seed_box(store, "hm-il6-marker", box=3)
+    saver = Saver(store, now=clock(NOW - timedelta(hours=2), NOW), warn=lambda _m: 0)
+    saver(attempt(card(first), "no idea"))  # wrong: box 1
+    saver(attempt(card(second), "no idea"))  # wrong, later: box 1
+    assert list(learning(store)) == [second, first]
+
+
+def test_saver_missed_then_right_goes_to_box_2(store):
+    """A box-1 card that was missed moves to box 2 on a right answer (not new)."""
+    later = NOW + timedelta(hours=1)
+    saver = Saver(store, now=clock(NOW, later), warn=lambda _m: None)
+    saver(attempt(card(WRONG_ID), "no idea"))
+    saver(attempt(card(WRONG_ID), "dysbiosis"))
+    note = store.box(WRONG_ID, SKILL)
+    assert note.box == 2
+    assert note.due == later + RULE.waits[1]
+
+
+def bank_with_three_learning_cards():
+    """The real bank, all new except three due box-1 cards. `learning`'s order is
+    deliberately not the most-overdue order: its first card is the least overdue."""
+    cards = load_cards()
+    l1, l2, l3 = (c.id for c in cards[:3])
+    sched = {
+        l1: NOW - timedelta(hours=1),
+        l2: NOW - timedelta(hours=3),
+        l3: NOW - timedelta(days=2),  # most overdue, but last in `learning`
+    }
+    return cards, sched, [l1, l2, l3]
+
+
+def test_deal_gives_the_learning_places_in_learnings_order_for_any_seed():
+    cards, sched, box_1 = bank_with_three_learning_cards()
+    for seed in SEEDS:
+        dealt = deal(cards, 10, schedule=sched, now=NOW, seed=seed, learning=box_1)
+        ids = [x.id for x in dealt]
+        assert {box_1[0], box_1[1]} <= set(ids)
+        assert len(ids) == 10
+        assert len(set(ids)) == 10
+
+
+def test_deal_learning_cards_are_not_always_first():
+    """With `learning` given the round is shuffled, so they don't always open it."""
+    cards, sched, box_1 = bank_with_three_learning_cards()
+    fronts = {
+        tuple(
+            x.id
+            for x in deal(cards, 10, schedule=sched, now=NOW, seed=s, learning=box_1)
+        )[:2]
+        for s in range(50)
+    }
+    assert any(set(front) != {box_1[0], box_1[1]} for front in fronts)
+
+
+def test_deal_with_learning_same_seed_gives_same_order():
+    cards, sched, box_1 = bank_with_three_learning_cards()
+    first = deal(cards, 10, schedule=sched, now=NOW, seed=5, learning=box_1)
+    again = deal(cards, 10, schedule=sched, now=NOW, seed=5, learning=box_1)
+    assert [x.id for x in first] == [x.id for x in again]
+
+
+def test_deal_without_learning_nothing_changes():
+    cards, sched, _ = bank_with_three_learning_cards()
+    for seed in range(20):
+        plain = deal(cards, 10, schedule=sched, now=NOW, seed=seed)
+        empty = deal(cards, 10, schedule=sched, now=NOW, seed=seed, learning=())
+        assert [x.id for x in plain] == [x.id for x in empty]
+
+
+def test_deal_learning_cards_in_avoid_are_not_given_the_places():
+    cards, sched, box_1 = bank_with_three_learning_cards()
+    for seed in range(50):
+        dealt = deal(
+            cards,
+            10,
+            schedule=sched,
+            now=NOW,
+            seed=seed,
+            avoid=[box_1[0]],
+            learning=box_1,
+        )
+        ids = {x.id for x in dealt}
+        assert {box_1[1], box_1[2]} <= ids
+        assert box_1[0] not in ids  # the others fill n
+
+
+def test_deal_with_learning_held_cards_still_come_after():
+    cards = five_new_cards()
+    sched = {cards[0].id: NOW - timedelta(hours=1)}  # due, box 1
+    held = cards[1].id
+    for seed in range(20):
+        dealt = deal(
+            cards,
+            5,
+            schedule=sched,
+            now=NOW,
+            seed=seed,
+            avoid=[held],
+            learning=[cards[0].id],
+        )
+        assert len(dealt) == 5
+        assert dealt[-1].id == held
+
+
+def test_deal_a_learning_card_not_due_is_not_dealt_without_practise():
+    cards = load_cards()
+    later = cards[0].id
+    sched = {later: NOW + timedelta(days=1)}
+    for seed in range(20):
+        dealt = deal(cards, 10, schedule=sched, now=NOW, seed=seed, learning=[later])
+        assert later not in {x.id for x in dealt}
+        assert len(dealt) == 10
+
+
+def test_deal_with_practise_a_learning_card_not_due_gets_a_place():
+    cards = load_cards()
+    later = cards[0].id
+    sched = {later: NOW + timedelta(days=1)}
+    for seed in range(20):
+        dealt = deal(
+            cards,
+            10,
+            schedule=sched,
+            now=NOW,
+            seed=seed,
+            practise=True,
+            learning=[later],
+        )
+        assert later in {x.id for x in dealt}
+
+
+def test_deal_n_1_gives_the_first_learning_card():
+    cards, sched, box_1 = bank_with_three_learning_cards()
+    for seed in range(20):
+        dealt = deal(cards, 1, schedule=sched, now=NOW, seed=seed, learning=box_1)
+        assert [x.id for x in dealt] == [box_1[0]]
+
+
+def test_deal_learning_cards_off_the_topic_get_no_place():
+    cards = load_cards()
+    off = next(c for c in cards if "hallmarks" not in c.topic.lower())
+    sched = {off.id: NOW - timedelta(days=2)}
+    for seed in range(20):
+        dealt = deal(
+            cards,
+            5,
+            topic="hallmarks",
+            schedule=sched,
+            now=NOW,
+            seed=seed,
+            learning=[off.id],
+        )
+        assert off.id not in {x.id for x in dealt}
+        assert all("hallmarks" in x.topic.lower() for x in dealt)
+
+
+def test_deal_with_learning_n_below_1_still_raises():
+    cards, sched, box_1 = bank_with_three_learning_cards()
+    with pytest.raises(ValueError):
+        deal(cards, 0, schedule=sched, now=NOW, learning=box_1)

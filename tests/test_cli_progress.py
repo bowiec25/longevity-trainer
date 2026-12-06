@@ -83,10 +83,12 @@ def test_quitting_at_the_own_mark_prompt_saves_nothing(progress):
 
 
 def answer_everything_right(progress):
-    """Save a right answer for every card: nothing is due today afterwards."""
+    """Save two right answers for every card: nothing is due today afterwards
+    (ADR 0017: after one right answer a new card is still in box 1, due at once)."""
     store = ProgressStore(progress)
     saver = Saver(store)
     for c in load_cards():
+        play([c], [c.answers[0]], saver)
         play([c], [c.answers[0]], saver)
     return store
 
@@ -165,7 +167,7 @@ def test_stats_after_playing(progress, capsys):
     play([right, wrong], ["telomere attrition", "no idea", "n"], saver)
     assert cli.main(["stats"]) == 0
     out = capsys.readouterr().out
-    assert "box 1: 1" in out and "box 2: 1" in out
-    assert "due now: 1" in out
+    assert "box 1: 2" in out and "box 2" not in out  # a new right card: box 1
+    assert "due now: 2" in out
     assert "1 / 2 right" in out
     assert wrong.question[:30] in out
