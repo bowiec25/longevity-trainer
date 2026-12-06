@@ -1068,3 +1068,18 @@ def test_flag_error_starts_none_and_is_cleared_by_the_next_try(tmp_path):
     screen.flag("i_was_right", c.id)
     assert screen.flag_error is None
     assert [f.kind for f in saved_flags(files)] == ["i_was_right"]
+
+
+# --- the "What this is" line stays out of a flag's reason (quiz_round, ADR 0016) -----
+
+
+def test_reason_leaves_out_the_what_this_is_line(files):
+    about = "Telomeres are the protective caps on the ends of chromosomes."
+    cards = [c.model_copy(update={"about": about}) for c in two_cards()]
+    screen, c = wrong_result(files, cards)
+    assert screen.result.lines[-1] == f"What this is: {about}"
+    screen.flag("bad_card", c.id)
+    [f] = saved_flags(files)
+    assert "What this is" not in f.reason
+    assert f.reason == " / ".join(screen.result.lines[:-1])
+    assert "different idea" in f.reason

@@ -464,16 +464,21 @@ def test_report_records_time_and_prompt_version():
 # -- load_exam ---------------------------------------------------------------------
 
 
+def exam_lines() -> int:
+    """Cases in the real exam (one per non-blank line); it grows as cases are added."""
+    return sum(1 for ln in EXAM_FILE.read_text("utf-8").splitlines() if ln.strip())
+
+
 def test_load_exam_reads_the_real_exam():
     cases = block.load_exam(EXAM_FILE)
-    assert len(cases) == 80
+    assert len(cases) == exam_lines() >= 80
     assert all(isinstance(c, block.ExamCase) for c in cases)
     assert all(isinstance(c.card, LongevityCard) for c in cases)
     assert {c.expected for c in cases} == {"pass", "fail"}
 
 
 def test_load_exam_defaults_to_the_real_exam():
-    assert len(block.load_exam()) == 80
+    assert len(block.load_exam()) == exam_lines()
 
 
 def good_line(case_id="x1", **changes) -> dict:
@@ -764,6 +769,38 @@ def test_check_bank_unknown_topic_says_so_and_exits_1(monkeypatch, capsys):
     assert checked == []
 
 
+def test_check_bank_rule_9_alone_is_a_line_to_refill_not_a_failure(monkeypatch, capsys):
+    from longevity_trainer.cli import main
+
+    cards = [_bank_card("a"), _bank_card("b")]
+    _patch_bank(monkeypatch, cards, {"b": [9]})
+    assert main(["check-bank"]) == 0
+    out = capsys.readouterr().out
+    assert "b: line to refill: jargon" in out
+    assert "b: rules" not in out
+    assert "checked 2: ok 1, failed 0, not checked 0, line to refill 1" in out
+
+
+def test_check_bank_rule_9_with_another_rule_is_a_failure(monkeypatch, capsys):
+    from longevity_trainer.cli import main
+
+    cards = [_bank_card("a"), _bank_card("b"), _bank_card("c")]
+    _patch_bank(monkeypatch, cards, {"b": [8, 9], "c": [9]})
+    assert main(["check-bank"]) == 1
+    out = capsys.readouterr().out
+    assert "b: rules [8, 9]: jargon" in out
+    assert "c: line to refill: jargon" in out
+    assert "checked 3: ok 1, failed 1, not checked 0, line to refill 1" in out
+
+
+def test_check_bank_total_has_no_refill_part_when_none(monkeypatch, capsys):
+    from longevity_trainer.cli import main
+
+    _patch_bank(monkeypatch, [_bank_card("a")], {})
+    main(["check-bank"])
+    assert "line to refill" not in capsys.readouterr().out
+
+
 def test_check_bank_continues_past_any_error_with_its_first_line(monkeypatch, capsys):
     """A non-Claude error is a 'not checked' line too; the run goes on to the total."""
     from longevity_trainer.cli import main
@@ -820,3 +857,91 @@ def test_wrong_rule_allowance_scales_with_the_exam(caught, wrong, passed):
         prompt_version="x",
     )
     assert report.passed is passed
+
+
+# ---- Added for prompt v11 (SPEC revised 2026-12-06, ADR 0015/0016) ---------------
+
+
+def write_topic_map(path, rows):
+    path.write_text("\n".join(json.dumps(r) for r in rows) + "\n", encoding="utf-8")
+    return path
+
+
+@pytest.fixture
+def shelf_map(tmp_path, monkeypatch):
+    """shelf_line reads the topic map now: point it at a small file."""
+    from longevity_trainer.blocks import topic_map
+
+    row = {
+        "id": "rapamycin",
+        "topic": "Rapamycin",
+        "group": "g",
+        "area": "Drugs & treatments",
+        "status": "v1",
+        "priority": "core",
+    }
+    monkeypatch.setattr(
+        topic_map, "TOPICS_FILE", write_topic_map(tmp_path / "map.jsonl", [row])
+    )
+
+
+def test_prompt_version_is_12():
+    assert block.PROMPT_VERSION == "12"
+
+
+def test_checked_rules_add_rule_9():
+    assert tuple(block.CHECKED_RULES) == (2, 3, 4, 5, 6, 8, 9)
+
+
+def test_reply_schema_allows_rule_9():
+    ask, calls = fake_ask()
+    block.check_card(make_card(), ask=ask)
+    assert 9 in calls[0]["json_schema"]["properties"]["rules"]["items"]["enum"]
+
+
+def test_rule_9_verdict_comes_back():
+    ask, _ = fake_ask({"ok": False, "rules": [9], "reason": "The line oversells."})
+    verdict = block.check_card(make_card(about="Cures ageing."), ask=ask)
+    assert (verdict.ok, verdict.rules) == (False, [9])
+
+
+def test_rules_text_has_rule_9_and_the_single_study_rule():
+    text = " ".join(block.RULES_TEXT.split())
+    assert "9. **Every card says what its answer is**" in text
+    assert "A single study's finding is trivia unless the study is the topic" in text
+
+
+def test_card_message_has_shelf_line_after_topic(shelf_map):
+    ask, calls = fake_ask()
+    block.check_card(make_card(), ask=ask)
+    assert (
+        "Topic: rapamycin\nShelf: Drugs & treatments\nQuestion:" in calls[0]["prompt"]
+    )
+
+
+def test_card_message_has_no_shelf_line_for_a_topic_off_the_map(shelf_map):
+    ask, calls = fake_ask()
+    block.check_card(make_card(topic="no-such-topic"), ask=ask)
+    assert "Shelf:" not in calls[0]["prompt"]
+    assert "Topic: no-such-topic\nQuestion:" in calls[0]["prompt"]
+
+
+def test_card_message_ends_with_what_this_is_when_about_is_set(shelf_map):
+    about = "Rapamycin is a drug that calms the immune system."
+    ask, calls = fake_ask()
+    block.check_card(make_card(about=about), ask=ask)
+    assert calls[0]["prompt"].endswith(f"\nWhat this is: {about}")
+
+
+def test_card_message_has_no_what_this_is_line_without_about(shelf_map):
+    ask, calls = fake_ask()
+    block.check_card(make_card(), ask=ask)
+    assert "What this is:" not in calls[0]["prompt"]
+
+
+def test_rule_4_notes_say_a_clinic_answer_names_whose_guideline():
+    """v12: the prompt's own rule-4 notes (not just RULES_TEXT) say whose guideline."""
+    ask, calls = fake_ask()
+    block.check_card(make_card(), ask=ask)
+    notes = calls[0]["system"].replace(block.RULES_TEXT.strip(), "").lower()
+    assert "guideline" in notes and "whose" in notes

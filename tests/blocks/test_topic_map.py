@@ -69,6 +69,7 @@ def test_block_spec_lists_every_spec_input_and_output():
         "topic_id",
     }
     assert set(block.BLOCK_SPEC.outputs) == {
+        "shelf_line",
         "TOPICS_FILE",
         "AREAS",
         "Topic",
@@ -1559,3 +1560,82 @@ def test_real_topic_guide_has_the_new_shelves_first_and_in_order(real_map):
     assert areas[0] == "Foundations"
     assert "In the clinic" in areas
     assert areas == [a for a in AREAS if a in areas]
+
+
+# --- shelf_line (SPEC revised 2026-12-06) -------------------------------------------
+
+
+def test_shelf_line_for_a_known_topic():
+    assert block.shelf_line("rapamycin", small_map()) == "Shelf: Drugs & treatments\n"
+
+
+def test_shelf_line_for_a_part_and_an_alias():
+    assert block.shelf_line("hallmarks: telomeres", small_map()) == (
+        "Shelf: How we age\n"
+    )
+    assert block.shelf_line("physical-activity", small_map()) == "Shelf: Lifestyle\n"
+
+
+def test_shelf_line_for_an_unknown_topic_is_blank():
+    assert block.shelf_line("no-such-topic", small_map()) == ""
+
+
+def test_shelf_line_reads_the_topics_file_now_when_topics_is_none(
+    tmp_path, monkeypatch
+):
+    path = write_lines(tmp_path / "t.jsonl", [row("zzz", area="Foundations")])
+    monkeypatch.setattr(block, "TOPICS_FILE", path)
+    assert block.shelf_line("zzz") == "Shelf: Foundations\n"
+
+
+def test_shelf_line_is_blank_when_the_map_is_missing(tmp_path, monkeypatch):
+    monkeypatch.setattr(block, "TOPICS_FILE", tmp_path / "missing.jsonl")
+    assert block.shelf_line("rapamycin") == ""
+
+
+def test_shelf_line_is_blank_when_the_map_is_broken(tmp_path, monkeypatch):
+    path = write_lines(tmp_path / "t.jsonl", [row("a"), "{not json"])
+    monkeypatch.setattr(block, "TOPICS_FILE", path)
+    assert block.shelf_line("a") == ""
+
+
+def test_shelf_line_rereads_the_topics_file_when_it_is_edited(tmp_path, monkeypatch):
+    import os
+
+    path = write_lines(tmp_path / "t.jsonl", [row("zzz", area="Foundations")])
+    monkeypatch.setattr(block, "TOPICS_FILE", path)
+    assert block.shelf_line("zzz") == "Shelf: Foundations\n"
+    write_lines(path, [row("zzz", area="Lifestyle")])
+    later = path.stat().st_mtime + 10
+    os.utime(path, (later, later))
+    assert block.shelf_line("zzz") == "Shelf: Lifestyle\n"
+
+
+def test_shelf_line_caches_the_map_per_path_and_mtime(tmp_path, monkeypatch):
+    """Same path, same modification time: the earlier read is used, not the file."""
+    import os
+
+    path = write_lines(tmp_path / "t.jsonl", [row("zzz", area="Foundations")])
+    monkeypatch.setattr(block, "TOPICS_FILE", path)
+    assert block.shelf_line("zzz") == "Shelf: Foundations\n"
+    stamp = path.stat().st_mtime_ns
+    write_lines(path, [row("zzz", area="Lifestyle")])
+    os.utime(path, ns=(stamp, stamp))
+    assert block.shelf_line("zzz") == "Shelf: Foundations\n"
+
+
+def test_shelf_line_warns_once_per_distinct_error(tmp_path, monkeypatch, capsys):
+    broken = write_lines(tmp_path / "t.jsonl", [row("a"), "{not json"])
+    monkeypatch.setattr(block, "TOPICS_FILE", broken)
+    assert block.shelf_line("a") == ""
+    assert block.shelf_line("a") == ""
+    first = capsys.readouterr()
+    assert first.out == ""
+    assert len([x for x in first.err.splitlines() if x.strip()]) == 1
+
+    monkeypatch.setattr(block, "TOPICS_FILE", tmp_path / "missing.jsonl")
+    assert block.shelf_line("a") == ""
+    assert block.shelf_line("a") == ""
+    second = capsys.readouterr()
+    assert len([x for x in second.err.splitlines() if x.strip()]) == 1
+    assert second.err != first.err

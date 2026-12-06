@@ -1802,3 +1802,116 @@ def test_setup_avoids_only_the_last_n_saved_answers(files):
             now=NOW,
         )
         assert [c.id for c in r.cards] == ["c-1"]
+
+
+# --- the "What this is" line (SPEC revised 2026-12-06, ADR 0016) --------------------
+
+ABOUT = "Telomeres are the protective caps on the ends of chromosomes."
+
+
+def about_card(about=ABOUT):
+    c = make_card("c", answers=("telomere attrition", "telomere shortening"))
+    return c.model_copy(update={"about": about})
+
+
+def test_about_line_is_exported_and_worded():
+    assert "about_line" in block.BLOCK_SPEC.outputs
+    assert block.about_line(about_card()) == f"What this is: {ABOUT}"
+
+
+def test_feedback_right_by_the_list_ends_with_about():
+    c = about_card()
+    assert block.feedback(attempt_for(c, "telomere attrition"), c) == [
+        "✓ Right",
+        f"What this is: {ABOUT}",
+    ]
+
+
+def test_feedback_right_by_claude_ends_with_about():
+    c = about_card()
+    yes = Verdict(correct=True, reason="same idea", source="claude")
+    assert block.feedback(attempt_for(c, "ends get shorter", yes), c) == [
+        "✓ Right (Claude: same idea)",
+        "Model answer: telomere attrition",
+        f"What this is: {ABOUT}",
+    ]
+
+
+def test_feedback_wrong_by_claude_ends_with_about():
+    c = about_card()
+    no = Verdict(correct=False, reason="a different hallmark", source="claude")
+    assert block.feedback(attempt_for(c, "senescence", no), c) == [
+        "✗ Claude: a different hallmark",
+        "Answer: telomere attrition",
+        f"What this is: {ABOUT}",
+    ]
+
+
+def test_feedback_wrong_unchecked_ends_with_about():
+    c = about_card()
+    unchecked = Verdict(correct=False, reason="Claude is offline", source="not_checked")
+    assert block.feedback(attempt_for(c, "senescence", unchecked), c) == [
+        "(Claude: Claude is offline)",
+        "Answer: telomere attrition",
+        f"What this is: {ABOUT}",
+    ]
+
+
+def test_feedback_wrong_not_asked_ends_with_about():
+    c = about_card()
+    assert block.feedback(attempt_for(c, "senescence"), c) == [
+        "Answer: telomere attrition",
+        f"What this is: {ABOUT}",
+    ]
+
+
+def test_feedback_adds_nothing_when_about_is_blank():
+    c = about_card(about="")
+    lines = block.feedback(attempt_for(c, "senescence"), c)
+    assert lines == ["Answer: telomere attrition"]
+    assert block.feedback(attempt_for(c, "telomere attrition"), c) == ["✓ Right"]
+
+
+def about_cards():
+    return [c.model_copy(update={"about": ABOUT}) for c in three_cards()]
+
+
+def test_not_this_time_goes_just_before_the_about_line(files):
+    cards = about_cards()
+    screen = started(files, cards)
+    c = card_of(screen, cards)
+    screen.submit("", c.id)  # blank: wrong, can't take your mark
+    assert screen.result.lines == [
+        f"Answer: {c.answers[0]}",
+        block.NOT_THIS_TIME,
+        f"What this is: {ABOUT}",
+    ]
+
+
+def test_claude_no_puts_not_this_time_before_the_about_line(files):
+    cards = about_cards()
+    make = FakeMakeJudge(FakeJudge(correct=False, reason="different idea"))
+    screen = started(files, cards, make, judge=True)
+    c = card_of(screen, cards)
+    screen.submit("a guess", c.id)
+    assert screen.result.lines == [
+        "✗ Claude: different idea",
+        f"Answer: {c.answers[0]}",
+        block.NOT_THIS_TIME,
+        f"What this is: {ABOUT}",
+    ]
+
+
+@pytest.mark.parametrize("got_it", [True, False])
+def test_own_mark_line_goes_just_before_the_about_line(files, got_it):
+    cards = about_cards()
+    screen = started(files, cards)
+    c = card_of(screen, cards)
+    screen.submit("not it at all", c.id)
+    assert screen.phase == "own_mark"
+    screen.mark(got_it, c.id)
+    assert screen.result.lines == [
+        f"Answer: {c.answers[0]}",
+        block.own_mark_line(got_it),
+        f"What this is: {ABOUT}",
+    ]

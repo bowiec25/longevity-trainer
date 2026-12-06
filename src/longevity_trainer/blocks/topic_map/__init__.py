@@ -3,8 +3,10 @@
 See SPEC.md in this folder (ADR 0003).
 """
 
+import functools
 import json
 import re
+import sys
 from pathlib import Path
 from typing import Literal, NamedTuple
 
@@ -20,6 +22,7 @@ BLOCK_SPEC = BlockSpec(
     goal="Sort the cards onto broad shelves: map each card's topic to its topic-map entry and that entry's area (How we age, Drugs & treatments, ...)",
     inputs=["path", "card_topic", "topics", "cards", "topic_id"],
     outputs=[
+        "shelf_line",
         "TOPICS_FILE",
         "AREAS",
         "Topic",
@@ -162,6 +165,31 @@ def area_of(card_topic: str, topics: list[Topic]) -> str | None:
     """A card's shelf, from its topic's group (by id or alias); None if unknown."""
     topic = _entry(card_topic, topics)
     return topic.area if topic else None
+
+
+def shelf_line(card_topic: str, topics: list[Topic] | None = None) -> str:
+    """'Shelf: <area>' plus a newline, for an agent's prompt (ADR 0015: some rules
+    differ by shelf); "" if the topic has no shelf or the map can't be read."""
+    if topics is None:
+        try:
+            topics = _cached_map(TOPICS_FILE, TOPICS_FILE.stat().st_mtime_ns)
+        except (OSError, ValueError) as err:
+            _warn_once(f"no shelf in agent prompts: topic map unreadable ({err})")
+            return ""
+    area = area_of(card_topic, topics)
+    return f"Shelf: {area}\n" if area else ""
+
+
+@functools.lru_cache(maxsize=4)
+def _cached_map(path: Path, mtime_ns: int) -> list[Topic]:
+    """The topic map, read once per version of the file (mtime in the key)."""
+    del mtime_ns  # only part of the cache key
+    return load_topic_map(path)
+
+
+@functools.lru_cache(maxsize=16)
+def _warn_once(message: str) -> None:
+    print(f"warning: {message}", file=sys.stderr)
 
 
 def _part_of(card: LongevityCard, topics: list[Topic]) -> tuple[Topic, str] | None:

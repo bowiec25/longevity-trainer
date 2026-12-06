@@ -392,3 +392,31 @@ def test_real_bank_loads_at_least_15_valid_cards():
     assert {c.kind for c in cards} <= KINDS
     assert len({c.id for c in cards}) == len(cards)
     assert all(isinstance(c.to_quizkit(), Card) for c in cards)
+
+
+# ---- Added for the "What this is" line (SPEC revised 2026-12-06, ADR 0016) --------
+
+
+def test_about_max_chars_is_300():
+    assert block.ABOUT_MAX_CHARS == 300
+
+
+def test_about_defaults_to_blank():
+    assert block.LongevityCard.model_validate(card()).about == ""
+
+
+def test_about_is_read_and_stripped():
+    c = block.LongevityCard.model_validate(card(about="  A hormone made in fat.  "))
+    assert c.about == "A hormone made in fat."
+
+
+def test_about_of_300_chars_is_fine_301_is_rejected():
+    assert len(block.LongevityCard.model_validate(card(about="a" * 300)).about) == 300
+    with pytest.raises(ValidationError):
+        block.LongevityCard.model_validate(card(about="a" * 301))
+
+
+def test_old_card_file_without_about_still_loads(tmp_path):
+    write(tmp_path / "a.jsonl", card("a1"), card("a2", about="A protein."))
+    old, new = block.load_cards(tmp_path)
+    assert (old.about, new.about) == ("", "A protein.")

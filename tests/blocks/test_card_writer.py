@@ -136,13 +136,19 @@ def pin_source(
     return url
 
 
-def draft(asks="what", question=None, answers=None, quote=S_WHAT, kind="fact"):
+DRAFT_ABOUT = "Rapamycin is a drug that calms the immune system."
+
+
+def draft(
+    asks="what", question=None, answers=None, quote=S_WHAT, kind="fact", about=None
+):
     return {
         "asks": asks,
         "kind": kind,
         "question": question or f"Question about rapamycin, asking {asks}?",
         "answers": answers or ["An answer"],
         "quote": quote,
+        "about": DRAFT_ABOUT if about is None else about,
     }
 
 
@@ -881,9 +887,9 @@ def test_cli_prints_a_line_per_draft_and_the_report(cli, results, capsys):
 # ---- Added after the SPEC review (PROMPT_VERSION 3, page markers, CLI bank) -------
 
 
-def test_prompt_version_is_11():
-    """v11: plain words in question and answer (LEARNING_GOALS rule 8, 2026-12-03)."""
-    assert block.PROMPT_VERSION == "11"
+def test_prompt_version_is_13():
+    """v13: a narrower "What this is" line (2026-12-06)."""
+    assert block.PROMPT_VERSION == "13"
 
 
 def test_system_prompt_has_the_v10_rules():
@@ -2624,3 +2630,160 @@ def test_cli_no_drafts_says_none_came_back(cli, env, capsys):
 def test_cli_passing_run_has_no_nothing_written_line(cli, results, capsys):
     assert cli(results["pass"]) == 0
     assert nothing_written_lines(capsys) == []
+
+
+# ---- Added for the "What this is" line and shelves (SPEC revised 2026-12-06, v12) ----
+
+
+def write_topic_map(path: Path, rows: list[dict]) -> Path:
+    path.write_text("\n".join(json.dumps(r) for r in rows) + "\n", encoding="utf-8")
+    return path
+
+
+@pytest.fixture
+def shelf_map(tmp_path, monkeypatch):
+    """Point the topic map (read by shelf_line) at a small file: rapamycin's shelf."""
+    from longevity_trainer.blocks import topic_map
+
+    row = {
+        "id": "rapamycin",
+        "topic": "Rapamycin",
+        "group": "g",
+        "area": "Drugs & treatments",
+        "status": "v1",
+        "priority": "core",
+    }
+    path = write_topic_map(tmp_path / "topic_map.jsonl", [row])
+    monkeypatch.setattr(topic_map, "TOPICS_FILE", path)
+    return path
+
+
+def with_about(d: dict, about: str) -> dict:
+    return {**d, "about": about}
+
+
+def test_reply_schema_requires_about(env):
+    _, calls = env()
+    items = calls[0]["json_schema"]["properties"]["cards"]["items"]
+    assert "about" in items["properties"]
+    assert "about" in items["required"]
+
+
+def test_draft_about_is_kept_on_the_card(env):
+    about = "Rapamycin is a drug first used to stop organ transplants being rejected."
+    drafts = good_drafts()
+    drafts[0] = with_about(drafts[0], about)
+    result, _ = env(drafts)
+    kept = {c.question: c for c in result.kept}
+    assert kept[drafts[0]["question"]].about == about
+    assert kept[drafts[1]["question"]].about == DRAFT_ABOUT
+
+
+def test_draft_with_empty_about_is_kept_with_blank_about(env):
+    """v13: a card is never lost for its line: an empty line keeps the card, about ""."""
+    drafts = good_drafts()
+    drafts[1] = with_about(drafts[1], "")
+    check = fake_check()
+    result, _ = env(drafts, check=check)
+    assert gates(result) == []
+    kept = {c.question: c for c in result.kept}
+    assert kept[drafts[1]["question"]].about == ""
+    assert result.report.dropped_shape == 0
+    assert drafts[1]["question"] in [c.question for c in check.calls]
+
+
+def test_draft_missing_about_is_kept_with_blank_about(env):
+    drafts = good_drafts()
+    del drafts[2]["about"]
+    result, _ = env(drafts)
+    assert gates(result) == []
+    kept = {c.question: c for c in result.kept}
+    assert kept[drafts[2]["question"]].about == ""
+
+
+def test_checker_failing_rule_9_alone_keeps_the_card_without_about(env):
+    """v13: the line is teaching, not tested: a bad line is blanked, not the card."""
+    result, _ = env(check=fake_check({"inhibit": 9}))
+    assert gates(result) == []
+    kept = {c.question: c for c in result.kept}
+    assert kept["What does rapamycin inhibit in the cell?"].about == ""
+    assert kept["How does rapamycin slow cell growth?"].about == DRAFT_ABOUT
+    assert result.report.dropped_checker == 0
+    assert result.report.kept == 4
+
+
+def test_checker_failing_rule_9_and_another_rule_drops_the_card(env):
+    def check(card, **kwargs):
+        if "inhibit" in card.question:
+            return CardVerdict(ok=False, rules=[3, 9], reason="breaks rules 3 and 9")
+        return CardVerdict(ok=True, rules=[], reason="fine")
+
+    result, _ = env(check=check)
+    assert gates(result) == ["checker"]
+    assert result.report.dropped_checker == 1
+    assert "What does rapamycin inhibit in the cell?" not in [
+        c.question for c in result.kept
+    ]
+
+
+def test_checker_failing_another_rule_still_drops_the_card(env):
+    result, _ = env(check=fake_check({"inhibit": 4}))
+    assert gates(result) == ["checker"]
+
+
+def test_draft_with_about_over_300_chars_is_kept_with_blank_about(env):
+    drafts = good_drafts()
+    drafts[0] = with_about(drafts[0], "a" * 301)
+    result, _ = env(drafts)
+    assert gates(result) == []
+    assert result.report.dropped_shape == 0
+    kept = {c.question: c for c in result.kept}
+    assert kept[drafts[0]["question"]].about == ""
+
+
+def test_draft_with_about_of_300_chars_is_kept(env):
+    drafts = good_drafts()
+    drafts[0] = with_about(drafts[0], "a" * 300)
+    result, _ = env(drafts)
+    assert gates(result) == []
+
+
+def test_user_message_has_shelf_line_right_after_topic(env, shelf_map):
+    _, calls = env()
+    assert "Topic: rapamycin\nShelf: Drugs & treatments\n" in calls[0]["prompt"]
+
+
+def test_user_message_has_no_shelf_line_for_a_topic_off_the_map(env, shelf_map):
+    write_topic_map(
+        shelf_map,
+        [
+            {
+                "id": "other",
+                "topic": "Other",
+                "group": "g",
+                "area": "Lifestyle",
+                "status": "v1",
+                "priority": "core",
+            }
+        ],
+    )
+    _, calls = env()
+    assert "Shelf:" not in calls[0]["prompt"]
+    assert "Topic: rapamycin\n" in calls[0]["prompt"]
+
+
+def test_unreadable_topic_map_means_no_shelf_line_not_a_crash(
+    env, tmp_path, monkeypatch
+):
+    from longevity_trainer.blocks import topic_map
+
+    monkeypatch.setattr(topic_map, "TOPICS_FILE", tmp_path / "missing.jsonl")
+    result, calls = env()
+    assert "Shelf:" not in calls[0]["prompt"]
+    assert result.kept
+
+
+def test_system_prompt_asks_for_about_and_shelf_exceptions():
+    text = " ".join(block.SYSTEM.split())
+    assert '"about"' in text and "What this is" in text
+    assert "Foundations" in text and "In the clinic" in text

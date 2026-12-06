@@ -22,6 +22,7 @@ One file per big decision, numbered in order. Never deleted or rewritten: if a d
 | [0013](0013-mix-due-and-new-cards.md) | A round mixes due and new cards: a weighted random draw, each due card 5× as likely as a new one (`DUE_WEIGHT`), instead of due strictly first (weight now 2, see 0014) | Accepted |
 | [0014](0014-unstick-cards.md) | Unstick cards: due weight 5 → 2; the last round's cards sit out the next; "I was right" counts it right (`overrule_last`) | Accepted |
 | [0015](0015-foundations-and-clinic-syllabus.md) | The syllabus grows past the primer: a Foundations shelf (basic biology, open textbooks) first, then In the clinic (US + European guidelines) | Accepted |
+| [0016](0016-what-this-is-line.md) | Every card has a "What this is" line (plain definition, shown after answering; teaching, never evidence claims); single-study findings are trivia | Accepted |
 
 ## Template
 ```markdown

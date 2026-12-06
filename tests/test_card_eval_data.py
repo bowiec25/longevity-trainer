@@ -12,19 +12,15 @@ from pathlib import Path
 import pytest
 
 from longevity_trainer.blocks.card_bank import ROOT, LongevityCard
+from longevity_trainer.blocks.card_checker import CHECKED_RULES
 from quizkit.blocks.receipts import find_quote, load_source, page_keys
 
 EVAL = ROOT / "tests" / "data" / "card_eval.jsonl"
 HOLDOUT = ROOT / "tests" / "data" / "card_eval_holdout.jsonl"  # never tuned on
 FILES = pytest.mark.parametrize("path", [EVAL, HOLDOUT], ids=["main", "holdout"])
-CHECKER_RULES = (
-    2,
-    3,
-    4,
-    5,
-    6,
-    8,
-)  # rule 1 is per topic, rule 7 waits for M5; 8 = plain words
+# the rules the checker judges (rule 1 is per topic, rule 7 waits for M5; 8 = plain
+# words, 9 = the "What this is" line): taken from the checker so the two never drift
+CHECKER_RULES = CHECKED_RULES
 
 
 def cases(path: Path = EVAL) -> list[dict]:
