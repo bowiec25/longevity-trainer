@@ -64,6 +64,7 @@ def test_block_spec_lists_spec_inputs_and_outputs():
         "pages",
         "primer_text",
         "only_asks",
+        "focus",
         "topics",
     }
     assert set(block.BLOCK_SPEC.outputs) == {
@@ -2795,3 +2796,71 @@ def test_system_prompt_asks_to_vary_the_question_style():
     assert "Vary how you ask" in block.SYSTEM
     assert "A situation adds nothing" in block.SYSTEM
     assert "not as the only style" in block.SYSTEM
+
+
+# ---- Added for `focus` (SPEC 2026-12-07) -------------------------------------------
+
+FOCUS_LINE = (
+    "Write only about these ideas, one or two cards each, the most important first: "
+    "mitochondria; ATP. Skip any idea the source text doesn't state. This overrides "
+    "the rules to cover every question and to write at least one connect card."
+)
+
+
+def test_focus_prompt_has_the_ideas_line_before_the_source_text(env):
+    _, calls = env(focus=["mitochondria", " ATP "])
+    prompt = calls[0]["prompt"]
+    assert "these ideas" in prompt and "mitochondria; ATP" in prompt
+    assert FOCUS_LINE in prompt
+    assert prompt.find(FOCUS_LINE) < prompt.find(S_WHAT)
+
+
+def test_focus_none_adds_no_line(env):
+    _, base = env()
+    _, calls = env(focus=None)
+    assert calls[0]["prompt"] == base[0]["prompt"]
+    assert "these ideas" not in calls[0]["prompt"]
+
+
+@pytest.mark.parametrize("focus", [[], ["  "]])
+def test_empty_or_blank_focus_raises_before_claude(env, focus):
+    ask, calls = fake_ask(good_drafts())
+    with pytest.raises(ValueError):
+        env(ask=ask, focus=focus)
+    assert calls == []
+
+
+def test_focus_is_not_a_gate(env):
+    """A draft about something other than the focus ideas is still kept."""
+    result, _ = env(focus=["mitochondria", "ATP"])
+    assert gates(result) == []
+    assert [c.question for c in result.kept] == [d["question"] for d in good_drafts()]
+    assert result.report.passed is True
+
+
+# -- CLI `--focus` -------------------------------------------------------------------
+
+
+def test_cli_focus_flag_is_split_on_semicolons(cli, results):
+    cli(results["pass"], "--focus", "mitochondria; ATP", "--dry-run")
+    ((_args, kwargs),) = cli.calls
+    assert kwargs["focus"] == ["mitochondria", "ATP"]
+
+
+def test_cli_focus_drops_blank_pieces(cli, results):
+    cli(results["pass"], "--focus", "a;;b; ", "--dry-run")
+    ((_args, kwargs),) = cli.calls
+    assert kwargs["focus"] == ["a", "b"]
+
+
+def test_cli_without_focus_passes_none(cli, results):
+    cli(results["pass"], "--dry-run")
+    ((_args, kwargs),) = cli.calls
+    assert kwargs.get("focus") is None
+
+
+def test_cli_blank_focus_exits_2_without_calling_write_cards(cli, results):
+    with pytest.raises(SystemExit) as exc:
+        cli(results["pass"], "--focus", " ; ", "--dry-run")
+    assert exc.value.code == 2
+    assert cli.calls == []

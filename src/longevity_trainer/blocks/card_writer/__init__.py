@@ -50,6 +50,7 @@ BLOCK_SPEC = BlockSpec(
         "topics",
         "primer_text",
         "only_asks",
+        "focus",
     ],
     outputs=[
         "write_cards",
@@ -346,6 +347,7 @@ def write_cards(
     topics: dict[str, str] | None = None,
     primer_text: str = "",
     only_asks: list[str] | None = None,
+    focus: list[str] | None = None,
 ) -> WriterResult:
     """Draft `n` cards, run them through the gates, return what survived and why."""
     topic_slug = slug(topic)
@@ -359,6 +361,11 @@ def write_cards(
         if not only_asks or bad:
             raise ValueError(f"only_asks must be some of {list(ASKS)}, not {only_asks}")
         wanted = [a for a in ASKS if a in only_asks]
+    ideas: list[str] = []
+    if focus is not None:  # aim at named ideas (user, 2026-12-07: don't overadd)
+        ideas = [idea.strip() for idea in focus if idea.strip()]
+        if not ideas:
+            raise ValueError(f"focus must name at least one idea, not {focus}")
     if topics is None:  # before the source, so a bad topics file fails fast
         topics = load_topics()
     title, every, chosen, text = _source_text(
@@ -406,6 +413,13 @@ def write_cards(
             f"Write only cards whose asks is one of: {', '.join(wanted)} "
             "(the bank already has the others). This overrides the rules to cover "
             "every question and to write at least one connect card.\n\n"
+        )
+    if ideas:
+        aims += (
+            "Write only about these ideas, one or two cards each, the most "
+            f"important first: {'; '.join(ideas)}. Skip any idea the source text "
+            "doesn't state. This overrides the rules to cover every question and "
+            "to write at least one connect card.\n\n"
         )
     reply = ask(
         f"Topic: {topic}\n{_shelf_line(topic)}Number of cards: {n}\n"
