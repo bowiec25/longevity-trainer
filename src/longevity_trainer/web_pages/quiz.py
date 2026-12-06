@@ -64,7 +64,7 @@ with st.sidebar:
         value=True,
         key="save",
         disabled=running,
-        help="Save your answers and each card's box, so missed cards come back first.",
+        help="Save your answers and each card's box, so missed cards come back more often.",
     )
     if not running and st.button("Start quiz", type="primary", key="start"):
         quiz.start(

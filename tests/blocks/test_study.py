@@ -11,6 +11,7 @@ import pytest
 import longevity_trainer.blocks.study as block
 from longevity_trainer.blocks.card_bank import ROOT, load_cards
 from longevity_trainer.blocks.study import (
+    DUE_WEIGHT,
     SKILL,
     Saver,
     deal,
@@ -60,7 +61,7 @@ def test_inputs_and_outputs_match_spec():
             )
 
 
-@pytest.mark.parametrize("name", ["practise", "next_due", "groups"])
+@pytest.mark.parametrize("name", ["practise", "next_due", "groups", "DUE_WEIGHT"])
 def test_block_spec_lists_the_new_spec_items(name):
     """BLOCK_SPEC was updated with the SPEC's new input and outputs."""
     listed = [*block.BLOCK_SPEC.inputs, *block.BLOCK_SPEC.outputs]
@@ -102,6 +103,10 @@ def test_skill_is_recall():
     assert SKILL == "recall"
 
 
+def test_due_weight_is_5():
+    assert DUE_WEIGHT == 5
+
+
 @pytest.mark.parametrize(
     ("topic", "group"),
     [
@@ -115,6 +120,9 @@ def test_group_of_is_the_text_before_the_first_colon(topic, group):
 
 
 # --- deal ------------------------------------------------------------------------
+
+
+SEEDS = range(200)
 
 
 def five_cards_and_schedule():
@@ -135,25 +143,46 @@ def five_cards_and_schedule():
     return [a, b, c, d, e], sched
 
 
-def test_deal_puts_due_first_most_overdue_then_new_and_leaves_out_not_due():
+def test_deal_mixes_due_and_new_and_leaves_out_not_due():
     cards, sched = five_cards_and_schedule()
     _, b, c, d, _ = cards
-    dealt = deal(cards, 5, schedule=sched, now=NOW, seed=1)
-    assert [x.id for x in dealt] == [c.id, b.id, d.id]  # fewer than n: no fill-up
+    for seed in range(20):
+        dealt = deal(cards, 5, schedule=sched, now=NOW, seed=seed)
+        assert len(dealt) == 3  # fewer than n: no fill-up with not-due cards
+        assert {x.id for x in dealt} == {b.id, c.id, d.id}
+
+
+def test_deal_sometimes_deals_a_new_card_before_a_due_one():
+    cards, sched = five_cards_and_schedule()
+    _, _, _, d, _ = cards
+    firsts = [deal(cards, 5, schedule=sched, now=NOW, seed=s)[0].id for s in SEEDS]
+    assert d.id in firsts  # P(new first) = 1/11 per seed
+    assert any(f != d.id for f in firsts)
+
+
+def test_deal_a_due_card_is_in_a_round_more_often_than_a_new_one():
+    """n=1: each due card weighs DUE_WEIGHT (5), the new one 1."""
+    cards, sched = five_cards_and_schedule()
+    _, b, _, d, _ = cards
+    picks = [deal(cards, 1, schedule=sched, now=NOW, seed=s)[0].id for s in SEEDS]
+    assert picks.count(b.id) > 2 * picks.count(d.id)
 
 
 def test_deal_practise_adds_not_due_cards_after_soonest_first():
     cards, sched = five_cards_and_schedule()
     a, b, c, d, e = cards
-    dealt = deal(cards, 5, schedule=sched, now=NOW, seed=1, practise=True)
-    assert [x.id for x in dealt] == [c.id, b.id, d.id, e.id, a.id]
+    for seed in range(20):
+        dealt = deal(cards, 5, schedule=sched, now=NOW, seed=seed, practise=True)
+        assert {x.id for x in dealt[:3]} == {b.id, c.id, d.id}
+        assert [x.id for x in dealt[3:]] == [e.id, a.id]
 
 
 def test_deal_practise_still_respects_n():
     cards, sched = five_cards_and_schedule()
     _, b, c, d, e = cards
     dealt = deal(cards, 4, schedule=sched, now=NOW, seed=1, practise=True)
-    assert [x.id for x in dealt] == [c.id, b.id, d.id, e.id]
+    assert {x.id for x in dealt[:3]} == {b.id, c.id, d.id}
+    assert [x.id for x in dealt[3:]] == [e.id]
 
 
 def test_deal_everything_not_due_and_nothing_new_returns_empty_list():
@@ -271,7 +300,7 @@ def test_deal_ignores_schedule_entries_for_cards_not_in_the_bank():
     a, b = card("hm-telomeres-name"), card("hm-dysbiosis-name")
     sched = {"no-such-card": NOW - timedelta(days=9), b.id: NOW - timedelta(days=1)}
     dealt = deal([a, b], 5, schedule=sched, now=NOW, seed=1)
-    assert [x.id for x in dealt] == [b.id, a.id]
+    assert sorted(x.id for x in dealt) == sorted([a.id, b.id])
 
 
 def test_deal_now_without_timezone_raises_value_error():
@@ -461,14 +490,15 @@ def test_saver_keeps_trying_and_saves_once_record_works_again(tmp_path):
     assert flaky.box(RIGHT_ID, SKILL).box == 2  # saved as a new card answered right
 
 
-# --- a missed card comes back first ----------------------------------------------
+# --- a missed card comes back -----------------------------------------------------
 
 
-def test_a_missed_card_comes_back_first(store):
+def test_a_missed_card_comes_back(store):
     saver = Saver(store, now=lambda: NOW, warn=lambda _m: None)
     saver(attempt(card(WRONG_ID), "no idea"))
-    dealt = deal(load_cards(), 3, schedule=schedule(store), now=NOW, seed=7)
-    assert dealt[0].id == WRONG_ID
+    cards = load_cards()
+    dealt = deal(cards, len(cards), schedule=schedule(store), now=NOW, seed=7)
+    assert WRONG_ID in {x.id for x in dealt}
 
 
 # --- stats_lines -----------------------------------------------------------------

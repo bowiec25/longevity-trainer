@@ -1,11 +1,11 @@
 # Block: `study`
 
-> **In plain words:** Deal the cards to study (due first, then new) by topic group, save each answer and its Leitner box, and summarise progress per group.
+> **In plain words:** Deal the cards to study (due and new mixed) by topic group, save each answer and its Leitner box, and summarise progress per group.
 
 ## Goal
-Deal the cards to study (due first, then new) by topic group, save each answer and its Leitner box, and summarise progress per group.
+Deal the cards to study (due and new mixed) by topic group, save each answer and its Leitner box, and summarise progress per group.
 
-Flashcards in boxes: a card you get right moves to a box you check less often; one you miss goes back to box 1 and comes back first. This block is the longevity glue around quizkit's generic parts (`deck_builder` deals, `leitner` moves boxes, `progress_store` saves, `quizkit.progress` saves and counts), so `cli.py` only reads the keyboard and prints.
+Flashcards in boxes: a card you get right moves to a box you check less often; one you miss goes back to box 1 and is due again at once, mixed in with new cards and more likely to be dealt than each of them. This block is the longevity glue around quizkit's generic parts (`deck_builder` deals, `leitner` moves boxes, `progress_store` saves, `quizkit.progress` saves and counts), so `cli.py` only reads the keyboard and prints.
 
 **Not in scope:** asking and marking questions (`quizkit.blocks.engine`, `marking`, the CLI's `play`); the box waits (quizkit's `DEFAULT_RULE`: 0, 1, 3, 7, 21 days).
 
@@ -38,7 +38,8 @@ for line in stats_lines(load_cards(), store, datetime.now(UTC)):
 |---|---|---|
 | `SKILL` | `str` | `"recall"`: the one skill every card practises, so each card has one Leitner box |
 | `group_of(topic)` | `str` | A topic's group: the text before the first `:`, stripped (`"hallmarks: dysbiosis"` → `"hallmarks"`; `"rapamycin"` → `"rapamycin"`) |
-| `deal(cards, n, topic=None, schedule=None, now=None, seed=None, practise=False)` | `list[LongevityCard]` | Up to `n` cards, no card twice, through quizkit's `build_deck`. With a schedule: only **due** cards (most overdue first), then **new** ones (not in the schedule); cards **not due yet are left out**, so a quiz never fills up with them (answering one early would move it up a box early and break the spacing). `practise=True` also deals not-due cards after those (soonest first), for a review the caller doesn't save. Without a schedule: shuffled, all cards. No card matches `topic` (or nothing is due or new) → `[]` (the caller says why) |
+| `deal(cards, n, topic=None, schedule=None, now=None, seed=None, practise=False)` | `list[LongevityCard]` | Up to `n` cards, no card twice, through quizkit's `build_deck`. With a schedule: **due** and **new** cards (not in the schedule) **mixed** in a weighted random draw, each due card `DUE_WEIGHT` (5) times as likely as a new one (ADR 0013), so a round isn't only the cards you missed; cards **not due yet are left out**, so a quiz never fills up with them (answering one early would move it up a box early and break the spacing). `practise=True` also deals not-due cards after those (soonest first), for a review the caller doesn't save. Without a schedule: shuffled, all cards. No card matches `topic` (or nothing is due or new) → `[]` (the caller says why) |
+| `DUE_WEIGHT` | `float` | How many times likelier a due card is to be dealt than a new one: 5 (a guess, user 2026-12-06; tune after use) |
 | `next_due(cards, schedule, topic=None)` | `datetime \| None` | The soonest due time among the matching cards in the schedule (for "nothing due; next card due …"); `None` if none of them is in the schedule |
 | `groups(cards)` | `list[str]` | The distinct groups (`group_of` each topic), sorted: what to list when a `--topic` matches nothing |
 | `schedule(store)` | `dict[str, datetime]` | Card id → next due time, for the `SKILL` boxes in `store` |
@@ -65,11 +66,11 @@ The CLI (not this block) turns a `ProgressFileError` (opening the store, or read
 ## How to test
 Automatic tests in `tests/blocks/test_study.py` with real bank cards or small `LongevityCard`s made in the test, and a `ProgressStore` in a temp folder:
 - **group_of:** `"hallmarks: dysbiosis"` → `"hallmarks"`, `"rapamycin"` → `"rapamycin"`, `"  sleep :  naps"` → `"sleep"`
-- **deal:** due (most overdue first) → new, and **not-due cards left out** (even when that gives fewer than `n`), with a fixed `now` and `seed`; with `practise=True` the not-due cards come after (soonest first); everything not due and nothing new → `[]`; without a schedule all cards can be dealt; `n` limits and no repeats; `topic` is case-insensitive and matches part of a topic (`"HALLMARKS"` picks every `hallmarks: …` card); a list of two topics deals cards from both and none from others; an empty list deals from all; a list where nothing matches → `[]`; blank texts in a list are ignored (`["", "rapa"]` deals only rapamycin cards, `[""]` deals from all; `next_due` likewise); no match → `[]`; `n=0` → `ValueError`; returns the `LongevityCard`s (receipts intact); same seed → same order
+- **deal:** due and new cards mixed (with a fixed `seed`, every due and new card dealt when `n` is big enough; over many seeds a new card is sometimes dealt before a due one, and a due card is in a round more often than a new one), and **not-due cards left out** (even when that gives fewer than `n`), with a fixed `now` and `seed`; with `practise=True` the not-due cards come after (soonest first); everything not due and nothing new → `[]`; without a schedule all cards can be dealt; `n` limits and no repeats; `topic` is case-insensitive and matches part of a topic (`"HALLMARKS"` picks every `hallmarks: …` card); a list of two topics deals cards from both and none from others; an empty list deals from all; a list where nothing matches → `[]`; blank texts in a list are ignored (`["", "rapa"]` deals only rapamycin cards, `[""]` deals from all; `next_due` likewise); no match → `[]`; `n=0` → `ValueError`; returns the `LongevityCard`s (receipts intact); same seed → same order
 - **schedule:** after saving, has the card ids and their due times
 - **next_due:** the soonest due among matching cards; `topic` narrows it (a list too: the soonest among cards matching any); no matching card in the schedule → `None`
 - **groups:** the four writer `hallmarks: …` sections and the hand-made `hallmarks: …` cards give one `hallmarks`; sorted, no repeats
 - **Saver:** right on a new card → box 2; wrong → box 1 and due == the saved time; `saved` counts; the store's answers have skill `"recall"`; a store whose `record` raises `ProgressFileError` → `warn` called once with "progress not saved", `unsaved` 1; a second failing call doesn't raise or warn again (`unsaved` 2); if `record` works again on a third call, that answer is saved (`saved` 1)
-- **A missed card comes back first:** save a wrong answer, then `deal` with `schedule(store)` puts it first
+- **A missed card comes back:** save a wrong answer, then `deal` with `schedule(store)` and `n` covering the bank deals it
 - **stats_lines:** with `None`: the total and one line per group (the four writer `hallmarks: …` sections and the hand-made ones count under one `hallmarks` line); with a store after one right and one wrong answer: `box 1: 1`, `box 2: 1`, `due now: 1`, `1 / 2 right`, and the missed card's question under "Most missed"
 - **Contract test:** folder parts exist and `BLOCK_SPEC` matches this SPEC

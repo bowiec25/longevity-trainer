@@ -2,9 +2,12 @@
 into a Question for a mode.
 
 See SPEC.md in this folder (ADR 0003). Generic: no quiz-specific rules here. With a
-schedule it deals due cards first (ADR 0013).
+schedule it deals due cards first (ADR 0013); with a `due_weight` too, due and new
+cards are mixed by a weighted random draw instead (added in longevity-trainer, whose
+own ADR 0013 records why).
 """
 
+import math
 import random
 from collections.abc import Mapping
 from datetime import UTC, datetime
@@ -17,7 +20,7 @@ BLOCK_SPEC = BlockSpec(
     name="deck_builder",
     kind="script",
     goal="Pick which cards to quiz (by level, how many, shuffled) and turn each into a Question for a mode.",
-    inputs=["cards", "mode", "n", "levels", "seed", "schedule", "now"],
+    inputs=["cards", "mode", "n", "levels", "seed", "schedule", "now", "due_weight"],
     outputs=["list[Question]"],
 )
 
@@ -30,6 +33,7 @@ def build_deck(
     seed: int | None = None,
     schedule: Mapping[str, datetime] | None = None,
     now: datetime | None = None,
+    due_weight: float | None = None,
 ) -> list[Question]:
     """Pick up to `n` shuffled cards at `levels` (None = all) and build their Questions.
 
@@ -39,6 +43,11 @@ def build_deck(
     With a `schedule` (card id -> when it's next due), it deals due cards first (most
     overdue first), then new cards (shuffled), then cards not due yet (soonest first)
     only to fill `n` (ADR 0013). Without one: a plain shuffle.
+
+    With a schedule and a `due_weight` (> 0), due and new cards are drawn together at
+    random instead, each due card `due_weight` times as likely as a new one, so the
+    share of due cards follows how many are waiting. No due card: the same deck as
+    without it.
     """
     if isinstance(n, bool) or not isinstance(n, int):
         raise TypeError(f"n must be a whole number, got {n!r}")
@@ -48,6 +57,8 @@ def build_deck(
         raise ValueError("levels is an empty list: use None for all levels")
     if not cards:
         raise ValueError("no cards to build a deck from")
+    if due_weight is not None:
+        _check_weight(due_weight)
     if schedule is not None:
         now = datetime.now(UTC) if now is None else now
         _check_time("now", now)
@@ -64,7 +75,8 @@ def build_deck(
     questions = [build_question(card, mode) for card in pool.values()]
     # One full shuffle for both paths, so a schedule that knows none of these cards
     # (a first quiz) gives the same deck for a seed as no schedule.
-    shuffled = random.Random(seed).sample(questions, k=len(questions))
+    rng = random.Random(seed)
+    shuffled = rng.sample(questions, k=len(questions))
     if schedule is None:
         return shuffled[:n]
 
@@ -86,7 +98,39 @@ def build_deck(
             later.append((when, q))
     due.sort(key=lambda pair: pair[0])
     later.sort(key=lambda pair: pair[0])
-    return ([q for _, q in due] + new + [q for _, q in later])[:n]
+    if due_weight is not None and due and new:  # only a mix has anything to weigh
+        first = _weighted_draw(due, new, due_weight, rng)
+    else:
+        first = [q for _, q in due] + new
+    return (first + [q for _, q in later])[:n]
+
+
+def _weighted_draw(
+    due: list[tuple[datetime, Question]],
+    new: list[Question],
+    due_weight: float,
+    rng: random.Random,
+) -> list[Question]:
+    """Due and new cards in one random order, each due card `due_weight` times as
+    likely as a new one to come next (Efraimidis-Spirakis: key = log(u) / weight,
+    biggest key first; this is a draw without replacement)."""
+    weighted = [(q, due_weight) for _, q in due] + [(q, 1.0) for q in new]
+    # 1 - random() is in (0, 1], so log never fails.
+    keyed = [(math.log(1.0 - rng.random()) / w, q) for q, w in weighted]
+    keyed.sort(key=lambda pair: pair[0], reverse=True)
+    return [q for _, q in keyed]
+
+
+def _check_weight(value: object) -> None:
+    """A real number above 0, or a clear error."""
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        raise TypeError(f"due_weight must be a number, got {value!r}")
+    try:
+        finite = math.isfinite(value)
+    except OverflowError:  # a whole number too big for a float
+        finite = False
+    if not finite or value <= 0:
+        raise ValueError(f"due_weight must be a number above 0, got {value!r}")
 
 
 def _check_time(name: str, value: object) -> None:

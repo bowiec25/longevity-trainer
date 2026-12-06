@@ -165,7 +165,7 @@ def setup(
     topics: list[Topic] | None = None,
     hard_hint: str = "--hard",
 ) -> Round:
-    """Deal a round (due, then new) and get its judge and saver ready."""
+    """Deal a round (due and new mixed) and get its judge and saver ready."""
     files = files or RoundFiles()
     bank = load_cards() if bank is None else bank
     if options.areas:  # shelves first, before anything is dealt or opened

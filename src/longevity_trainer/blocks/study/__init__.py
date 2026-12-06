@@ -1,4 +1,4 @@
-"""study: Deal the cards to study (due first, then new) by topic group, save each answer and its Leitner box, and summarise progress per group.
+"""study: Deal the cards to study (due and new mixed) by topic group, save each answer and its Leitner box, and summarise progress per group.
 
 See SPEC.md in this folder (ADR 0003).
 """
@@ -17,13 +17,14 @@ from quizkit.progress import save_attempt, skill_stats
 BLOCK_SPEC = BlockSpec(
     name="study",
     kind="script",
-    goal="Deal the cards to study (due first, then new) by topic group, save each answer and its Leitner box, and summarise progress per group.",
+    goal="Deal the cards to study (due and new mixed) by topic group, save each answer and its Leitner box, and summarise progress per group.",
     inputs=["cards", "n", "topic", "schedule", "now", "seed", "practise", "store"],
     outputs=[
         "SKILL",
         "group_of",
         "groups",
         "deal",
+        "DUE_WEIGHT",
         "next_due",
         "schedule",
         "Saver",
@@ -34,6 +35,9 @@ BLOCK_SPEC = BlockSpec(
 SKILL = "recall"  # every card asks you to recall a fact: one Leitner box per card
 _DEAL_MODE = Mode(name="recall", show=["question"], skill=SKILL)  # only the order
 MOST_MISSED = 5
+# A due card (e.g. one you missed) is this many times as likely to be dealt as a new
+# one, so a round mixes both (ADR 0013; a guess, user 2026-12-06: tune after use).
+DUE_WEIGHT = 5.0
 
 
 def _now() -> datetime:
@@ -62,8 +66,9 @@ def deal(
     seed: int | None = None,
     practise: bool = False,
 ) -> list[LongevityCard]:
-    """Up to `n` cards: due first (most overdue first), then new. Cards not due yet
-    only with `practise` (answering one early would move it up a box early)."""
+    """Up to `n` cards: due and new mixed at random (each due card DUE_WEIGHT times
+    as likely as a new one). Cards not due yet only with `practise` (answering one
+    early would move it up a box early)."""
     if n < 1:
         raise ValueError(f"n must be at least 1, not {n}")
     if now is not None:
@@ -83,6 +88,7 @@ def deal(
         seed=seed,
         schedule=schedule,
         now=now,
+        due_weight=DUE_WEIGHT,
     )
     return [by_id[q.card_id] for q in questions]
 
