@@ -165,3 +165,10 @@ Copy `src/quizkit/` (about 2,100 lines; needs only `pydantic` + `rapidfuzz`) and
 - Plan mode for big or unclear steps. Every plan starts with **"Still the right thing?"**.
 - No human approval gates: checks act on their own, the user gets a one-line summary.
 - Every step: tick this file, add to `docs/SETUP_LOG.md`, `docs/FUTURE.md` for ideas, update the build map (from M0 Step 3).
+
+- [ ] **Foundations first, then the clinic** (user, 2026-12-06: "stuff longevity clinicians need to be on top of"; "I just want to make sure I have a good base of longevity and biology knowledge"; ADR 0015)
+  - [x] 1. The syllabus: shelves "Foundations" (9 topics: cells, DNA and proteins, hormones and receptors, metabolism, cholesterol, immunity, heart, how drugs work, organs) and "In the clinic" (13 topics: heart risk, insulin resistance, liver and kidney, cancer screening, brain health, muscle and bone, exercise prescription, nutrition, sleep, explaining risk, medicines, hormone tests, vaccines); chapters 24 and 25. No agent rules changed yet (see 3)
+  - [ ] 2. Pin sources: open textbooks (OpenStax, CC BY) and MedlinePlus for Foundations; US + European guidelines for the clinic
+  - [ ] 3. Agents' rules, then fill: scoped rule-4 exceptions for Foundations and clinic topics (checker section 2, writer first rule), the topic's shelf passed to the writer, both exams before/after (ADR 0011/0012); then fill Foundations first, then the clinic (small batches, cost warned first)
+  - [ ] 4. Case questions for the clinic topics (a patient's numbers: what it means, what next)
+
