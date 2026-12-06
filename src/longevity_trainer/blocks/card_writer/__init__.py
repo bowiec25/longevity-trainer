@@ -66,7 +66,7 @@ BLOCK_SPEC = BlockSpec(
     ],
 )
 
-PROMPT_VERSION = "13"  # v12 + a narrower "What this is" line (exam, 2026-12-06)
+PROMPT_VERSION = "14"  # v13 + vary the question style (user, 2026-12-07)
 SOURCES_DIR = ROOT / "data" / "sources"
 TOPICS_FILE = ROOT / "data" / "topics.jsonl"
 MAX_SOURCE_CHARS = 200_000
@@ -121,6 +121,14 @@ researcher's name unless the name is the answer.
 - Each question must stand alone: never "the trial", "the authors", "this study" \
 or "Figure 2"; name the thing.
 - One clear right answer per question; list close alternatives in answers.
+- Vary how you ask, so cards test understanding, not only recall: a short \
+everyday situation ("If a friend sees an advert saying ..., what should they \
+know?"), a contrast ("How does X differ from Y?"), applying the idea to a case the \
+quote covers, judging a claim, or "why would ...". The FIRST RULE still decides \
+what to ask; style changes only how. A situation adds nothing: no ages, numbers, \
+names, results or details the quote doesn't state, and every rule above still \
+applies. Plain "What is X?" is fine where clearest (a basic Foundations term), but \
+not as the only style.
 - No trend or popularity questions.
 {ABOUT_RULE}
 - kind: name (the answer is a name), fact (a short fact), term (define a term), \

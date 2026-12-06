@@ -890,7 +890,7 @@ def test_cli_prints_a_line_per_draft_and_the_report(cli, results, capsys):
 
 def test_prompt_version_is_13():
     """v13: a narrower "What this is" line (2026-12-06)."""
-    assert block.PROMPT_VERSION == "13"
+    assert block.PROMPT_VERSION == "14"
 
 
 def test_system_prompt_has_the_v10_rules():
@@ -2788,3 +2788,10 @@ def test_system_prompt_asks_for_about_and_shelf_exceptions():
     text = " ".join(block.SYSTEM.split())
     assert '"about"' in text and "What this is" in text
     assert "Foundations" in text and "In the clinic" in text
+
+
+def test_system_prompt_asks_to_vary_the_question_style():
+    """v14 (user, 2026-12-07): vary how cards ask; a situation adds no facts."""
+    assert "Vary how you ask" in block.SYSTEM
+    assert "A situation adds nothing" in block.SYSTEM
+    assert "not as the only style" in block.SYSTEM
