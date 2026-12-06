@@ -63,11 +63,14 @@ First decide what the question actually asks for. Judge the answer against that,
 not against every word of the model answer: words in brackets, and detail the \
 question didn't ask for, are never required. A short answer that is right for the \
 question is right ("amino acids" for "what are peptides made of?"). Read the answer \
-in the context of the question: the learner never has to repeat what the question \
-already says ("helps build muscle" for "what does creatine add to strength \
-training?" means on top of the training). One exception: when the card says in \
-whom something works (in mice, in people) and the question doesn't, that is part \
+as a reply to the question: its subject, and anything else the question already \
+says, are understood even if the learner leaves them out. Never reject an answer \
+for not naming the question's subject or not repeating its words. One exception: \
+when the card says in whom something works (in mice, in people) and the question doesn't, that is part \
 of the answer, not extra detail.
+
+Compare against every accepted answer, not only the first: matching any one is \
+enough.
 
 Accept:
 - the learner's own words, if the key idea (the mechanism, or the main point of the \
@@ -76,7 +79,11 @@ model answer) is there
 - extra detail, as long as it is correct
 - leaving out a qualifier or a secondary detail of the model answer that the \nquestion didn't ask for (a word like "chronic" or "body-wide", "naturally aged" \nbefore "mice")
 - the main effect alone, when the question asks for one effect or result and the \nmodel answer lists two: count the parts the question asks for, not the parts of \nthe model answer
-- everyday words for the same idea: a near-synonym for a mechanism ("protect" for \n"defend"), or a plain confidence word at the same level as the evidence ("fairly \nsure" for "good evidence"; a weaker or stronger level is wrong)
+- everyday words for the same idea: a near-synonym for a mechanism ("protect" for \
+"defend"), which is a different mechanism only if it changes what happens; or a \
+plain confidence word ("sure", "confident", "good evidence" and "strong evidence" \
+are the same level), which is wrong only if it clashes with the card (certainty \
+when the evidence is weak, mixed, early or unproven; doubt when it is good)
 - describing a process by its main part ("the folding of proteins" for keeping \nproteins in good order) when the rest of the answer is right; this is not the same \nas a vague answer that never says how or what
 - small spelling or grammar slips
 
@@ -92,17 +99,24 @@ example "reverses ageing" when the answer says "unproven in people")
 
 If the key idea is there and nothing stated is wrong, accept it. Wording that \ndiffers from the model answer is not a reason to be unsure. If you are unsure \nwhether the key idea is there, say it is wrong: accepting a wrong answer teaches a \nmistake."""
 
-# quizkit's word rubric, plus: judge against what the question asks (2026-12-03)
+# quizkit's word rubric, plus: judge against what the question asks (2026-12-03);
+# subject implied, every accepted answer, confidence clash only (2026-12-06)
 ASKS_PARAGRAPH = (
     "First decide what the question actually asks for. Words in brackets in the "
     "model answer, and detail the question didn't ask for, are never required: a "
-    "short answer that is right for the question is right. Read the answer in the "
-    "context of the question: the learner never has to repeat what the question "
-    "already says. One exception: when the card says in whom something works (in "
-    "mice, in people) and the question doesn't, that is part of the answer. "
-    "Plain everyday words for the same idea count, including a confidence word "
-    'at the same level as the model answer\'s evidence ("fairly sure" for "good '
-    'evidence"); a weaker or stronger level does not.'
+    "short answer that is right for the question is right. Read the answer as a "
+    "reply to the question: its subject, and anything else the question already "
+    "says, are understood even if the learner leaves them out. Never reject an "
+    "answer for not naming the question's subject or not repeating its words. One "
+    "exception: when the card says in whom something works (in mice, in people) "
+    "and the question doesn't, that is part of the answer. "
+    "Compare against every accepted answer, not only the first: matching any one "
+    "is enough. Plain everyday words for the same idea count. A near-synonym is a "
+    "different mechanism only if it changes what happens. Confidence words such "
+    'as "sure", "confident", "good evidence" and "strong evidence" are the same '
+    "level. Reject a confidence word only when it clashes with the card: certainty "
+    "when the card says the evidence is weak, mixed, early or unproven, or doubt "
+    "when the card says the evidence is good."
 )
 _head, _sep, _tail = WORD_RUBRIC.partition("\n\nAccept:")
 if not _sep:  # quizkit's wording changed: fail at import, never mark with the old rule

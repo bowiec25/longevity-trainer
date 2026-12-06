@@ -75,6 +75,7 @@
 - [x] 2n. "I was right" and "Bad card" buttons (2026-12-04, `flags` block): clicks go to `data/flags.jsonl`; `longevity flags --add-to-exams` turns "I was right" into marker exam cases; bad cards are triaged into a rule + checker exam case + card fix.
 - [x] 2o. A round mixes due and new cards (2026-12-06, ADR 0013): the user was "only training a subset" (12 missed cards opened every round). `deal` now draws due and new cards at random, each due card 5× as likely (`DUE_WEIGHT`); quizkit's `build_deck` gains an optional `due_weight`
 - [x] 2p. Unstick cards (2026-12-06, ADR 0014): still "stuck on some". Due weight 5 → 2 (easy mode had been ~42% repeats); the last round's cards sit out the next; "I was right" now counts it right (score and box; `ProgressStore.overrule_last`, `Saver.overrule`)
+- [x] 2q. The two flagged cards (2026-12-06): the marker reads answers as replies to the question, compares against every accepted answer, and treats everyday confidence words as one level (exam 25/29 → 27/29 twice, strictness 209/213, 0 wrong yes); the peptide card asks about approval, not "regulatory status" (2026 compounding changes made that ambiguous)
 - [ ] **M5 Freshness**
 - [ ] **M6 Smarts + web**
 

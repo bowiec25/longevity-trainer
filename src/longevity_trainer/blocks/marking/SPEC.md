@@ -53,6 +53,8 @@ Both routes share the one `cache_file`; a verdict's cache key includes its rubri
 
 Accept:" the module raises `ImportError` at import (never silently marks with the old rule). `rubric_fingerprints() -> str`: `"word <8 hex>, concept <8 hex>"` (SHA-256 of each stripped rubric); `check-marking-eval` prints it on its model line, so a rubric change shows in the record (the judge cache already keys on the rubric, so saved verdicts never go stale).
 
+**Revised (2026-12-06, ADR 0011 loop):** both rubrics now say: read the answer as a reply to the question (its subject and anything the question says are understood; never reject for not naming the subject or repeating its words); compare against **every** accepted answer, not only the first; a near-synonym is a different mechanism only if it changes what happens; confidence words ("sure", "confident", "good evidence", "strong evidence") are one level, wrong only when they clash with the card (certainty when the evidence is weak, mixed, early or unproven; doubt when it is good). Marker exam 25/29 → 27/29 twice, 0 wrong yes.
+
 ## Tools
 - `quizkit.blocks.judge.ClaudeJudge`, `WORD_RUBRIC`
 - `quizkit.claude.ask_claude` (default `ask`)
