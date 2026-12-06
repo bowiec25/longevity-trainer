@@ -21,6 +21,7 @@ One file per big decision, numbered in order. Never deleted or rewritten: if a d
 | [0012](0012-plain-words-and-whole-bank-checks.md) | Plain words in question and answer (rule 8); when the rules change, re-check the whole bank (`check-bank`) and the marker's strictness (`make-short-answers`, `check-marking-eval --short`) | Accepted |
 | [0013](0013-mix-due-and-new-cards.md) | A round mixes due and new cards: a weighted random draw, each due card 5× as likely as a new one (`DUE_WEIGHT`), instead of due strictly first (weight now 2, see 0014) | Accepted |
 | [0014](0014-unstick-cards.md) | Unstick cards: due weight 5 → 2; the last round's cards sit out the next; "I was right" counts it right (`overrule_last`) | Accepted |
+| [0015](0015-foundations-and-clinic-syllabus.md) | The syllabus grows past the primer: a Foundations shelf (basic biology, open textbooks) first, then In the clinic (US + European guidelines) | Accepted |
 
 ## Template
 ```markdown

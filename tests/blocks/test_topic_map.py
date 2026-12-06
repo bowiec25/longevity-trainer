@@ -20,6 +20,7 @@ from quizkit.blocks.receipts import Receipt
 SPEC_MD = Path(block.__file__).parent / "SPEC.md"
 QUOTE = "A word-for-word quote that is long enough to count as a receipt."
 AREAS = (
+    "Foundations",
     "How we age",
     "Big ideas",
     "Drugs & treatments",
@@ -27,6 +28,7 @@ AREAS = (
     "Lifestyle",
     "Measuring ageing",
     "Evidence & trials",
+    "In the clinic",
     "Industry",
 )
 
@@ -615,15 +617,18 @@ CHAPTER_NAMES = {
     21: "What changed",
     22: "Where the news is",
     23: "People, events and books",
+    24: "In the clinic (beyond the primer)",
+    25: "Foundations (beyond the primer)",
 }
 LATER = "Later (dated facts, wait for M5): "
 READ = "Read, don't quiz: "
 OTHER = "Other status: "
 
 
-def test_chapters_are_the_24_named_chapters():
+def test_chapters_are_the_26_named_chapters():
+    """Primer chapters 0-23, plus 24 and 25 for topics beyond the primer."""
     assert block.CHAPTERS == CHAPTER_NAMES
-    assert sorted(block.CHAPTERS) == list(range(24))
+    assert sorted(block.CHAPTERS) == list(range(26))
 
 
 def stopic(
@@ -1513,3 +1518,44 @@ def test_real_topic_guide_lists_every_v1_topic_once(real_map):
     listed = [x for g in block.topic_guide(real_map) for x in g.topics]
     v1 = [t.topic for t in real_map if t.status == "v1"]
     assert sorted(listed) == sorted(v1)
+
+
+# --- the two shelves beyond the primer (ADR 0015) ----------------------------------
+
+NEW_SHELVES = {"In the clinic": (24, 13), "Foundations": (25, 9)}
+
+
+def test_foundations_is_the_first_shelf_and_clinic_after_evidence():
+    assert block.AREAS[0] == "Foundations"
+    i = block.AREAS.index("Evidence & trials")
+    assert block.AREAS[i + 1] == "In the clinic"
+
+
+@pytest.mark.parametrize("area", NEW_SHELVES)
+def test_real_new_shelf_has_its_v1_topics_in_its_chapter(real_map, area):
+    chapter, count = NEW_SHELVES[area]
+    on_shelf = [t for t in real_map if t.area == area]
+    assert len(on_shelf) == count
+    assert all(t.status == "v1" for t in on_shelf)
+    assert all(t.priority in ("core", "useful", "extra") for t in on_shelf)
+    assert all(re.match(rf"{chapter}\.\d+$", t.primer) for t in on_shelf)
+
+
+@pytest.mark.parametrize("area", NEW_SHELVES)
+def test_real_syllabus_names_the_new_chapters(real_map, area):
+    chapter, count = NEW_SHELVES[area]
+    lines = block.syllabus_lines(load_cards(), real_map)
+    header = [x for x in lines if x.startswith(f"{chapter} ")]
+    assert len(header) == 1, header
+    assert re.match(
+        rf"{chapter} {re.escape(CHAPTER_NAMES[chapter])}: \d+ of {count} covered$",
+        header[0],
+    )
+    assert not any(x.startswith("?? no chapter") for x in lines)
+
+
+def test_real_topic_guide_has_the_new_shelves_first_and_in_order(real_map):
+    areas = [g.area for g in block.topic_guide(real_map)]
+    assert areas[0] == "Foundations"
+    assert "In the clinic" in areas
+    assert areas == [a for a in AREAS if a in areas]

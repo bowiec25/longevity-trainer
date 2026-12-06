@@ -37,6 +37,7 @@ BLOCK_SPEC = BlockSpec(
 
 TOPICS_FILE = ROOT / "data" / "topics.jsonl"
 AREAS = (
+    "Foundations",  # ADR 0015: the basics every other card assumes; start here
     "How we age",
     "Big ideas",
     "Drugs & treatments",
@@ -44,6 +45,7 @@ AREAS = (
     "Lifestyle",
     "Measuring ageing",
     "Evidence & trials",
+    "In the clinic",  # ADR 0015: what longevity clinicians use day to day
     "Industry",
 )
 
@@ -73,6 +75,8 @@ CHAPTERS = {
     21: "What changed",
     22: "Where the news is",
     23: "People, events and books",
+    24: "In the clinic (beyond the primer)",  # ADR 0015: what clinicians use
+    25: "Foundations (beyond the primer)",  # ADR 0015: the basics, start here
 }
 WHAT_KINDS = ("name", "term", "fact")
 PRIORITIES = ("core", "useful", "extra")
@@ -324,6 +328,11 @@ AREA_SUMMARIES = {  # one plain sentence per quiz topic (area), our own words
     " fasting, and smoking, alcohol and social ties.",
     "Measuring ageing": "How ageing and health risk are measured: blood markers,"
     " ageing clocks, scans, wearables, glucose monitors and genes.",
+    "Foundations": "Start here: the basic biology every other card assumes (cells,"
+    " genes and proteins, hormones and receptors, metabolism, cholesterol, the immune"
+    " system, the heart, how drugs work).",
+    "In the clinic": "What a longevity clinician uses day to day: risk tests and"
+    " their cut-offs, screening, prescribing exercise and food, explaining risk.",
     "Industry": "The longevity business: companies, funding and the drug pipeline"
     " (dated facts, quizzed once they can be kept fresh).",
 }
