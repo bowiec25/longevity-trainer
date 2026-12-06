@@ -17,10 +17,11 @@ from pydantic import ValidationError
 import longevity_trainer.blocks.flags as block
 import longevity_trainer.blocks.quiz_round as qr
 from longevity_trainer import cli
+from longevity_trainer.blocks import study
 from longevity_trainer.blocks.card_bank import LongevityCard
 from longevity_trainer.blocks.marking import MarkingCase, load_marking_cases
 from quizkit.blocks.base import missing_spec_sections, spec_section
-from quizkit.blocks.progress_store import ProgressStore
+from quizkit.blocks.progress_store import ProgressFileError, ProgressStore
 from quizkit.blocks.receipts import Receipt
 from quizkit.models import Verdict
 
@@ -522,15 +523,210 @@ def test_flag_works_with_save_off(files):
     assert not files.progress.exists()
 
 
-def test_flag_does_not_change_the_score_or_the_saved_answer(files):
+def test_bad_card_does_not_change_the_score_or_the_saved_answer(files):
+    """Revised (ADR 0014): only "Bad card" leaves the score and box alone now."""
     cards = two_cards()[:1]
     screen, c = wrong_result(files, cards)
     before = screen.result
-    screen.flag("i_was_right", c.id)
-    assert screen.result.right is False
+    store = ProgressStore(files.progress)
+    box_before = store.box(c.id, "recall")
+    screen.flag("bad_card", c.id)
     assert screen.result == before
+    [saved] = store.answers()
+    assert saved.correct is False
+    assert store.box(c.id, "recall") == box_before
+    assert screen.overruled == 0
+    screen.next(c.id)
+    assert screen.summary[0] == "Score: 0 / 1"
+
+
+# --- "I was right" counts it right (ADR 0014) ---------------------------------------------
+
+
+def test_counted_right_wording():
+    assert qr.COUNTED_RIGHT == "✓ Counted as right (you said you were right)."
+
+
+def test_i_was_right_overrules_the_saved_answer_and_moves_the_box(files):
+    cards = two_cards()[:1]
+    screen, c = wrong_result(files, cards)
+    store = ProgressStore(files.progress)
+    assert store.box(c.id, "recall").box == 1
+    screen.flag("i_was_right", c.id)
+    [saved] = store.answers()  # changed in place, not a second answer
+    assert saved.correct is True
+    assert saved.decided_by == "self"
+    assert saved.typed == "a wrong guess"
+    note = store.box(c.id, "recall")
+    assert note.box == 2  # a new card counted right
+    assert (note.right, note.wrong) == (1, 0)
+    assert not screen.flag_error
+    assert "i_was_right" in screen.flagged  # in once counted right
+    assert [f.kind for f in saved_flags(files)] == ["i_was_right"]
+
+
+def test_i_was_right_replaces_the_result_with_counted_right_first(files):
+    screen, c = wrong_result(files, two_cards())
+    before = screen.result
+    assert before.disputable is True
+    screen.flag("i_was_right", c.id)
+    after = screen.result
+    assert screen.phase == "result"
+    assert after.right is True
+    assert after.disputable is False
+    assert after.lines[0] == qr.COUNTED_RIGHT
+    assert any("different idea" in line for line in after.lines[1:])  # Claude below
+    assert qr.NOT_THIS_TIME in before.lines
+    assert after.lines == [
+        qr.COUNTED_RIGHT,
+        *[line for line in before.lines if line != qr.NOT_THIS_TIME],
+    ]
+    assert (after.card_id, after.typed, after.receipt, after.warning) == (
+        before.card_id,
+        before.typed,
+        before.receipt,
+        before.warning,
+    )
+
+
+def test_i_was_right_counts_in_the_rounds_score(files):
+    cards = two_cards()[:1]
+    screen, c = wrong_result(files, cards)
+    assert screen.overruled == 0
+    screen.flag("i_was_right", c.id)
+    assert screen.overruled == 1
+    screen.next(c.id)
+    assert screen.phase == "ended"
+    assert screen.summary[0] == "Score: 1 / 1"
+
+
+def test_overruled_starts_at_zero_and_is_reset_by_start(files):
+    cards = two_cards()[:1]
+    fresh = qr.QuizScreen(files=files, bank=cards, make_judge=lambda **_kw: None)
+    assert fresh.overruled == 0
+    screen, c = wrong_result(files, cards, save=False)
+    screen.flag("i_was_right", c.id)
+    assert screen.overruled == 1
+    screen.next(c.id)
+    screen.new_quiz()
+    screen.start(qr.RoundOptions(seed=1, judge=True, save=False))
+    assert screen.overruled == 0
+
+
+@pytest.mark.parametrize(
+    ("options", "last_line"),
+    [({"save": False}, None), ({"practise": True}, "Practise: nothing saved")],
+    ids=["save-off", "practise"],
+)
+def test_i_was_right_when_not_saving_saves_the_flag_and_counts_the_score(
+    files, options, last_line
+):
+    cards = two_cards()[:1]
+    screen, c = wrong_result(files, cards, **options)
+    before = screen.result
+    screen.flag("i_was_right", c.id)
+    assert [f.kind for f in saved_flags(files)] == ["i_was_right"]
+    assert not screen.flag_error
+    after = screen.result  # replaced as when saving
+    assert (after.right, after.disputable) == (True, False)
+    assert after.lines == [
+        qr.COUNTED_RIGHT,
+        *[line for line in before.lines if line != qr.NOT_THIS_TIME],
+    ]
+    assert screen.overruled == 1
+    assert "i_was_right" in screen.flagged
+    assert not files.progress.exists()
+    screen.next(c.id)
+    assert screen.summary[0] == "Score: 1 / 1"
+    if last_line:
+        assert last_line in screen.summary
+    else:
+        assert screen.summary == ["Score: 1 / 1"]
+
+
+def _overrule_raises(self, card_id):
+    raise ProgressFileError("the progress file is busy")
+
+
+def _overrule_value_error(self, card_id):
+    raise ValueError("no saved answer for that card")
+
+
+@pytest.mark.parametrize(
+    "overrule",
+    [_overrule_raises, _overrule_value_error, lambda self, card_id: False],
+    ids=["progress-file-error", "value-error", "returns-false"],
+)
+def test_overrule_failing_sets_flag_error_and_keeps_the_flag(
+    files, monkeypatch, overrule
+):
+    monkeypatch.setattr(study.Saver, "overrule", overrule)
+    cards = two_cards()[:1]
+    screen, c = wrong_result(files, cards)
+    before = screen.result
+    screen.flag("i_was_right", c.id)  # must not raise
+    assert isinstance(screen.flag_error, str) and screen.flag_error
+    assert "mark" in screen.flag_error.lower()
+    assert [f.kind for f in saved_flags(files)] == ["i_was_right"]
     [saved] = ProgressStore(files.progress).answers()
     assert saved.correct is False
+    assert screen.result == before  # result, score and overruled unchanged
+    assert screen.overruled == 0
+    assert "i_was_right" not in screen.flagged  # the button stays for a retry
+    screen.next(c.id)
+    assert screen.summary[0] == "Score: 0 / 1"
+
+
+def test_a_second_click_after_a_failed_overrule_retries_without_a_second_flag(
+    files, monkeypatch
+):
+    calls = []
+    real = study.Saver.overrule
+
+    def flaky(self, card_id):
+        calls.append(card_id)
+        if len(calls) == 1:
+            raise ProgressFileError("the progress file is busy")
+        return real(self, card_id)
+
+    monkeypatch.setattr(study.Saver, "overrule", flaky)
+    screen, c = wrong_result(files, two_cards()[:1])
+    screen.flag("i_was_right", c.id)
+    assert screen.flag_error
+    assert "i_was_right" not in screen.flagged
+    screen.flag("i_was_right", c.id)  # retry
+    assert calls == [c.id, c.id]
+    assert not screen.flag_error
+    assert [f.kind for f in saved_flags(files)] == ["i_was_right"]  # saved once
+    assert "i_was_right" in screen.flagged
+    assert screen.result.right is True and screen.overruled == 1
+    [saved] = ProgressStore(files.progress).answers()
+    assert saved.correct is True
+    screen.flag("i_was_right", c.id)  # a third click does nothing
+    assert calls == [c.id, c.id]
+    assert len(saved_flags(files)) == 1
+
+
+def test_a_failed_flag_save_overrules_nothing(tmp_path):
+    blocker = tmp_path / "a-file"
+    blocker.write_text("not a folder", encoding="utf-8")
+    files = qr.RoundFiles(
+        progress=tmp_path / "progress.db",
+        judge_cache=tmp_path / "cache.jsonl",
+        flags=blocker / "flags.jsonl",  # can't be written
+    )
+    screen, c = wrong_result(files, two_cards()[:1])
+    before = screen.result
+    store = ProgressStore(files.progress)
+    box_before = store.box(c.id, "recall")
+    screen.flag("i_was_right", c.id)  # must not raise
+    assert screen.flag_error
+    [saved] = store.answers()
+    assert saved.correct is False
+    assert store.box(c.id, "recall") == box_before
+    assert screen.result == before
+    assert screen.overruled == 0
+    assert "i_was_right" not in screen.flagged
     screen.next(c.id)
     assert screen.summary[0] == "Score: 0 / 1"
 

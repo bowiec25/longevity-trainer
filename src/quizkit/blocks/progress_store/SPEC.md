@@ -29,7 +29,11 @@ store.record(answer, box)  # saves both in one go (box may be None)
 store.box(card_id, skill)  # -> BoxState | None (None = never seen)
 store.boxes(skill)  # -> dict[card_id, BoxState], every note for a skill
 store.answers(since=None, skill=None)  # -> list[AnswerRecord], oldest first
+store.overrule_last(
+    card_id, skill, box
+)  # the latest answer for that card and skill becomes right (decided_by "self"), with its new box, in one go
 ```
+"Latest" = the newest `at`; with the same `at`, the one saved last. `overrule_last` is for "I was right": the learner disputes a wrong mark just made. It changes that one answer row (`correct` → true, `decided_by` → `"self"`; `at`, `typed`, `mode` kept) and saves `box`, together, so the record says what really happened instead of adding a second answer.
 Each call opens the file and closes it again, so there is nothing to close and the file is never held open between answers (on Windows another program, or a second quiz, can still use it).
 
 ## Outputs
@@ -76,6 +80,9 @@ Saved in the SQLite file: an `answers` table (one row per answer) and a `boxes` 
 | A saved row that breaks the models (e.g. edited by hand: `box` 0, an unknown `decided_by`) | **`ProgressFileError`** naming the file, when it's read |
 | Two quizzes open a brand-new file at the same moment | One sets it up, the other waits (a locked transaction) and finds it ready |
 | `box(...)` for a card never seen / `boxes(...)` for a skill with no notes | `None` / `{}` |
+| `overrule_last` for a card and skill with no saved answer | **`ValueError`**; nothing changed |
+| `overrule_last` with `box` for another card or skill | **`ValueError`** before anything is changed |
+| Anything fails halfway through `overrule_last` | Nothing changed (one transaction) |
 
 ## How to test
 Automatic tests in `tests/blocks/test_progress_store.py`, on a real SQLite file in `tmp_path`, with toy (capitals) cards only:
@@ -84,6 +91,7 @@ Automatic tests in `tests/blocks/test_progress_store.py`, on a real SQLite file 
 - **Reopening** the same file (a new `ProgressStore`) finds everything; a missing folder is made
 - **`answers`:** oldest first; `since` and `skill` filter; empty store → `[]`
 - **All or nothing:** a failure while saving (e.g. the box write made to fail) leaves neither the answer nor the note
+- **`overrule_last`:** only the latest answer for that card and skill changes (an older one, or another card's or skill's, doesn't); `correct` true and `decided_by` "self", `at` / `typed` / `mode` kept; the box note is the one given; answer count unchanged; no answer → `ValueError`; mismatched box → `ValueError`, nothing changed
 - **Errors:** a text file posing as the database, a newer schema version, a mismatched box, every model check above
 - **Generic:** no Chinese in the block's code
 - **Contract test:** folder parts exist and `BLOCK_SPEC` matches this SPEC

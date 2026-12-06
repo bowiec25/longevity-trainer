@@ -139,12 +139,15 @@ elif quiz.view is not None and quiz.phase in ("asking", "own_mark", "result"):
         # No note box here: it would steal Enter from "Next" (the click already saves
         # the card, the answer and the marker's reason).
         right_col, bad_col = st.columns(2)
-        if res.disputable:  # Claude marked a typed answer wrong
-            if "i_was_right" in quiz.flagged:
-                right_col.write("Saved ✓ (I was right)")
-            elif right_col.button("I was right", key=f"iwr-{view.number}"):
-                quiz.flag("i_was_right", res.card_id)
-                st.rerun()
+        if "i_was_right" in quiz.flagged:
+            right_col.write("Saved ✓ (I was right)")
+        elif res.disputable and right_col.button(  # Claude marked a typed answer wrong
+            "I was right",
+            key=f"iwr-{view.number}",
+            help="Counts it as right, and saves it as an example for the marker's exam.",
+        ):
+            quiz.flag("i_was_right", res.card_id)
+            st.rerun()
         if "bad_card" in quiz.flagged:
             bad_col.write("Saved ✓ (bad card)")
         elif bad_col.button("Bad card", key=f"bad-{view.number}"):

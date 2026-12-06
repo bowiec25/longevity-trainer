@@ -485,3 +485,106 @@ def test_skill_reads_have_an_index(db, store):
             for row in con.execute(sql)
         ]
     assert all("SCAN" not in p or "INDEX" in p for p in plans), plans
+
+
+# overrule_last ("I was right", ADR 0014)
+
+
+def _wrong(card_id="france", skill="recall", at=T0, **kw):
+    fields = {"typed": "Lyon", "correct": False, "decided_by": "claude"}
+    return answer(card_id, skill, at, **(fields | kw))
+
+
+def test_overrule_last_makes_latest_answer_right_and_keeps_the_rest(store):
+    a = _wrong(mode="capital", typed="Lyon")
+    store.record(a, note(box=1, right=0, wrong=1))
+    new_box = note(box=4, right=3, wrong=0)
+    store.overrule_last("france", "recall", new_box)
+    got = store.answers()
+    assert len(got) == 1  # changed in place, no second answer
+    assert got[0] == a.model_copy(update={"correct": True, "decided_by": "self"})
+    assert got[0].at == a.at and got[0].typed == "Lyon" and got[0].mode == "capital"
+    assert store.box("france", "recall") == new_box
+
+
+def test_overrule_last_changes_only_the_latest_answer_for_that_card_and_skill(store):
+    older = _wrong(at=T0)
+    latest = _wrong(at=T0 + timedelta(days=1), typed="Marseille")
+    other_card = _wrong("japan", at=T0 + timedelta(days=2), typed="Osaka")
+    other_skill = _wrong(skill="spell", at=T0 + timedelta(days=3), typed="Pari")
+    for a in (older, latest, other_card, other_skill):
+        store.record(a, None)
+    store.overrule_last("france", "recall", note(box=2))
+    assert store.answers() == [
+        older,
+        latest.model_copy(update={"correct": True, "decided_by": "self"}),
+        other_card,
+        other_skill,
+    ]
+
+
+def test_overrule_last_with_no_answer_is_a_value_error_and_changes_nothing(store):
+    store.record(_wrong("japan"), note("japan", box=1))
+    before_answers, before_box = store.answers(), store.box("japan", "recall")
+    with pytest.raises(ValueError):
+        store.overrule_last("france", "recall", note(box=2))
+    with pytest.raises(ValueError):
+        store.overrule_last("japan", "spell", note("japan", skill="spell"))
+    assert store.answers() == before_answers
+    assert store.box("japan", "recall") == before_box
+    assert store.box("france", "recall") is None
+    assert store.boxes("spell") == {}
+
+
+@pytest.mark.parametrize(
+    "mismatch", [{"card_id": "japan"}, {"skill": "spell"}], ids=["card", "skill"]
+)
+def test_overrule_last_with_mismatched_box_raises_and_changes_nothing(store, mismatch):
+    a, old = _wrong(), note(box=1, right=0, wrong=1)
+    store.record(a, old)
+    with pytest.raises(ValueError):
+        store.overrule_last("france", "recall", note(**mismatch))
+    assert store.answers() == [a]
+    assert store.box("france", "recall") == old
+    assert store.box("japan", "recall") is None
+    assert store.boxes("spell") == {}
+
+
+def test_overrule_last_failing_box_write_changes_nothing(db, store):
+    """All or nothing: a box write made to fail leaves the answer row as it was."""
+    a, old = _wrong(), note(box=1, right=0, wrong=1)
+    store.record(a, old)
+    con = sqlite3.connect(db)
+    for event in ("INSERT", "UPDATE"):
+        con.execute(
+            f"CREATE TRIGGER fail_{event.lower()} BEFORE {event} ON boxes "
+            "BEGIN SELECT RAISE(ABORT, 'box write failed'); END"
+        )
+    con.commit()
+    con.close()
+    with pytest.raises(block.ProgressFileError):
+        store.overrule_last("france", "recall", note(box=2))
+    assert store.answers() == [a]
+    assert store.box("france", "recall") == old
+
+
+def test_overrule_last_latest_is_the_newest_at_not_the_last_saved(store):
+    newer = _wrong(at=T0 + timedelta(hours=1), typed="newer")
+    older = _wrong(at=T0, typed="older")
+    store.record(newer, None)
+    store.record(older, None)  # saved last, but older
+    store.overrule_last("france", "recall", note(box=2))
+    got = {a.typed: a.correct for a in store.answers()}
+    assert got == {"newer": True, "older": False}
+
+
+def test_overrule_last_same_at_changes_the_one_saved_last(store):
+    first = _wrong(typed="first")
+    second = _wrong(typed="second")
+    store.record(first, None)
+    store.record(second, None)
+    store.overrule_last("france", "recall", note(box=2))
+    assert [(a.typed, a.correct) for a in store.answers()] == [
+        ("first", False),
+        ("second", True),
+    ]
