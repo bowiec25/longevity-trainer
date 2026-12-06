@@ -653,3 +653,12 @@ A plain-English record of each step: **what** it does, **why** it's best practic
 - **Checker:** its "right rule" score was low because 25 answer keys predated the jargon rule (cards labelled "too niche" that also need jargon). An independent agent, blind to the checker's verdicts, re-labelled them (25 got rule 8, 1 got rule 2). Right rule went from 39/56 to 53/57.
 - **The bar was stale:** "at most 2 caught with the wrong rule" was a fixed number set when the exam had about 12 bad cards; at 63 it got stricter every time a case was added. Now: at most 2, or a sixth of the cards caught when that is more (the same allowance at 12 cards). With it, checker v10 passes main (57/63 caught, 53 right rule, 4 good flagged) and held-out.
 - The re-labeller doubted 3 pass cases (a trial-dose detail, a vague hallmark answer, "compounded rapamycin"): left as they are, noted here.
+
+### A round mixes due and new cards (2026-12-06)
+
+**In plain words:** rounds used to deal every card you'd missed before any new one. Now they draw from both piles at random, with missed cards 5 times as likely, like a teacher who keeps slipping your wrong flashcards back into a mostly new stack.
+- Why: after 59 answers the user had seen 25 of 239 cards; the 12 in box 1 (due again at once) opened almost every round, one card 6 times. User: "I feel like I'm only training a subset of questions."
+- The user turned down a 10-minute wait before a missed card returns, and asked for "a somewhat random mix … with like a scaling factor that adjusts". A weight does that by itself: the share of due cards follows how many are waiting.
+- quizkit's `build_deck` gains an optional `due_weight` (left out, nothing changes for another quiz); longevity's `deal` uses 5 (a guess to tune). ADR 0013.
+- On the user's real progress (13 due, 219 new), five simulated 10-card rounds had 1, 2, 0, 1 and 3 due cards, mixed in.
+

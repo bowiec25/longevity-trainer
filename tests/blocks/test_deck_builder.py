@@ -38,6 +38,11 @@ def test_inputs_and_outputs_match_spec():
             )
 
 
+def test_block_spec_inputs_include_due_weight():
+    """The SPEC's new input is on the ID card too."""
+    assert "due_weight" in block.BLOCK_SPEC.inputs
+
+
 # --- Behaviour tests (from SPEC.md), toy capitals data only ----------------------
 
 COUNTRY = Mode(name="country", show=["country"])
@@ -510,3 +515,168 @@ def test_now_not_a_datetime_raises_type_error(bad):
 def test_schedule_value_not_a_datetime_raises_type_error(bad):
     with pytest.raises(TypeError):
         deal(3, {"france": bad})
+
+
+# --- due_weight input (weighted draw of due + new, longevity ADR 0013) -----------
+# Full pool of 10. Three due, two not due, five new.
+
+MIXED = {
+    "france": NOW - DAY,
+    "peru": NOW - 2 * DAY,
+    "laos": NOW - 3 * DAY,
+    "kenya": NOW + 3 * DAY,  # not due, later
+    "fiji": NOW + DAY,  # not due, sooner
+}
+DUE_IDS = {"france", "peru", "laos"}
+NEW_IDS = {"spain", "italy", "japan", "chile", "mali"}
+SEEDS = range(200)
+
+
+def test_due_weight_none_keeps_the_strict_due_first_order():
+    deck = ids(deal(10, MIXED, due_weight=None))
+    assert deck[:3] == ["laos", "peru", "france"]
+    assert set(deck[3:8]) == NEW_IDS
+    assert deck[8:] == ["fiji", "kenya"]
+
+
+def test_due_weight_with_no_due_card_gives_the_same_deck_as_without():
+    not_due = {"kenya": NOW + 3 * DAY, "fiji": NOW + DAY}
+    for seed in range(20):
+        for n in (1, 4, 10):
+            for schedule in ({}, not_due, {"atlantis": NOW - DAY}):
+                assert deal(n, schedule, seed=seed, due_weight=5.0) == deal(
+                    n, schedule, seed=seed
+                )
+
+
+def test_due_weight_with_empty_schedule_gives_the_same_deck_as_no_schedule():
+    for seed in range(20):
+        plain = block.build_deck(make_cards(), COUNTRY, 6, seed=seed)
+        assert deal(6, {}, seed=seed, due_weight=5.0) == plain
+
+
+def test_due_weight_mixes_due_and_new_cards_early():
+    """Over many seeds, sometimes a new card leads, sometimes a due one."""
+    first = [ids(deal(10, MIXED, seed=s, due_weight=5.0))[0] for s in SEEDS]
+    assert any(c in NEW_IDS for c in first)
+    assert any(c in DUE_IDS for c in first)
+    top3 = [set(ids(deal(10, MIXED, seed=s, due_weight=5.0))[:3]) for s in SEEDS]
+    assert any(t != DUE_IDS for t in top3)  # not always all due first
+
+
+def test_due_weight_favours_due_cards_by_roughly_the_weight():
+    """3 due at weight 5 vs 5 new at weight 1: P(first is due) = 15/20 = 0.75."""
+    first = [ids(deal(10, MIXED, seed=s, due_weight=5.0))[0] for s in SEEDS]
+    share_due = sum(c in DUE_IDS for c in first) / len(first)
+    assert 0.6 < share_due < 0.9
+
+
+def test_higher_due_weight_puts_more_due_cards_in_the_first_n():
+    def due_in_first_3(weight):
+        return sum(
+            len(DUE_IDS & set(ids(deal(3, MIXED, seed=s, due_weight=weight))))
+            for s in SEEDS
+        )
+
+    low, high = due_in_first_3(1.0), due_in_first_3(20.0)
+    assert high > low * 1.5
+
+
+def test_due_weight_one_treats_due_and_new_alike():
+    """3 due vs 5 new at equal weight: P(first is due) = 3/8 = 0.375."""
+    first = [ids(deal(10, MIXED, seed=s, due_weight=1.0))[0] for s in SEEDS]
+    share_due = sum(c in DUE_IDS for c in first) / len(first)
+    assert 0.25 < share_due < 0.5
+
+
+def test_due_weight_deals_every_due_and_new_card_before_not_due_ones():
+    for seed in range(20):
+        deck = ids(deal(10, MIXED, seed=seed, due_weight=5.0))
+        assert len(deck) == len(set(deck)) == 10
+        assert set(deck[:8]) == DUE_IDS | NEW_IDS
+        assert deck[8:] == ["fiji", "kenya"]  # soonest first, unchanged
+
+
+def test_due_weight_not_due_cards_only_fill_n():
+    for seed in range(20):
+        deck = ids(deal(9, MIXED, seed=seed, due_weight=5.0))
+        assert set(deck[:8]) == DUE_IDS | NEW_IDS
+        assert deck[8:] == ["fiji"]
+        small = ids(deal(5, MIXED, seed=seed, due_weight=5.0))
+        assert not set(small) & {"fiji", "kenya"}
+
+
+def test_due_weight_same_seed_gives_same_deck():
+    for seed in range(5):
+        a = deal(10, MIXED, seed=seed, due_weight=5.0)
+        assert a == deal(10, MIXED, seed=seed, due_weight=5.0)
+
+
+def test_due_weight_different_seeds_give_different_orders():
+    orders = {tuple(ids(deal(10, MIXED, seed=s, due_weight=5.0))) for s in range(10)}
+    assert len(orders) > 1
+
+
+def test_due_weight_accepts_a_whole_number():
+    deck = ids(deal(10, MIXED, seed=1, due_weight=5))
+    assert set(deck[:8]) == DUE_IDS | NEW_IDS
+
+
+def test_due_weight_without_schedule_is_a_plain_shuffle():
+    for seed in range(5):
+        plain = block.build_deck(make_cards(), COUNTRY, 10, seed=seed)
+        weighted = block.build_deck(
+            make_cards(), COUNTRY, 10, seed=seed, due_weight=5.0
+        )
+        assert weighted == plain
+
+
+# due_weight failure modes
+
+
+@pytest.mark.parametrize("bad", [True, False, "5"])
+def test_due_weight_not_a_real_number_raises_type_error(bad):
+    with pytest.raises(TypeError):
+        deal(4, MIXED, due_weight=bad)
+
+
+@pytest.mark.parametrize(
+    "bad", [0, 0.0, -1.0, float("inf"), float("-inf"), float("nan")]
+)
+def test_due_weight_zero_negative_infinite_or_nan_raises_value_error(bad):
+    with pytest.raises(ValueError):
+        deal(4, MIXED, due_weight=bad)
+
+
+@pytest.mark.parametrize("bad", [0, -1.0, float("inf"), float("nan")])
+def test_bad_due_weight_raises_even_without_a_schedule(bad):
+    with pytest.raises(ValueError):
+        block.build_deck(make_cards(), COUNTRY, 4, seed=1, due_weight=bad)
+
+
+def test_due_weight_type_checked_even_without_a_schedule():
+    with pytest.raises(TypeError):
+        block.build_deck(make_cards(), COUNTRY, 4, seed=1, due_weight="5")
+
+
+def test_due_weight_with_no_new_card_gives_the_same_deck_as_without():
+    """Nothing to mix: due cards most overdue first, then not-due to fill n."""
+    no_new = {
+        c.id: NOW - (i + 1) * DAY for i, c in enumerate(make_cards()) if c.level < 3
+    }
+    no_new |= {"laos": NOW + DAY, "mali": NOW + 2 * DAY, "fiji": NOW + 3 * DAY}
+    for seed in range(20):
+        for n in (1, 4, 10):
+            assert deal(n, no_new, seed=seed, due_weight=5.0) == deal(
+                n, no_new, seed=seed
+            )
+    deck = ids(deal(10, no_new, seed=1, due_weight=5.0))
+    assert deck[:7] == sorted(no_new, key=no_new.get)[:7]  # most overdue first
+    assert deck[7:] == ["laos", "mali", "fiji"]
+
+
+def test_due_weight_too_big_for_a_float_raises_value_error():
+    with pytest.raises(ValueError):
+        deal(4, MIXED, due_weight=10**400)
+    with pytest.raises(ValueError):
+        block.build_deck(make_cards(), COUNTRY, 4, seed=1, due_weight=10**400)
