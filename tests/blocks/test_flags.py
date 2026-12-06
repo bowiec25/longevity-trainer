@@ -558,7 +558,8 @@ def test_i_was_right_overrules_the_saved_answer_and_moves_the_box(files):
     assert saved.decided_by == "self"
     assert saved.typed == "a wrong guess"
     note = store.box(c.id, "recall")
-    assert note.box == 2  # a new card counted right
+    assert note.box == 1  # a new card counted right stays in box 1 (ADR 0017)
+    assert note.due == saved.at  # no wait: due again at once
     assert (note.right, note.wrong) == (1, 0)
     assert not screen.flag_error
     assert "i_was_right" in screen.flagged  # in once counted right

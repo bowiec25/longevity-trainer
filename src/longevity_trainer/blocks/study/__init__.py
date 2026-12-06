@@ -3,6 +3,7 @@
 See SPEC.md in this folder (ADR 0003).
 """
 
+import random
 from collections.abc import Callable, Collection, Sequence
 from datetime import UTC, datetime
 
@@ -10,7 +11,7 @@ from longevity_trainer.blocks.card_bank import LongevityCard
 from quizkit.blocks.base import BlockSpec
 from quizkit.blocks.deck_builder import build_deck
 from quizkit.blocks.engine import Attempt
-from quizkit.blocks.leitner import next_box
+from quizkit.blocks.leitner import DEFAULT_RULE, LeitnerRule, next_box
 from quizkit.blocks.progress_store import BoxState, ProgressFileError, ProgressStore
 from quizkit.modes import Mode
 from quizkit.progress import save_attempt, skill_stats, who_decided
@@ -35,6 +36,9 @@ BLOCK_SPEC = BlockSpec(
         "group_of",
         "groups",
         "deal",
+        "RULE",
+        "LEARNING_SLOTS",
+        "learning",
         "DUE_WEIGHT",
         "next_due",
         "schedule",
@@ -50,6 +54,14 @@ MOST_MISSED = 5
 # one, so a round mixes both (ADR 0013). Was 5: easy mode's small pool made rounds
 # about 45% repeats (ADR 0014, 2026-12-06).
 DUE_WEIGHT = 2.0
+# Two right answers before a new card spaces out (ADR 0017; user, 2026-12-06: "as soon
+# as I've answered a question right once it seems to really disappear"): a new card
+# answered right stays in box 1 (no wait) and comes back in a later round.
+RULE = LeitnerRule(waits=DEFAULT_RULE.waits, new_right_box=1)
+# Places per round kept for box-1 cards that are due (right once, or just missed),
+# so they really come back in the session instead of being lost among new cards;
+# capped so a round never fills with repeats (ADR 0014, 0017).
+LEARNING_SLOTS = 2
 
 
 def _now() -> datetime:
@@ -78,14 +90,32 @@ def deal(
     seed: int | None = None,
     practise: bool = False,
     avoid: Collection[str] = (),
+    learning: Collection[str] = (),
 ) -> list[LongevityCard]:
-    """Up to `n` cards: due and new mixed at random (each due card DUE_WEIGHT times
-    as likely as a new one). Cards not due yet only with `practise` (answering one
-    early would move it up a box early). Cards in `avoid` (the last round's) only
-    if the others don't fill `n`, and after them."""
+    """Up to `n` cards: first up to LEARNING_SLOTS due cards from `learning` (box 1:
+    right once or just missed; ADR 0017), in `learning`'s order (most recently
+    answered first); then due and new mixed at random (each due card DUE_WEIGHT
+    times as likely as a new one), the whole lot shuffled. Cards not due yet only
+    with `practise` (answering one early would move it up a box early). Cards in
+    `avoid` (the last round's) only if the others don't fill `n`, and after them."""
+    if n < 1:
+        raise ValueError(f"n must be at least 1, not {n}")
     avoid = set(avoid)
     fresh = [c for c in cards if c.id not in avoid]
-    first = _deal(fresh, n, topic, schedule, now, seed, practise)  # checks n too
+    order = [i for i in dict.fromkeys(learning) if i not in avoid]
+    first: list[LongevityCard] = []
+    if order:
+        pool = [c for c in fresh if c.id in set(order)]
+        dealable = _deal(pool, len(pool), topic, schedule, now, seed, practise)
+        ok = {c.id for c in dealable}  # matching the topic, and due (or practise)
+        by_id = {c.id: c for c in pool}
+        first = [by_id[i] for i in order if i in ok][: min(LEARNING_SLOTS, n)]
+        taken = {c.id for c in first}
+        fresh = [c for c in fresh if c.id not in taken]
+    if len(first) < n:
+        first += _deal(fresh, n - len(first), topic, schedule, now, seed, practise)
+    if order:
+        random.Random(seed).shuffle(first)  # repeats don't always come first
     if len(first) >= n or not avoid:
         return first
     held = [c for c in cards if c.id in avoid]
@@ -147,6 +177,14 @@ def groups(cards: list[LongevityCard]) -> list[str]:
     return sorted({group_of(c.topic) for c in cards})
 
 
+def learning(store: ProgressStore) -> list[str]:
+    """The cards in box 1 (right once, or just missed), most recently answered first
+    (box 1 has no wait, so its due time is when it was answered): `deal`'s
+    `learning`."""
+    ones = [(b.due, card_id) for card_id, b in store.boxes(SKILL).items() if b.box == 1]
+    return [card_id for _, card_id in sorted(ones, reverse=True)]
+
+
 def schedule(store: ProgressStore) -> dict[str, datetime]:
     """When each answered card is next due."""
     return {card_id: box.due for card_id, box in store.boxes(SKILL).items()}
@@ -175,7 +213,7 @@ class Saver:
     def __call__(self, attempt: Attempt) -> None:
         try:
             at = self.now()
-            old, _ = save_attempt(self.store, attempt, SKILL, at)
+            old, _ = save_attempt(self.store, attempt, SKILL, at, rule=RULE)
         except ProgressFileError as err:
             self.unsaved += 1
             if self.unsaved == 1:
@@ -197,7 +235,7 @@ class Saver:
         old, at = self._last.get(card_id, (None, None))
         if at is None:
             return False
-        box = next_box(old, card_id, SKILL, True, at)
+        box = next_box(old, card_id, SKILL, True, at, RULE)
         assert box is not None  # correct=True always gives a note
         self.store.overrule_last(card_id, SKILL, box)
         self._last[card_id] = (old, None)  # once only

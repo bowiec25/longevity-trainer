@@ -694,3 +694,10 @@ A plain-English record of each step: **what** it does, **why** it's best practic
 - **Exams (ADR 0011):** checker v12 main 60/66 caught, 5 good flagged (v10: 56–57/63, 3–4), held-out 13/15, 1 flagged (v11: 15/15, 2) — passed. Writer v13 main 10/24 kept (v11: 10/24) — passed. Writer held-out failed the bar: new 1, 2, 1, 2 of 6 across runs vs old 3, 2, 4 of 6 re-run the same day; most extra cuts are "too niche" (the new single-study rule). The user chose to keep it; watch the held-out yield.
 - One checker run failed 13 calls (2 hours) when run alongside the writer exams: run exams one after another.
 - New exam cases: the GDF11 card (rule 4), and "What this is" lines that are good, oversell, are wrong, or use jargon (rule 9; one pass and one fail held out).
+
+### Two right answers before a card spaces out (2026-12-06)
+
+**In plain words:** the user found that a card answered right once "really disappears". It went straight to a day's wait, then got lost among ~170 new cards. Now a new card answered right comes back later in the session, and only the second right answer sends it away for a day. ADR 0017.
+- quizkit already had the setting (`new_right_box`); longevity's study block now uses 1 instead of 2. quizkit is unchanged.
+- The block-reviewer showed that wasn't enough: a box-1 card was one of ~190 candidates, about an 11% chance a round. So 2 places per round go first to cards in box 1 (right once, or just missed). Simulated on the user's progress (50 rounds): hard mode about 3 repeats per 10 (2–5; was about 1). Easy mode is 7.5 of 10 with or without the change: only 5 easy cards are still new, so easy mode is mostly review now; hard mode has the new material. The places go to the most recently answered box-1 cards (code review: oldest-first would hand them to old misses), and the round is shuffled.
+- Cards already in a box keep it.
