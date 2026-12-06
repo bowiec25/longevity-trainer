@@ -11,12 +11,13 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, ValidationError, computed_field
 
-from longevity_trainer.blocks.card_bank import ROOT, LongevityCard
+from longevity_trainer.blocks.card_bank import ABOUT_MAX_CHARS, ROOT, LongevityCard
 from longevity_trainer.blocks.card_checker import (
     LEARNING_GOALS,
     CardVerdict,
     check_card,
 )
+from longevity_trainer.blocks.topic_map import shelf_line as _shelf_line
 from quizkit.blocks.base import BlockSpec
 from quizkit.blocks.receipts import (
     Receipt,
@@ -64,7 +65,7 @@ BLOCK_SPEC = BlockSpec(
     ],
 )
 
-PROMPT_VERSION = "11"
+PROMPT_VERSION = "13"  # v12 + a narrower "What this is" line (exam, 2026-12-06)
 SOURCES_DIR = ROOT / "data" / "sources"
 TOPICS_FILE = ROOT / "data" / "topics.jsonl"
 MAX_SOURCE_CHARS = 200_000
@@ -82,7 +83,7 @@ standard for a good question, which you must follow:
 {LEARNING_GOALS_TEXT}
 
 Your task: write cards on ONE topic, using ONLY the source text you are given.
-- FIRST RULE: every card must be useful to know for someone who follows the longevity field (drugs, trials, tests, supplements, lifestyle, claims). Prefer what a thing is and what it's for, whether it works in humans and how strong the evidence is, its risks, and how to judge a claim about it. Avoid textbook mechanisms (molecules, enzymes, receptors) unless the mechanism is the point of the topic, lab or scanner methods, and regulatory or labelling details. Cards that were cut as too niche: how DXA handles pixels next to bone; how vitamin D triggers antimicrobial defences; how an FDA label warning is changing. A how card names what a thing acts on and what \nchanges in the body, in plain words (rapamycin -> mTOR is useful vocabulary), not \nthe molecular steps; for a test or measure, what it measures and how to read it. \nThe number of cards asked for is a ceiling: fewer, better cards beat filling the count.
+- FIRST RULE: every card must be useful to know for someone who follows the longevity field (drugs, trials, tests, supplements, lifestyle, claims). Prefer what a thing is and what it's for, whether it works in humans and how strong the evidence is, its risks, and how to judge a claim about it. Avoid textbook mechanisms (molecules, enzymes, receptors) unless the mechanism is the point of the topic, lab or scanner methods, and labelling details. Exception: on the Foundations shelf, the basic idea itself is the point (what a receptor, a hormone or LDL is), asked in everyday words without assuming any other technical term; on the In the clinic shelf, a guideline's cut-off or target is the point, naming whose guideline when US and European ones differ. Cards that were cut as too niche: how DXA handles pixels next to bone; how vitamin D triggers antimicrobial defences; how an FDA label warning is changing. A how card names what a thing acts on and what \nchanges in the body, in plain words (rapamycin -> mTOR is useful vocabulary), not \nthe molecular steps; for a test or measure, what it measures and how to read it. \nThe number of cards asked for is a ceiling: fewer, better cards beat filling the count.
 - Every card's quote must be copied EXACTLY, character for character, from the source text (a script checks it): one to three consecutive sentences. Never paraphrase the quote.
 - If the source text is split into parts marked [page N], each quote must come from inside one page: a quote that runs across a page break can't be found.
 - Never quote the learner's primer, if it is given: every quote comes only from the source text.
@@ -117,6 +118,7 @@ researcher's name unless the name is the answer.
 or "Figure 2"; name the thing.
 - One clear right answer per question; list close alternatives in answers.
 - No trend or popularity questions.
+- Every card has "about": the "What this is" line shown after answering (rule 9). \nOne or two short sentences, under 300 characters, in everyday words: what kind of \nthing the answer is and what it does in general, in the simplest true terms. For a \ntrial or study, say only what kind of thing it is (for example "a clinical trial \ntesting a drug in people"), never its design or results. No history, name origins, \nnumbers, effects or claims about the evidence. If unsure of a fact, leave it out.
 - kind: name (the answer is a name), fact (a short fact), term (define a term), \
 explain (a sentence or two on how or why)."""
 
@@ -141,6 +143,7 @@ SCHEMA = {
                     },
                     "quote": {"type": "string"},
                     "links_to": {"type": "string"},
+                    "about": {"type": "string"},
                 },
                 "required": [
                     "asks",
@@ -149,6 +152,7 @@ SCHEMA = {
                     "answers",
                     "quote",
                     "links_to",
+                    "about",
                 ],
                 "additionalProperties": False,
             },
@@ -170,6 +174,7 @@ class Draft(BaseModel):
     answers: list[str] = Field(min_length=1)
     quote: str
     links_to: str = ""  # connect cards: the other topic's id
+    about: str = ""  # the "What this is" line (rule 9)
 
 
 class Drop(BaseModel):
@@ -391,7 +396,8 @@ def write_cards(
             "every question and to write at least one connect card.\n\n"
         )
     reply = ask(
-        f"Topic: {topic}\nNumber of cards: {n}\nSource: {title}\n\n{known}"
+        f"Topic: {topic}\n{_shelf_line(topic)}Number of cards: {n}\n"
+        f"Source: {title}\n\n{known}"
         f"{links}{primer}{aims}"
         f"Source text:\n{text}",
         model=model,
@@ -417,6 +423,9 @@ def write_cards(
                 question=draft.question,
                 answers=draft.answers,
                 receipt=receipt,
+                # ADR 0016: a card is never lost for its line; a blank or too-long
+                # line is left out here and refilled later
+                about=draft.about if len(draft.about) <= ABOUT_MAX_CHARS else "",
             )
         except ValidationError as err:
             reason = err.errors()[0]
@@ -489,7 +498,9 @@ def write_cards(
                 )
             )
             continue
-        if not verdict.ok:
+        if not verdict.ok and verdict.rules == [9]:  # only the line failed (ADR 0016):
+            card = card.model_copy(update={"about": ""})  # keep the card, refill later
+        elif not verdict.ok:
             drops.append(
                 Drop(
                     question=draft.question,

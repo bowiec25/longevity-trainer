@@ -57,6 +57,7 @@ BLOCK_SPEC = BlockSpec(
         "OWN_MARK_QUESTION",
         "feedback",
         "own_mark_line",
+        "about_line",
         "NOT_THIS_TIME",
         "WEB_HARD_HINT",
         "COUNTED_RIGHT",
@@ -258,6 +259,7 @@ def setup(
 
 def feedback(attempt: Attempt, card: LongevityCard) -> list[str]:
     """What to say right after an answer, before any own mark."""
+    about = [about_line(card)] if card.about else []  # ADR 0016: teach, even on a miss
     verdict = attempt.verdict
     checked = verdict is not None and verdict.source != "not_checked"
     if attempt.correct:
@@ -265,15 +267,28 @@ def feedback(attempt: Attempt, card: LongevityCard) -> list[str]:
             return [
                 f"✓ Right (Claude: {verdict.reason})",
                 f"Model answer: {card.answers[0]}",
+                *about,
             ]
-        return ["✓ Right"]
+        return ["✓ Right", *about]
     lines = []
     if checked:
         lines.append(f"✗ Claude: {verdict.reason}")
     elif verdict is not None:  # Claude was asked but couldn't check
         lines.append(f"(Claude: {verdict.reason})")
     lines.append(f"Answer: {card.answers[0]}")
-    return lines
+    return [*lines, *about]
+
+
+def about_line(card: LongevityCard) -> str:
+    """The card's "What this is" line, as shown after an answer."""
+    return f"What this is: {card.about}"
+
+
+def _before_about(lines: list[str], card: LongevityCard, verdict: str) -> list[str]:
+    """Add a verdict line, keeping the "What this is" line last (it's the lesson)."""
+    if card.about and lines and lines[-1] == about_line(card):
+        return [*lines[:-1], verdict, lines[-1]]
+    return [*lines, verdict]
 
 
 def own_mark_line(got_it: bool) -> str:
@@ -398,7 +413,7 @@ class QuizScreen:
             self.phase = "own_mark"
             return
         if not attempt.correct:
-            lines.append(NOT_THIS_TIME)
+            lines = _before_about(lines, card, NOT_THIS_TIME)
         self._final(attempt, lines)
 
     def mark(self, got_it: bool, card_id: str) -> None:
@@ -407,7 +422,8 @@ class QuizScreen:
             return
         if card_id != self.marking.card_id:
             return
-        lines = [*self.marking.lines, own_mark_line(got_it)]
+        card = self._cards[card_id]
+        lines = _before_about(self.marking.lines, card, own_mark_line(got_it))
         attempt = self._quiz.own_mark(SELF_YES if got_it else SELF_NO, card_id=card_id)
         self._final(attempt, lines)
 
@@ -443,7 +459,9 @@ class QuizScreen:
                     question=card.question,
                     answers=list(card.answers),
                     typed=res.typed,
-                    reason=" / ".join(res.lines),
+                    reason=" / ".join(  # the marker's reason, not the lesson
+                        x for x in res.lines if x != about_line(card)
+                    ),
                     note=note.strip(),
                     at=self.now().isoformat(timespec="seconds"),
                 ),

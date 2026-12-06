@@ -170,7 +170,9 @@ def play(
         if typed is None or typed.strip().lower() in QUIT_WORDS:
             break
         attempt: Attempt = session.answer(typed)
-        for line in feedback(attempt, card):
+        lines = feedback(attempt, card)
+        lesson = lines.pop() if card.about else None  # "What this is" goes last
+        for line in lines:
             write(_wrap(line))
         if not attempt.correct:
             if session.can_own_mark:  # wrong, typed, and nobody could check it
@@ -181,6 +183,8 @@ def play(
                 write(f"   {own_mark_line(mark)}")
             else:
                 write(f"   {NOT_THIS_TIME}")
+        if lesson is not None:
+            write(_wrap(lesson))
         if on_answer is not None:
             on_answer(session.result().attempts[-1])
         write(_wrap(receipt_line(card)) + "\n")
@@ -554,7 +558,7 @@ def check_bank_command(topic: str | None, limit: int | None, model: str) -> int:
     if limit is not None:
         cards = cards[:limit]
     ask, replies = _counting_ask()
-    ok = failed = errors = 0
+    ok = failed = errors = line_only = 0
     for card in cards:
         try:
             verdict = check_card(card, ask=ask, model=model)
@@ -567,10 +571,16 @@ def check_bank_command(topic: str | None, limit: int | None, model: str) -> int:
             continue
         if verdict.ok:
             ok += 1
+        elif verdict.rules == [9]:  # only the "What this is" line: refill it (ADR 0016)
+            line_only += 1
+            print(f"{card.id}: line to refill: {verdict.reason}")
         else:
             failed += 1
             print(f"{card.id}: rules {list(verdict.rules)}: {verdict.reason}")
-    print(f"checked {len(cards)}: ok {ok}, failed {failed}, not checked {errors}")
+    print(
+        f"checked {len(cards)}: ok {ok}, failed {failed}, not checked {errors}"
+        + (f", line to refill {line_only}" if line_only else "")
+    )
     print(f"model: {model}; checker prompt v{CHECKER_PROMPT_VERSION}")
     print(_cost_line(replies))
     return 0 if failed == 0 and errors == 0 else 1

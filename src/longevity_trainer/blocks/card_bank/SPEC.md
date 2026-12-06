@@ -43,6 +43,8 @@ card.to_question() -> quizkit.models.Question
 
 Nothing is written.
 
+**Revised (2026-12-06, ADR 0016):** `LongevityCard.about: str = ""`: the "What this is" line, one or two plain sentences shown after answering (LEARNING_GOALS rule 9); at most `ABOUT_MAX_CHARS` (300) characters, stripped like the other fields; `""` = none yet. `ABOUT_MAX_CHARS` is exported (listed in `BLOCK_SPEC.outputs`). Old card files without the field still load.
+
 ## Tools
 - `quizkit.blocks.jsonl_loader.load_jsonl_dir` (reading the folder: order, line numbers, repeats, empty; BOM-safe)
 - pydantic (models)

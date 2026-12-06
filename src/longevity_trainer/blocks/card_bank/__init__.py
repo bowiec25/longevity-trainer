@@ -26,6 +26,7 @@ BLOCK_SPEC = BlockSpec(
         "to_question",
         "ROOT",
         "CARDS_DIR",
+        "ABOUT_MAX_CHARS",
     ],
 )
 
@@ -34,6 +35,9 @@ CARDS_DIR = ROOT / "data" / "cards"
 
 # Kinds of card (ADR 0005). "term" and "explain" will be marked by the Claude judge.
 Kind = Literal["name", "fact", "term", "explain"]
+
+
+ABOUT_MAX_CHARS = 300  # one or two plain sentences
 
 
 class LongevityCard(BaseModel):
@@ -46,6 +50,8 @@ class LongevityCard(BaseModel):
     answers: list[str] = Field(min_length=1)
     receipt: Receipt
     difficulty: Literal["easy", "hard"] | None = None  # set by primer_check (ADR 0010)
+    # "What this is": 1-2 plain sentences shown after answering (ADR 0016); "" = none
+    about: str = Field(default="", max_length=ABOUT_MAX_CHARS)
 
     @field_validator("kind", mode="before")
     @classmethod

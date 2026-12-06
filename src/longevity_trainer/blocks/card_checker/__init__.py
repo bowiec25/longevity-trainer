@@ -21,6 +21,7 @@ from pydantic import (
 )
 
 from longevity_trainer.blocks.card_bank import ROOT, LongevityCard
+from longevity_trainer.blocks.topic_map import shelf_line as _shelf_line
 from quizkit.blocks.base import BlockSpec
 from quizkit.claude import ClaudeError, ask_claude
 
@@ -45,11 +46,11 @@ BLOCK_SPEC = BlockSpec(
     ],
 )
 
-PROMPT_VERSION = "10"  # v9 + approval status is worth knowing (user, 2026-12-04)
+PROMPT_VERSION = "12"  # v11 + clinic cards name whose guideline (review)
 LEARNING_GOALS = ROOT / "docs" / "LEARNING_GOALS.md"
 EXAM_FILE = ROOT / "tests" / "data" / "card_eval.jsonl"
 HOLDOUT_FILE = ROOT / "tests" / "data" / "card_eval_holdout.jsonl"  # never tuned on
-CHECKED_RULES = (2, 3, 4, 5, 6, 8)  # rule 1 is per topic, rule 7 is for trend cards
+CHECKED_RULES = (2, 3, 4, 5, 6, 8, 9)  # rule 1 is per topic, rule 7 is for trend cards
 # A wrongly rejected good card costs one redraft; a bad card let through teaches a
 # mistake. So the bar allows a few false flags but no bad card through (user, 2026-11-12),
 # later a few fringe misses too (user, 2026-11-20: "im fine with a few fringe cases").
@@ -92,7 +93,7 @@ The rules for a good question:
 {RULES_TEXT}
 
 How to judge:
-- Judge only rules 2, 3, 4, 5, 6 and 8. Rule 1 is about a whole topic and rule 7 \
+- Judge only rules 2, 3, 4, 5, 6, 8 and 9. Rule 1 is about a whole topic and rule 7 \
 is about trend cards; ignore both.
 - Judge from the card and the quote alone. The quote is an excerpt about the \
 card's topic: words like "it" or "these effects" refer to what the source is \
@@ -120,7 +121,17 @@ quote backs it and the mechanism is the topic: the molecular steps between a thi
 and its main target or effect (the enzyme in the chain, the receptor on which cell \
 type, the protein family involved), lab or sensor methods, one experiment in a dish or in \
 mice that only a specialist would cite, an official body's definition wording, \
-spelling out an acronym, and answers so obvious or vague that they teach nothing.
+spelling out an acronym, a single study's finding when the study isn't the \
+topic ("which factor did one study report..."), and answers so obvious or vague \
+that they teach nothing. Two shelves differ: on Foundations, one basic idea the \
+other cards assume (what a receptor, a hormone or LDL is) is worth knowing, in \
+everyday words; on In the clinic, a guideline's cut-off or target is worth \
+knowing (an official body's number is the point there), and when US and \
+European guidelines differ the answer must say whose it is (rule 3 otherwise).
+- Rule 9: judge the "What this is" line, if the card has one (no line: rule 9 \
+passes). Fail it if it is wrong, uses jargon a beginner can't read, or claims an \
+effect, a result or how strong the evidence is that the quote doesn't back. \
+Defining what a thing is from general knowledge is fine.
 - Rule 6: a card may name a well-known trial or term (PEARL, mTOR) as long as the \
 question makes sense to someone who hasn't read this particular paper; "the trial", \
 "this group", "the authors" or "Figure 2" do not.
@@ -141,7 +152,7 @@ rule 2 asks for (in mice, in people) is never padding.
 - A card can break more than one rule: list every rule it breaks.
 - If you are unsure, fail the card: a bad card teaches a mistake.
 
-Reply with ok (true if it breaks none of rules 2-6 and 8), rules (the numbers it \
+Reply with ok (true if it breaks none of rules 2-6, 8 and 9), rules (the numbers it \
 breaks; empty if ok), and reason (one or two plain sentences)."""
 
 SCHEMA = {
@@ -192,10 +203,12 @@ def _prompt(card: LongevityCard) -> str:
     return (
         f"Card kind: {card.kind}\n"
         f"Topic: {card.topic}\n"
+        f"{_shelf_line(card.topic)}"
         f"Question: {card.question}\n"
         f"Accepted answers:\n{answers}\n"
         f"Source: {card.receipt.source}\n"
         f"Quote: {card.receipt.quote}"
+        + (f"\nWhat this is: {card.about}" if card.about else "")
     )
 
 

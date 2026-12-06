@@ -684,3 +684,13 @@ A plain-English record of each step: **what** it does, **why** it's best practic
 - Sources (ADR 0015): open textbooks and MedlinePlus for Foundations; US + European guidelines for the clinic (user's choice). When US and Europe differ, the card says whose number.
 - The block-reviewer caught that rules written into LEARNING_GOALS above section 2 never reach the checker, and clash with rule 4 ("not textbook mechanisms or receptors") and the writer's first rule. So the agents' rule changes move to step 3, where they go inside rule 4 and through both exams (ADR 0011/0012). Clinic topics that overlap existing ones now say the clinician's angle (the number to act on, what to prescribe), so they don't repeat the science cards.
 
+
+### Every card says what it is, and single-study trivia is out (2026-12-06)
+
+**In plain words:** the user met a card whose answer was "GDF11" and said "I don't even know what GDF11 is". Now every card carries a "What this is" line, one or two plain sentences shown after you answer, so a miss still teaches. Cards about what one study reported are now trivia. ADR 0016.
+- `LongevityCard.about` (≤ 300 characters), shown last on the result screen. Rule 9 in LEARNING_GOALS: the line says what kind of thing the answer is; it may use general knowledge to define a term, but never claims a result or evidence strength.
+- Rule 4: a single study's finding is trivia unless the study is the topic; Foundations basics and clinic guideline numbers are worth knowing (naming whose guideline when US and Europe differ). Both agents now see the topic's shelf.
+- **Writer v12 → v13:** v12's lines often described a study or added facts, and a bad line dropped a good question. v13 (wording proposed by a separate Claude) limits the line to "what kind of thing, what it does", no history, numbers or results; and a card that fails on its line alone is kept without the line (it's refilled in the next step).
+- **Exams (ADR 0011):** checker v12 main 60/66 caught, 5 good flagged (v10: 56–57/63, 3–4), held-out 13/15, 1 flagged (v11: 15/15, 2) — passed. Writer v13 main 10/24 kept (v11: 10/24) — passed. Writer held-out failed the bar: new 1, 2, 1, 2 of 6 across runs vs old 3, 2, 4 of 6 re-run the same day; most extra cuts are "too niche" (the new single-study rule). The user chose to keep it; watch the held-out yield.
+- One checker run failed 13 calls (2 hours) when run alongside the writer exams: run exams one after another.
+- New exam cases: the GDF11 card (rule 4), and "What this is" lines that are good, oversell, are wrong, or use jargon (rule 9; one pass and one fail held out).

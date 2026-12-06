@@ -59,6 +59,8 @@ topic_guide(topics)  # each quiz topic (area): a summary and what's in it
 | `misfiled(cards, topics)` | `list[str]` | One line per card filed `"<group>: <x>"` whose group finds a topic **with parts** but whose `x` is none of them: `"<card id>: '<x>' isn't one of <topic id>'s parts"`. Cards filed under the topic alone (`"hallmarks"`), and topics without parts, are fine. Empty = all filed well |
 | `areas_in(cards, topics)` | `list[str]` | The shelves that hold at least one of the cards, in `AREAS` order, each once (what the page's box offers). Cards with no shelf are left out |
 
+**Revised (2026-12-06):** `shelf_line(card_topic, topics=None) -> str`: `"Shelf: <area>\n"` for an agent's prompt, or `""` when the topic has no shelf or the topic map can't be read (`OSError`/`ValueError`, never raised); `topics=None` reads `TOPICS_FILE`, cached per path and file modification time (an edited file is re-read); when it can't be read, one warning per distinct error goes to stderr.
+
 ## Tools
 - `longevity_trainer.blocks.card_bank`: `ROOT`, `LongevityCard`
 - `longevity_trainer.blocks.study.group_of`

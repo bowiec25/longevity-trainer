@@ -171,3 +171,52 @@ def test_quiz_with_only_hard_cards_says_pass_hard(monkeypatch, capsys):
     code, out = quiz_out(monkeypatch, capsys, "--topic", hard_only[0], "--hard")
     assert code == 0
     assert "questions" in out
+
+
+# --- the "What this is" line stays last (quiz_round SPEC revised 2026-12-06) ---------
+
+ABOUT = "Telomeres are the caps on the ends of chromosomes."
+
+
+def with_about(c):
+    return c.model_copy(update={"about": ABOUT})
+
+
+def order_of(out, *parts):
+    return [out.index(p) for p in parts]
+
+
+def test_own_mark_line_comes_before_the_about_line():
+    from longevity_trainer.blocks.quiz_round import own_mark_line
+
+    score, out = run([with_about(card("hm-telomeres-why"))], ["no idea", "y"])
+    assert score == (1, 1)
+    at = order_of(out, "Answer: ", own_mark_line(True), f"What this is: {ABOUT}")
+    assert at == sorted(at)
+
+
+def test_not_this_time_comes_before_the_about_line():
+    from longevity_trainer.blocks.quiz_round import NOT_THIS_TIME
+
+    score, out = run_judged(
+        [with_about(card("hm-telomeres-why"))],
+        ["too much sugar"],
+        fake_judge(False, reason="wrong"),
+    )
+    assert score == (0, 1)
+    at = order_of(out, "Answer: ", NOT_THIS_TIME, f"What this is: {ABOUT}")
+    assert at == sorted(at)
+
+
+def test_right_answer_shows_the_about_line_once():
+    score, out = run([with_about(card("hm-telomeres-name"))], ["telomere attrition"])
+    assert score == (1, 1)
+    assert out.count(f"What this is: {ABOUT}") == 1
+    assert out.index("✓ Right") < out.index("What this is:")
+
+
+def test_no_about_line_for_a_card_without_one():
+    _, out = run(
+        [card("hm-telomeres-why").model_copy(update={"about": ""})], ["x", "n"]
+    )
+    assert "What this is" not in out
