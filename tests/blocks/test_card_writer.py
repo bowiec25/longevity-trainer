@@ -2873,3 +2873,27 @@ def test_focus_as_a_bare_string_raises(env):
     with pytest.raises(ValueError):
         env(ask=ask, focus="mitochondria")
     assert calls == []
+
+
+def test_focus_holding_non_text_raises(env):
+    ask, calls = fake_ask(good_drafts())
+    with pytest.raises(ValueError):
+        env(ask=ask, focus=["ATP", None])
+    assert calls == []
+
+
+def test_focus_with_primer_says_only_primer_facts(env):
+    """A focus run is a gap fill: the primer line never adds 'then other facts'."""
+    ask, calls = fake_ask(good_drafts())
+    env(ask=ask, focus=["ATP"], primer_text="ATP is the cell's energy currency.")
+    prompt = calls[0]["prompt"]
+    assert "Write only about facts the primer states" in prompt
+    assert "then other facts" not in prompt
+
+
+def test_cli_focus_with_replace_exits_2(cli, results):
+    """A gap fill must not wipe the topic file (code review)."""
+    with pytest.raises(SystemExit) as exc:
+        cli(results["pass"], "--focus", "ATP", "--replace")
+    assert exc.value.code == 2
+    assert cli.calls == []

@@ -1168,6 +1168,8 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     if args.command == "write-cards" and args.ask and args.replace:
         parser.error("--ask fills a gap: use it with --add, not --replace")
+    if args.command == "write-cards" and args.focus and args.replace:
+        parser.error("--focus fills a gap: use it with --add, not --replace")
 
     if hasattr(sys.stdout, "reconfigure"):  # Windows consoles: show ✓ and quotes
         sys.stdout.reconfigure(encoding="utf-8", errors="replace")

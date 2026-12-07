@@ -365,8 +365,8 @@ def write_cards(
         wanted = [a for a in ASKS if a in only_asks]
     ideas: list[str] = []
     if focus is not None:  # aim at named ideas (user, 2026-12-07: don't overadd)
-        if isinstance(focus, str):  # would be split letter by letter
-            raise ValueError("focus must be a list of ideas, not one string")
+        if isinstance(focus, str) or not all(isinstance(i, str) for i in focus):
+            raise ValueError("focus must be a list of ideas (text), not one string")
         ideas = [idea.strip() for idea in focus if idea.strip()]
         if not ideas:
             raise ValueError(f"focus must name at least one idea, not {focus}")
@@ -402,7 +402,7 @@ def write_cards(
         aim = (
             "Write only about facts the primer states that the source text also "
             "states (every quote still copied from the source text).\n\n"
-            if wanted
+            if wanted or ideas  # a gap fill: never "then other facts"
             else "Write first about facts the primer states that the source text "
             "also states (every quote still copied from the source text), then "
             "other facts.\n\n"
