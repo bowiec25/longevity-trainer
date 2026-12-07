@@ -1,0 +1,18 @@
+{
+  "id": "gerotherapeutics-regulation-2025",
+  "title": "Advancing geroscience research: a scoping review of regulatory environments for gerotherapeutics",
+  "publisher": "The Journal of Nutrition, Health and Aging",
+  "tier": "B",
+  "format": "jats-xml",
+  "year": 2025,
+  "published": "2025-07",
+  "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC12310402/fullTextXML",
+  "topics": [
+    "regulators"
+  ],
+  "licence_note": "CC BY-NC-ND 4.0 (article licence): record and short quotes only, as for every source. Tier B review.",
+  "retrieved": "2026-12-07",
+  "size": 123436,
+  "sha256": "0ea2581eb8818498be0209709a35376bdf56a2627df7f3f5886df454c9ef1a1c",
+  "local_path": "data/raw/gerotherapeutics-regulation-2025.xml"
+}

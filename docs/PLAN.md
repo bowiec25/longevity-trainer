@@ -176,6 +176,6 @@ Copy `src/quizkit/` (about 2,100 lines; needs only `pydantic` + `rapidfuzz`) and
   - [ ] 2c. Core-knowledge cards: a script lists every named thing the bank uses with no "What is it?" card; the writer fills the gaps (user: "we want additional questions testing this type of core knowledge")
   - [ ] 2. Foundations sources (open textbooks, MedlinePlus) and the agents' rules: scoped rule-4 exceptions (checker section 2, writer first rule), the topic's shelf passed to the writer, both exams before/after (ADR 0011/0012)
   - [ ] 3. Fill Foundations (small batches, cost warned first)
-  - [ ] 4. The landscape (started 2026-12-07: `wins-and-failures`, 5 cards; dated cards allowed, ADR 0018; next: a stale-card list, then the pipeline and companies): unpark Industry (companies, business models, pipeline and coming trials, funding, regulators, what worked and failed) with "as of" dates and a freshness re-check
+  - [ ] 4. The landscape (started 2026-12-07: `wins-and-failures`, 5 cards; dated cards allowed, ADR 0018; `stale` list and 4 landscape topics in the quiz, ADR 0019; next: fresher 2026 sources, trials to watch): unpark Industry (companies, business models, pipeline and coming trials, funding, regulators, what worked and failed) with "as of" dates and a freshness re-check
   - [ ] 5. The clinic, a founder's view (what clinics offer and charge for, key tests and their numbers, where evidence is thin), then case questions
 

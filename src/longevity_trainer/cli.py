@@ -30,7 +30,7 @@ import sys
 import tempfile
 import textwrap
 from collections.abc import Callable
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime
 from pathlib import Path
 
 from longevity_trainer.blocks.about_lines import MAX_CARDS as ABOUT_CHUNK
@@ -65,6 +65,12 @@ from longevity_trainer.blocks.flags import (
     disputed_labels,
     load_flags,
     new_marking_cases,
+)
+from longevity_trainer.blocks.freshness import (
+    STALE_AFTER_MONTHS,
+    freshness_lines,
+    misdated_cards,
+    stale_cards,
 )
 from longevity_trainer.blocks.marking import (
     MARKING_EVAL_FILE,
@@ -402,6 +408,7 @@ def write_cards_command(
         return 1
     for card in result.kept:
         write(_wrap(f"✓ {card.id}: {card.question} → {card.answers[0]}"))
+    write_dated_notes(result.kept, source, write)
     for drop in result.drops:
         write(_wrap(f"✗ {drop.gate}: {drop.question} ({drop.reason})"))
     r = result.report
@@ -1005,6 +1012,53 @@ def coverage_command(
     return 0
 
 
+def write_dated_notes(
+    kept: list[LongevityCard],
+    source_id: str,
+    write: Callable[[str], None] = print,
+    today: date | None = None,
+) -> None:
+    """Notes on dated cards just written (ADR 0019): already stale, or dated by the
+    download month because the source record has no published month."""
+    dated = [card for card in kept if card.as_of]
+    if not dated:
+        return
+    record_path = SOURCES_DIR / f"{source_id}.json"
+    try:
+        record = json.loads(record_path.read_text("utf-8-sig"))
+    except (OSError, ValueError):
+        record = None  # unreadable: skip the published note
+    if isinstance(record, dict) and "published" not in record:
+        write(
+            f"note: {source_id} has no published month, so these cards are dated "
+            "by when it was downloaded; add published (YYYY-MM) to its record"
+        )
+    old = stale_cards(dated, today or date.today())
+    if old:
+        write(
+            f"note: {len(old)} of these dated cards are already "
+            f"{STALE_AFTER_MONTHS}+ months old (a fresher source would be better)"
+        )
+
+
+def stale_command(
+    months: int = STALE_AFTER_MONTHS,
+    write: Callable[[str], None] = print,
+    today: date | None = None,
+) -> int:
+    """Dated cards to re-check (ADR 0018); exit 1 only if a card is misdated."""
+    try:
+        cards, topics = load_cards(), load_topic_map()
+        lines = freshness_lines(cards, topics, today or date.today(), months)
+        misdated = bool(misdated_cards(cards, topics))
+    except (OSError, ValueError) as err:
+        write(str(err).splitlines()[0])
+        return 1
+    for line in lines:
+        write(line)
+    return 1 if misdated else 0
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="longevity")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -1167,7 +1221,18 @@ def main(argv: list[str] | None = None) -> int:
     cover.add_argument(
         "--todo", action="store_true", help="what to fill next, core first"
     )
+    stale = sub.add_parser(
+        "stale", help="dated cards old enough to re-check (ADR 0018)"
+    )
+    stale.add_argument(
+        "--months",
+        type=int,
+        default=STALE_AFTER_MONTHS,
+        help=f"how old counts as stale (default {STALE_AFTER_MONTHS})",
+    )
     args = parser.parse_args(argv)
+    if args.command == "stale" and args.months < 0:
+        parser.error("--months must be 0 or more")
     if args.command == "write-cards" and args.ask and args.replace:
         parser.error("--ask fills a gap: use it with --add, not --replace")
     if args.command == "write-cards" and args.focus and args.replace:
@@ -1193,6 +1258,8 @@ def main(argv: list[str] | None = None) -> int:
         return writer_exam(args.model, args.holdout, args.limit, args.dry_run)
     if args.command == "check-cards-exam":
         return cards_exam(args.model, args.holdout, args.limit, args.dry_run)
+    if args.command == "stale":
+        return stale_command(args.months)
     if args.command == "coverage":
         if args.todo and args.topic_id is not None:
             parser.error("--todo lists every sub-topic: give no topic with it")

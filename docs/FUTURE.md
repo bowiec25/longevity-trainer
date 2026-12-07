@@ -58,3 +58,5 @@ Ideas for later milestones, so they don't get lost. Each line says **what**, **w
 - **Check dated cards against the topic map at load** (2026-12-07, code review): only the writer's gate and the checker stop an "As of" card on a topic that isn't dated; `card_bank` can't import `topic_map`, so a check-receipts-style script (or the stale command) should flag it.
 - **`write-cards` by topic title** (2026-12-07, code review): given a title instead of an id, a dated topic reads as not dated and every dated draft is dropped. Resolve titles too, or reject an unknown topic.
 - **Read `retrieved` once** (2026-12-07, code review): the writer re-reads the source record for its date; carry it on quizkit's `Source` instead.
+- **Fresher sources for dated cards** (2026-12-07): all 8 first dated cards date from July 2025 / February 2026 and are already on the stale list. Find 2026 reviews or official pages (FDA, ARPA-H, XPRIZE) to re-date or replace them; Loyal's dog drug needs a journal or FDA source (company sites don't count).
+- **Plural months in the stale report** (2026-12-07, review): "1 months" reads oddly; fix with the SPEC and tests together.

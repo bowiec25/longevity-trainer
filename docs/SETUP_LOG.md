@@ -752,3 +752,11 @@ A plain-English record of each step: **what** it does, **why** it's best practic
 - **Not re-run:** `check-bank` and the marker exams. No card in the bank is on a dated topic or has "As of", so none can newly fail rule 7, and the marker is unchanged.
 - **Reviews:** block-reviewer (the dated line said every card must be dated; an easy-to-slip date gate; the time-word rule fought the "As of" opening) and /code-review (date drops padded the writer's pass bar; "regarded as of little benefit" tripped the gate; the date rule lived in two places): all fixed.
 
+### The stale list and the first dated cards (2026-12-07, ADR 0019)
+
+**In plain words:** a fridge check for facts. `uv run longevity stale` lists dated cards 6+ months old (to re-check or retire) and any dated card on a topic that isn't dated (a mistake: exit 1). Four landscape topics are now in the quiz: the companies, the regulators, money, prizes and funding.
+- **New block `freshness`** (script) and the `stale` command. The test-writer wrote its tests from the SPEC without seeing the code, but the code was written alongside rather than strictly after (noted, not hidden).
+- **10 dated-topic cards** from 2 new open-access reviews (2025 regulation review, 2026 funding review): ageing isn't an approvable disease, TAME is the only FDA-approved multi-disease ageing trial, repurposed drugs still need ageing evidence, Altos Labs (about $3 billion, cellular reprogramming), Calico with AbbVie, Hevolution ($1 billion a year for the lab-to-trial gap), prize funding (push vs pull; XPRIZE Healthspan and the NAM challenge). Plus 1 TRIAD dog card, moved to its own topic.
+- **The block-reviewer caught 5 card problems**: two dog cards filed under companies (one moved, one cut), quotes that said "it" without naming Hevolution (quotes extended), an undated rule, a comparison the quote didn't make (cut), and a prize total shared by two schemes shown as one (reworded). All 12 checked by the checker afterwards; one padded answer fixed.
+- **ADR 0019, date by publication:** the reviewer saw "As of December 2026" on claims from 2025 papers. Cards now take the source's `published` month when the record has one, so the first cards read "As of July 2025" / "As of February 2026" and `stale` already lists all 8 as due a re-check: honest, and a nudge to find fresher sources.
+
