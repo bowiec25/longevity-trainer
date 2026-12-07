@@ -33,6 +33,11 @@ from collections.abc import Callable
 from datetime import UTC, datetime
 from pathlib import Path
 
+from longevity_trainer.blocks.about_lines import MAX_CARDS as ABOUT_CHUNK
+from longevity_trainer.blocks.about_lines import (
+    PROMPT_VERSION as ABOUT_PROMPT_VERSION,
+)
+from longevity_trainer.blocks.about_lines import write_about
 from longevity_trainer.blocks.card_bank import (
     CARDS_DIR,
     ROOT,
@@ -785,6 +790,46 @@ def _claude_reason(err: ClaudeError) -> str:
     return str(err).split(":", 1)[0].strip() or "Claude error"
 
 
+def _rewrite_cards(path: Path, original: str, changed: dict[str, LongevityCard]) -> str:
+    """Rewrite a card file with only `changed` cards' lines replaced (every other line
+    byte for byte), through a temp file swapped in. "" if written, else the one-line
+    problem: the file changed since it was read as `original`, or couldn't be written."""
+    if path.read_text("utf-8-sig") != original:
+        return f"{path.name} changed during the run (another run or an edit): run again"
+    lines = []
+    # "\n" only, like the loader: splitlines() also breaks on U+2028 etc., which a
+    # JSON line can hold unescaped
+    for line in original.removesuffix("\n").split("\n"):
+        card_id = json.loads(line)["id"].strip() if line.strip() else None
+        if card_id in changed:
+            line = changed[card_id].model_dump_json()
+        lines.append(line)
+    tmp = path.with_name(path.name + ".tmp")
+    try:  # a temp file, then swap it in: a failed write keeps the old file
+        tmp.write_text("\n".join(lines) + "\n", "utf-8", newline="\n")
+        os.replace(tmp, path)
+    except OSError as err:
+        tmp.unlink(missing_ok=True)
+        return f"couldn't write {path.name}: {err}"
+    return ""
+
+
+def _bank_files(
+    write: Callable[[str], None],
+) -> tuple[list[Path], dict[str, str], dict[str, list[LongevityCard]]] | None:
+    """(card files, their texts, their cards), the whole bank checked first; None
+    (after one line) if a file has a bad line or the bank a repeated id."""
+    files = sorted(p for p in CARDS_DIR.glob("*.jsonl") if p.is_file())
+    texts = {p.name: p.read_text("utf-8-sig") for p in files}
+    try:
+        _load_texts(texts)  # the whole bank: bad lines and repeated ids stop here
+        per_file = {name: _load_texts({name: text}) for name, text in texts.items()}
+    except ValueError as err:
+        write(f"the card bank has a problem, fix it first: {str(err).splitlines()[0]}")
+        return None
+    return files, texts, per_file
+
+
 def tag_levels_command(
     dry_run: bool,
     retag: bool,
@@ -796,14 +841,10 @@ def tag_levels_command(
     if pages is None:
         write(f"can't read the primer: {problem}")
         return 1
-    files = sorted(p for p in CARDS_DIR.glob("*.jsonl") if p.is_file())
-    texts = {p.name: p.read_text("utf-8-sig") for p in files}
-    try:
-        _load_texts(texts)  # the whole bank: bad lines and repeated ids stop here
-        per_file = {name: _load_texts({name: text}) for name, text in texts.items()}
-    except ValueError as err:
-        write(f"the card bank has a problem, fix it first: {str(err).splitlines()[0]}")
+    bank = _bank_files(write)
+    if bank is None:
         return 1
+    files, texts, per_file = bank
     groups: dict[str, list[LongevityCard]] = {}
     for cards in per_file.values():
         for card in cards:
@@ -837,28 +878,93 @@ def tag_levels_command(
         cards = {c.id: c for c in per_file[path.name] if c.id in tagged}
         if not cards:
             continue
-        if path.read_text("utf-8-sig") != texts[path.name]:
-            write(
-                f"{path.name} changed during the run (another run or an edit): run again"
-            )
-            failed = True
-            continue
-        lines = []
-        for line in texts[path.name].splitlines():
-            card_id = json.loads(line)["id"].strip() if line.strip() else None
-            if card_id in cards:  # only tagged cards' lines change
-                card = cards[card_id].model_copy(update={"difficulty": tagged[card_id]})
-                line = card.model_dump_json()
-            lines.append(line)
-        tmp = path.with_name(path.name + ".tmp")
-        try:  # a temp file, then swap it in: a failed write keeps the old file
-            tmp.write_text("\n".join(lines) + "\n", "utf-8", newline="\n")
-            os.replace(tmp, path)
-        except OSError as err:
-            tmp.unlink(missing_ok=True)
-            write(f"couldn't write {path.name}: {err}")
+        changed = {
+            i: c.model_copy(update={"difficulty": tagged[i]}) for i, c in cards.items()
+        }
+        problem = _rewrite_cards(path, texts[path.name], changed)
+        if problem:
+            write(problem)
             failed = True
     return 1 if failed else 0
+
+
+def fill_about_command(
+    topic: str | None,
+    limit: int | None,
+    model: str,
+    dry_run: bool,
+    write: Callable[[str], None] = print,
+) -> int:
+    """Write the "What this is" line for cards that have none (ADR 0016). Saves each
+    card file when its cards are done, so a killed run keeps what it already got."""
+    bank = _bank_files(write)
+    if bank is None:
+        return 1
+    files, texts, per_file = bank
+    every = [c for p in files for c in per_file[p.name]]
+    if topic is not None and not any(c.topic == topic for c in every):
+        write(f"fill-about: no cards for topic {topic!r}")
+        return 1
+    todo = [c for c in every if not c.about and (topic is None or c.topic == topic)]
+    if limit is not None:
+        todo = todo[:limit]
+    if not todo:
+        write("nothing to fill: every card has a line")
+        return 0
+    if dry_run:
+        for card in todo:
+            write(f"{card.id}: {card.question}")
+        write(f"{len(todo)} cards without a line; no Claude calls (dry run)")
+        return 0
+    wanted = {c.id for c in todo}
+    ask, replies = _counting_ask()
+    filled = no_line = flagged = checker_errors = 0
+    failed = False
+    for path in files:
+        by_topic: dict[str, list[LongevityCard]] = {}
+        for card in per_file[path.name]:
+            if card.id in wanted:
+                by_topic.setdefault(card.topic, []).append(card)
+        changed: dict[str, LongevityCard] = {}
+        for group, cards in by_topic.items():
+            for start in range(0, len(cards), ABOUT_CHUNK):
+                chunk = cards[start : start + ABOUT_CHUNK]
+                try:
+                    result = write_about(
+                        chunk,
+                        ask=ask,
+                        model=model,
+                        check=lambda c: check_card(c, ask=ask),
+                    )
+                except ClaudeError as err:
+                    write(f"{group}: not filled ({_claude_reason(err)})")
+                    failed = True
+                    continue
+                for card in chunk:
+                    if card.id in result.lines:
+                        line = result.lines[card.id]
+                        changed[card.id] = card.model_copy(update={"about": line})
+                        write(f"{card.id}: {line}")
+                    else:
+                        write(f"{card.id}: no line ({result.dropped.get(card.id)})")
+                    if card.id in result.flagged:
+                        write(f"{card.id}: card flagged ({result.flagged[card.id]})")
+                filled += len(result.lines)
+                no_line += len(chunk) - len(result.lines)
+                flagged += len(result.flagged)
+                checker_errors += result.checker_errors
+        if changed:
+            problem = _rewrite_cards(path, texts[path.name], changed)
+            if problem:
+                write(problem)
+                failed = True
+    write(
+        f"filled {filled}, no line {no_line}, flagged {flagged}"
+        + (f", checker errors {checker_errors}" if checker_errors else "")
+    )
+    write(f"model: {model}; about-lines prompt v{ABOUT_PROMPT_VERSION}")
+    write(_cost_line(replies))
+    return 1 if failed or checker_errors else 0  # an outage is not a clean run
 
 
 def coverage_command(
@@ -1023,6 +1129,16 @@ def main(argv: list[str] | None = None) -> int:
         "--retag", action="store_true", help="also re-check cards already tagged"
     )
     tagger.add_argument("--primer", type=Path, default=None, help="the primer PDF")
+    filler = sub.add_parser(
+        "fill-about",
+        help='write the "What this is" line for cards without one (real Claude)',
+    )
+    filler.add_argument("--topic", default=None, help="only this topic's cards")
+    filler.add_argument("--limit", type=_positive, default=None, help="first N only")
+    filler.add_argument("--model", default="sonnet", help="the writer's Claude model")
+    filler.add_argument(
+        "--dry-run", action="store_true", help="list the cards; don't call Claude"
+    )
     cover = sub.add_parser(
         "coverage",
         help="the whole syllabus (or one topic's parts): what / how cards, gaps",
@@ -1061,6 +1177,8 @@ def main(argv: list[str] | None = None) -> int:
         if args.todo and args.topic_id is not None:
             parser.error("--todo lists every sub-topic: give no topic with it")
         return coverage_command(args.topic_id, todo=args.todo)
+    if args.command == "fill-about":
+        return fill_about_command(args.topic, args.limit, args.model, args.dry_run)
     if args.command == "tag-levels":
         return tag_levels_command(args.dry_run, args.retag, args.primer)
     if args.command == "write-cards":
