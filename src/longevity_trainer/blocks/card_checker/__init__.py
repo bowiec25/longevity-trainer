@@ -46,11 +46,11 @@ BLOCK_SPEC = BlockSpec(
     ],
 )
 
-PROMPT_VERSION = "12"  # v11 + clinic cards name whose guideline (review)
+PROMPT_VERSION = "13"  # v12 + rule 7: dated cards on dated topics (ADR 0018)
 LEARNING_GOALS = ROOT / "docs" / "LEARNING_GOALS.md"
 EXAM_FILE = ROOT / "tests" / "data" / "card_eval.jsonl"
 HOLDOUT_FILE = ROOT / "tests" / "data" / "card_eval_holdout.jsonl"  # never tuned on
-CHECKED_RULES = (2, 3, 4, 5, 6, 8, 9)  # rule 1 is per topic, rule 7 is for trend cards
+CHECKED_RULES = (2, 3, 4, 5, 6, 7, 8, 9)  # rule 1 is per topic
 # A wrongly rejected good card costs one redraft; a bad card let through teaches a
 # mistake. So the bar allows a few false flags but no bad card through (user, 2026-11-12),
 # later a few fringe misses too (user, 2026-11-20: "im fine with a few fringe cases").
@@ -93,8 +93,7 @@ The rules for a good question:
 {RULES_TEXT}
 
 How to judge:
-- Judge only rules 2, 3, 4, 5, 6, 8 and 9. Rule 1 is about a whole topic and rule 7 \
-is about trend cards; ignore both.
+- Judge only rules 2-9. Rule 1 is about a whole topic; ignore it.
 - Judge from the card and the quote alone. The quote is an excerpt about the \
 card's topic: words like "it" or "these effects" refer to what the source is \
 discussing, so don't fail a card because the excerpt doesn't repeat the topic's name.
@@ -104,7 +103,14 @@ and any fact the question asserts, must be stated by the quote. A plain-English 
 paraphrase or simplification of what the quote says is fine (the learner is not an \
 expert); a stronger claim, a wider group or an added fact is not. A question with \
 several right answers where only one is accepted also breaks rule 3, as does a \
-claim that won't stay true for about 2 years ("so far", "the newest").
+claim that won't stay true for about 2 years ("so far", "the newest"), unless \
+rule 7 allows it.
+- Rule 7: the prompt says "Dated topic" when the card's topic is a dated one. \
+On a dated topic, a fact that can change (a trial's status, a company's bet, a \
+rule, a price) is fine if the question starts "As of <Month YYYY>," and the quote \
+states it; without that date, fail rule 7 (not rule 3). Lasting facts on a dated \
+topic (what a trial tested, history, how a rule works) need no date. When the \
+prompt doesn't say "Dated topic", a question starting "As of" fails rule 7.
 - Rule 2 applies when the card claims an effect or how well something works: the \
 answer must say in whom (mice, healthy people, patients). A card about how a drug \
 works in cells, or what it is used for, needs no population.
@@ -152,7 +158,7 @@ rule 2 asks for (in mice, in people) is never padding.
 - A card can break more than one rule: list every rule it breaks.
 - If you are unsure, fail the card: a bad card teaches a mistake.
 
-Reply with ok (true if it breaks none of rules 2-6, 8 and 9), rules (the numbers it \
+Reply with ok (true if it breaks none of rules 2-9), rules (the numbers it \
 breaks; empty if ok), and reason (one or two plain sentences)."""
 
 SCHEMA = {

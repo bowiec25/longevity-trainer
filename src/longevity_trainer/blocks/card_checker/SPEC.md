@@ -7,7 +7,7 @@ Check one card and its quote against the question rules in docs/LEARNING_GOALS.m
 
 It's the strict teacher in M3: the card writer (Step 4) drafts cards, a script checks each quote is real, then this block reads each card like a teacher and fails any that break a rule (mice answered as if people, overselling, trivia, a quote that doesn't back the answer, a question that needs the paper). Because it's a Claude judgment, it is **measured** on the exam in `tests/data/card_eval.jsonl` (bar in `tests/data/card_eval.md`) before anything relies on it.
 
-**Not in scope:** checking that the quote is really in the source (`receipts`, a script, runs first); topic-level rules (rule 1: names never alone, the writer's coverage check); trend cards (rule 7, M5); writing or fixing cards.
+**Not in scope:** checking that the quote is really in the source (`receipts`, a script, runs first); topic-level rules (rule 1: names never alone, the writer's coverage check); writing or fixing cards.
 
 ## Kind
 **agent.** Whether an answer oversells or a question is trivia needs judgment. It's one Claude call per card, no tools; the reply's shape is forced by a JSON schema and checked by code (a script validator). Quality is measured by the exam, run by hand with real Claude.
@@ -35,7 +35,7 @@ From the command line: `uv run longevity check-cards-exam --model haiku` (exit c
 ## Outputs
 | Output | Type | Plain meaning |
 |---|---|---|
-| `check_card` | `CardVerdict` | `ok: bool`; `rules: list[int]` (the rule numbers broken, from 2–6 and 8; empty when `ok`); `reason: str` (one or two sentences, never empty) |
+| `check_card` | `CardVerdict` | `ok: bool`; `rules: list[int]` (the rule numbers broken, from `CHECKED_RULES`, 2–9 (v13); empty when `ok`); `reason: str` (one or two sentences, never empty) |
 | `CardVerdict` | pydantic model | As above. `ok=True` with rules, or `ok=False` with none, is invalid |
 | `RULES_TEXT` | `str` | Section 2 of `docs/LEARNING_GOALS.md` ("What makes a question good"): from the line starting `## 2.` (included) up to the next `## ` heading, read from `ROOT / "docs"` at import, word for word. It is in every prompt, so changing the standard changes the checker (no copy to drift) |
 | `MAX_FALSE_FLAG_SHARE` | `float` | Most of the good cards the checker may wrongly fail and still pass: 1/3 |
@@ -53,9 +53,11 @@ From the command line: `uv run longevity check-cards-exam --model haiku` (exit c
 What the prompt contains:
 - **System:** you're a strict but fair reviewer of quiz cards for a learner of longevity science; the rules (`RULES_TEXT`); judge only rules 2–6 and 8 (rule 1 is per topic, rule 7 is for trend cards; rule 8, plain words, judges only the question and answers and fails only for a word or padding it can point to); judge from the card and quote alone (the quote is an excerpt about the card's topic: "it" or "these effects" refer to it); the quote is already verified to be in a trusted source, so the question is whether **it backs the card**: every factual claim in the answer, and any fact the question asserts, is stated by the quote; a plain-English paraphrase is fine, a stronger claim, wider group or added fact is not; rule 2 applies to claims about effects (in whom?), not to how a drug works or what it's used for; rule 4: what a trial tested, found, meant and its main limitation are worth knowing, its sample size, p-values and registry number are trivia; rule 6: naming a known trial or term is fine, "the trial" / "the authors" / "Figure 2" is not; when unsure, fail the card (a bad card teaches a mistake). Prompt v1 was too literal ("any word"): it failed 8 of 13 good cards, 4 of them wrongly.
 - **Prompt:** the card's kind, topic, question, accepted answers, source id and quote.
-- **Reply schema:** `{"ok": boolean, "rules": [integers 2–6, 8 or 9], "reason": string}`.
+- **Reply schema:** `{"ok": boolean, "rules": [integers 2–9], "reason": string}`.
 
 **Revised (2026-12-06, prompt v11, then v12, ADR 0015/0016):** `CHECKED_RULES` = (2, 3, 4, 5, 6, 8, 9). Rule 9 judges the card's "What this is" line (no line: passes). Rule 4 adds single-study findings as trivia and the Foundations / In the clinic exceptions (v12: a clinic answer says whose guideline when US and European ones differ). The card message gains `topic_map.shelf_line(card.topic)` after the `Topic:` line and, when the card has one, a last line `What this is: <about>`.
+
+**Revised (2026-12-07, prompt v13, ADR 0018):** `CHECKED_RULES` = (2, 3, 4, 5, 6, 7, 8, 9). Rule 7 (LEARNING_GOALS): on a dated topic (the card message's shelf line says "Dated topic"), a fact that can change is fine if the question starts "As of <Month YYYY>," and the quote states it; a changeable fact without the date fails rule 7; lasting facts need no date; an "As of" question on a topic that isn't dated fails rule 7. Rule 3's two-year test gives way to rule 7 for dated cards. `ok` is true when none of rules 2-9 is broken.
 
 ## Tools
 - `quizkit.claude.ask_claude` (default `ask`), `ClaudeError`
@@ -67,12 +69,12 @@ What the prompt contains:
 | Situation | What it does |
 |---|---|
 | Claude can't be reached or times out | `check_card` raises `ClaudeError`; `run_exam` counts it as an error, prints the reason, and goes on |
-| Claude's reply isn't valid JSON, or breaks the schema (missing field, rule outside 2–6 and 8, `ok` with rules, not-ok with none, empty reason) | `check_card` raises `ClaudeError` ("bad reply: …"); never guesses a verdict |
+| Claude's reply isn't valid JSON, or breaks the schema (missing field, rule outside `CHECKED_RULES` (2–9 since v13), `ok` with rules, not-ok with none, empty reason) | `check_card` raises `ClaudeError` ("bad reply: …"); never guesses a verdict |
 | Duplicate rule numbers in a reply | Kept once, in the order given |
 | A reply with the wrong JSON types (`"ok": "false"`, `"rules": ["3"]`, `[[3]]`) | `ClaudeError` ("bad reply"): values are never coerced |
 | Any other exception while checking one exam card | `run_exam` counts it as an error and goes on, so one odd failure never loses a whole (paid) run |
 | `docs/LEARNING_GOALS.md` is missing, or has no section 2 heading | Raises `RuntimeError` at import: a checker without its rules must not run |
-| A bad exam line (invalid JSON, invalid card, unknown `expected`, a fail with no rules or a pass with rules, a rule outside 2–6 and 8, an id already used on an earlier line) | `load_exam` raises `ValueError` naming the line number; `check-cards-exam` prints that one line and exits 1 |
+| A bad exam line (invalid JSON, invalid card, unknown `expected`, a fail with no rules or a pass with rules, a rule outside `CHECKED_RULES` (2–9 since v13), an id already used on an earlier line) | `load_exam` raises `ValueError` naming the line number; `check-cards-exam` prints that one line and exits 1 |
 | An empty exam | `run_exam` returns a report with `total=0` and `passed=False` |
 
 ## How to test
@@ -82,7 +84,7 @@ Automatic tests in `tests/blocks/test_card_checker.py`, with a **fake `ask`** (n
 - **Exam scoring** (fake `check`): all right → `passed`; with 5 bad cards one missed → not passed (1 > 5/6); with 12 bad cards 2 missed pass and 3 don't (`MAX_MISS_SHARE`); right rule is counted against the cards caught (12 bad, 2 missed, 2 caught with a wrong rule → passes; 3 wrong → not); caught with a rule not in the case's list → counts as caught but not right rule; 2 wrong rules still passes, 3 doesn't; with 12 good cards 4 false flags pass and 5 don't; with 6 good cards 2 pass and 3 don't (`MAX_FALSE_FLAG_SHARE`); one error → not passed; empty exam → not passed; each miss prints its reason
 - **load_exam:** loads the real `tests/data/card_eval.jsonl` (53 cases); bad lines name their line number
 - **CLI:** `longevity check-cards-exam` exits 0 when the (faked) report passes and 1 when it doesn't; `--dry-run` calls no Claude and exits 0; `--limit 2` checks 2 cards; `--holdout` loads the holdout file; a bad exam line prints one line and exits 1; `check-bank` prints each failing card's id and rules, counts not-checked cards, `--topic` checks only that topic (an unknown topic exits 1), and exits 1 if any card failed
-- **Scoring:** a verdict naming one of the case's rules plus others (e.g. [2, 3] when the case allows [3]) is right rule; one naming 4 or more rules (e.g. all of 2–6) is caught but not right rule; one sharing no rule with the case is caught but not right rule; an exam line with a rule outside 2–6 and 8, or a repeated id, is rejected by `load_exam`; a missing `LEARNING_GOALS.md` → `RuntimeError`
+- **Scoring:** a verdict naming one of the case's rules plus others (e.g. [2, 3] when the case allows [3]) is right rule; one naming 4 or more rules (e.g. all of 2–6) is caught but not right rule; one sharing no rule with the case is caught but not right rule; an exam line with a rule outside `CHECKED_RULES` (2–9 since v13), or a repeated id, is rejected by `load_exam`; a missing `LEARNING_GOALS.md` → `RuntimeError`
 - **Contract test:** folder parts exist and `BLOCK_SPEC` matches this SPEC
 
 **The real exam (by hand, real Claude):** `uv run longevity check-cards-exam --model haiku` and `--model sonnet`, each twice. Results go in `docs/SETUP_LOG.md`; the cheaper model that meets the bar both times becomes the default.

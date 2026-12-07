@@ -410,7 +410,8 @@ def write_cards_command(
         f"dropped shape {r.dropped_shape}, link {r.dropped_link}, "
         f"quote {r.dropped_quote}, "
         f"repeat {r.dropped_repeat}, checker {r.dropped_checker}"
-        f"{f', ask {r.dropped_ask}' if only_asks else ''}; "
+        f"{f', ask {r.dropped_ask}' if only_asks else ''}"
+        f"{f', date {r.dropped_date}' if r.dropped_date else ''}; "
         f"asks kept {r.asks_kept} -> {'PASSED' if r.passed else 'NOT PASSED'}"
     )
     if r.passed and result.kept:  # tag before writing, so easy mode sees them
@@ -447,6 +448,7 @@ def write_cards_command(
             "quote": r.dropped_quote,
             "repeat": r.dropped_repeat,
             "checker": r.dropped_checker,
+            "date": r.dropped_date,
         }
         dropped = ", ".join(f"{gate} {n}" for gate, n in gates.items() if n)
         reached_quote = r.drafted - r.dropped_ask - r.dropped_shape

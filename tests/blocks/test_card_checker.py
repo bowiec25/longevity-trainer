@@ -243,7 +243,7 @@ BAD_REPLIES = {
     "missing rules": json.dumps({"ok": True, "reason": "fine"}),
     "missing reason": json.dumps({"ok": True, "rules": []}),
     "rule 1": json.dumps({"ok": False, "rules": [1], "reason": "x"}),
-    "rule 7": json.dumps({"ok": False, "rules": [7], "reason": "x"}),
+    "rule 10": json.dumps({"ok": False, "rules": [10], "reason": "x"}),
     "ok with rules": json.dumps({"ok": True, "rules": [3], "reason": "x"}),
     "not ok with none": json.dumps({"ok": False, "rules": [], "reason": "x"}),
     "empty reason": json.dumps({"ok": True, "rules": [], "reason": ""}),
@@ -565,8 +565,8 @@ def test_verdict_within_allowed_rules_is_right_rule():
     assert (report.caught, report.right_rule) == (1, 1)
 
 
-@pytest.mark.parametrize("rule", [1, 7])
-def test_load_exam_rejects_rule_outside_2_to_6(tmp_path, rule):
+@pytest.mark.parametrize("rule", [1, 10])
+def test_load_exam_rejects_rule_outside_2_to_9(tmp_path, rule):
     path = tmp_path / "exam.jsonl"
     bad = good_line("x2", expected="fail", rules=[rule])
     path.write_text(json.dumps(good_line()) + "\n" + json.dumps(bad) + "\n", "utf-8")
@@ -885,12 +885,13 @@ def shelf_map(tmp_path, monkeypatch):
     )
 
 
-def test_prompt_version_is_12():
-    assert block.PROMPT_VERSION == "12"
+def test_prompt_version_is_13():
+    """v13 (2026-12-07, ADR 0018): rule 7, dated cards."""
+    assert block.PROMPT_VERSION == "13"
 
 
-def test_checked_rules_add_rule_9():
-    assert tuple(block.CHECKED_RULES) == (2, 3, 4, 5, 6, 8, 9)
+def test_checked_rules_add_rule_7_and_9():
+    assert tuple(block.CHECKED_RULES) == (2, 3, 4, 5, 6, 7, 8, 9)
 
 
 def test_reply_schema_allows_rule_9():
@@ -945,3 +946,83 @@ def test_rule_4_notes_say_a_clinic_answer_names_whose_guideline():
     block.check_card(make_card(), ask=ask)
     notes = calls[0]["system"].replace(block.RULES_TEXT.strip(), "").lower()
     assert "guideline" in notes and "whose" in notes
+
+
+# ---- Added for prompt v13 (SPEC revised 2026-12-07, ADR 0018: dated cards) --------
+
+
+@pytest.fixture
+def dated_map(tmp_path, monkeypatch):
+    """A topic map where `glp1-price` is dated and rapamycin isn't."""
+    from longevity_trainer.blocks import topic_map
+
+    rows = [
+        {
+            "id": "rapamycin",
+            "topic": "Rapamycin",
+            "group": "g",
+            "area": "Drugs & treatments",
+            "status": "v1",
+            "priority": "core",
+        },
+        {
+            "id": "glp1-price",
+            "topic": "GLP-1 prices",
+            "group": "g",
+            "area": "Industry",
+            "status": "v1",
+            "priority": "core",
+            "dated": True,
+        },
+    ]
+    monkeypatch.setattr(
+        topic_map, "TOPICS_FILE", write_topic_map(tmp_path / "dated.jsonl", rows)
+    )
+
+
+def test_reply_schema_allows_rule_7():
+    ask, calls = fake_ask()
+    block.check_card(make_card(), ask=ask)
+    assert 7 in calls[0]["json_schema"]["properties"]["rules"]["items"]["enum"]
+
+
+def test_rule_7_verdict_comes_back():
+    ask, _ = fake_ask({"ok": False, "rules": [7], "reason": "Needs an As of date."})
+    verdict = block.check_card(make_card(), ask=ask)
+    assert (verdict.ok, verdict.rules) == (False, [7])
+
+
+def test_load_exam_accepts_a_rule_7_case(tmp_path):
+    path = tmp_path / "exam.jsonl"
+    line = good_line("x7", expected="fail", rules=[7])
+    path.write_text(json.dumps(good_line()) + "\n" + json.dumps(line) + "\n", "utf-8")
+    cases = block.load_exam(path)
+    assert cases[1].rules == [7]
+
+
+def test_card_message_has_the_dated_line_on_a_dated_topic(dated_map):
+    ask, calls = fake_ask()
+    card = make_card(
+        topic="glp1-price",
+        question="As of December 2026, which GLP-1 drug costs the most?",
+        as_of="2026-12",
+    )
+    block.check_card(card, ask=ask)
+    prompt = calls[0]["prompt"]
+    assert "Topic: glp1-price\nShelf: Industry\nDated topic:" in prompt
+    assert "need no date (rule 7)\nQuestion:" in prompt
+
+
+def test_card_message_has_no_dated_line_off_a_dated_topic(dated_map):
+    ask, calls = fake_ask()
+    block.check_card(make_card(), ask=ask)
+    assert "Dated topic" not in calls[0]["prompt"]
+    assert (
+        "Topic: rapamycin\nShelf: Drugs & treatments\nQuestion:" in calls[0]["prompt"]
+    )
+
+
+def test_system_prompt_judges_rule_7_on_as_of():
+    ask, calls = fake_ask()
+    block.check_card(make_card(), ask=ask)
+    assert "As of" in calls[0]["system"]

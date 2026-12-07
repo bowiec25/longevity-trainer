@@ -17,6 +17,7 @@ from longevity_trainer.blocks.card_checker import (
     CardVerdict,
     check_card,
 )
+from longevity_trainer.blocks.topic_map import is_dated as _is_dated
 from longevity_trainer.blocks.topic_map import shelf_line as _shelf_line
 from quizkit.blocks.base import BlockSpec
 from quizkit.blocks.receipts import (
@@ -67,7 +68,7 @@ BLOCK_SPEC = BlockSpec(
     ],
 )
 
-PROMPT_VERSION = "14"  # v13 + vary the question style (user, 2026-12-07)
+PROMPT_VERSION = "15"  # v14 + dated cards on dated topics (ADR 0018)
 SOURCES_DIR = ROOT / "data" / "sources"
 TOPICS_FILE = ROOT / "data" / "topics.jsonl"
 MAX_SOURCE_CHARS = 200_000
@@ -97,7 +98,7 @@ Your task: write cards on ONE topic, using ONLY the source text you are given.
   - the first answer is the short answer to exactly what the question asks, in everyday words, as a learner would type it ("amino acids", not "a series of well-ordered amino acids"); put any extra detail in brackets, and add other plain ways of saying it as further answers; the population (in mice, in people) is never extra detail;
   - the question must not assert anything the quote doesn't say (if the quote doesn't name the drug, the trial or the population, pick a quote that does, or leave it out of the question);
   - a plain-English paraphrase of the quote in the answer is fine;
-  - before keeping a card, check every word of the question and answer against the quote: a place or institution, a population or age group, a time word ("so far", "still", "now"), a comparison, a hedge ("not proven", "lower than claimed") or a combined use that the quote doesn't itself state must come out. When rules below ask you to name the thing or the population, find a quote that states it; never fill the gap yourself, and if no quote states it, skip the card;
+  - before keeping a card, check every word of the question and answer against the quote: a place or institution, a population or age group, a time word ("so far", "still", "now"; the "As of <month>," opening a dated topic asks for is the one exception), a comparison, a hedge ("not proven", "lower than claimed") or a combined use that the quote doesn't itself state must come out. When rules below ask you to name the thing or the population, find a quote that states it; never fill the gap yourself, and if no quote states it, skip the card;
   - avoid open lists ("which outcomes", "what limitations", "key messages"): the question must have one clear answer, and if the quote lists several equally right items, either ask for one of them and accept each, or ask a narrower question.
 - Cover the questions per topic except the trend one: what is it, how does \
 it work, how sure are we, what's the catch, what does it connect to. Mark each \
@@ -132,7 +133,12 @@ only how. Any style adds nothing the quote doesn't state: no ages, numbers, name
 results or details, and a contrast needs a quote that states both sides. Every \
 rule above still applies. Plain "What is X?" is fine where clearest (a basic \
 Foundations term).
-- No trend or popularity questions.
+- No trend or popularity questions. On a dated topic (the prompt says "Dated \
+topic" and gives the month), a card about something that can change (a \
+trial's status, what a company is betting on, a rule, a price) starts its \
+question with exactly "As of <that month>,"; a lasting fact (what a trial \
+tested, history, how a rule works) needs no date. Never start a question \
+"As of" on a topic that isn't dated.
 {ABOUT_RULE}
 - kind: name (the answer is a name), fact (a short fact), term (define a term), \
 explain (a sentence or two on how or why)."""
@@ -198,7 +204,7 @@ class Drop(BaseModel):
     model_config = ConfigDict(frozen=True)
 
     question: str
-    gate: Literal["shape", "ask", "link", "quote", "repeat", "checker"]
+    gate: Literal["shape", "ask", "link", "quote", "repeat", "checker", "date"]
     reason: str
 
 
@@ -215,6 +221,7 @@ class WriterReport(BaseModel):
     dropped_repeat: int
     dropped_checker: int
     dropped_ask: int = 0
+    dropped_date: int = 0  # ADR 0018: a wrong or misplaced "As of"
     checker_errors: int
     asks_kept: list[str]
     model: str
@@ -288,6 +295,63 @@ def _link_problem(draft: Draft, topic_slug: str, topics: dict[str, str]) -> str:
 
 def _norm(question: str) -> str:
     return " ".join(question.lower().split())
+
+
+MONTHS = (
+    "January",
+    "February",
+    "March",
+    "April",
+    "May",
+    "June",
+    "July",
+    "August",
+    "September",
+    "October",
+    "November",
+    "December",
+)
+
+
+def _as_of(topic: str, source_id: str, sources_dir: Path) -> str | None:
+    """The month ("2026-12") a dated topic's cards are true as of: the month its
+    source was checked (the record's `retrieved` date); None if the topic isn't
+    dated. Raises ValueError if a dated topic's source has no valid date."""
+    if not _is_dated(topic):
+        return None
+    record = json.loads(
+        (Path(sources_dir) / f"{source_id}.json").read_text("utf-8-sig")
+    )
+    retrieved = record.get("retrieved", "") if isinstance(record, dict) else ""
+    found = re.fullmatch(r"(\d{4})-(0[1-9]|1[0-2])-\d{2}", str(retrieved))
+    if not found:
+        raise ValueError(
+            f"{source_id} has no retrieved date (YYYY-MM-DD), needed to date "
+            f"{topic!r} cards"
+        )
+    return f"{found[1]}-{found[2]}"
+
+
+def _month_name(as_of: str) -> str:
+    """'2026-12' -> 'December 2026'."""
+    year, month = as_of.split("-")
+    return f"{MONTHS[int(month) - 1]} {year}"
+
+
+# "as of" anywhere, any case or spacing ("What, as of May 2026, ..."); not "As often"
+_AS_OF = re.compile(r"\bas\s+of\b", re.IGNORECASE)
+
+
+def _date_problem(question: str, month: str) -> str:
+    """Why a draft's question breaks the date rule (ADR 0018); "" if it doesn't.
+    `month` is "December 2026" on a dated topic, "" otherwise."""
+    if not _AS_OF.search(question):
+        return ""  # a lasting fact; the checker judges whether it needed a date
+    if not month:
+        return "an 'As of' date on a topic that isn't dated"
+    if not question.strip().startswith(f"As of {month},"):
+        return f"a dated question must start 'As of {month},'"
+    return ""
 
 
 def _source_text(
@@ -425,8 +489,11 @@ def write_cards(
             "doesn't state. This overrides the rules to cover every question and "
             "to write at least one connect card.\n\n"
         )
+    as_of = _as_of(topic, source_id, sources_dir)  # ADR 0018: "2026-12" or None
+    month = _month_name(as_of) if as_of else ""
+    dated_line = f"Month for 'As of': {month}\n" if as_of else ""
     reply = ask(
-        f"Topic: {topic}\n{_shelf_line(topic)}Number of cards: {n}\n"
+        f"Topic: {topic}\n{_shelf_line(topic)}{dated_line}Number of cards: {n}\n"
         f"Source: {title}\n\n{known}"
         f"{links}{primer}{aims}"
         f"Source text:\n{text}",
@@ -444,6 +511,12 @@ def write_cards(
     checker_errors = 0
     for number, draft in enumerate(drafts, start=1):
         provisional = f"{topic_slug}-draft-{number}"
+        date_problem = _date_problem(draft.question, month)
+        if date_problem:
+            drops.append(
+                Drop(question=draft.question, gate="date", reason=date_problem)
+            )
+            continue
         try:
             receipt = Receipt(source=source_id, quote=draft.quote, page=1)
             card = LongevityCard(
@@ -456,6 +529,7 @@ def write_cards(
                 # ADR 0016: a card is never lost for its line; a blank or too-long
                 # line is left out here and refilled later
                 about=draft.about if len(draft.about) <= ABOUT_MAX_CHARS else "",
+                as_of=as_of if _AS_OF.search(draft.question) else None,
             )
         except ValidationError as err:
             reason = err.errors()[0]
@@ -566,6 +640,7 @@ def write_cards(
         dropped_repeat=count("repeat"),
         dropped_checker=count("checker"),
         dropped_ask=count("ask"),
+        dropped_date=count("date"),
         checker_errors=checker_errors,
         asks_kept=sorted({draft.asks for draft, _ in survivors}),
         model=model,
