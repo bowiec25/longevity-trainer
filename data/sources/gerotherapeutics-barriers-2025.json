@@ -1,0 +1,17 @@
+{
+  "id": "gerotherapeutics-barriers-2025",
+  "title": "From promise to practice: overcoming the barriers to unlock gerotherapeutics",
+  "publisher": "The Journal of Nutrition, Health and Aging",
+  "tier": "B",
+  "format": "jats-xml",
+  "year": 2025,
+  "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC12486172/fullTextXML",
+  "topics": [
+    "wins-and-failures"
+  ],
+  "licence_note": "CC BY 4.0 (article licence). Tier B. Record + short quotes only; raw file not committed.",
+  "retrieved": "2026-12-07",
+  "size": 32171,
+  "sha256": "85c8d5686128fe2b113f5db2d5c09611f9a4cde589f1f3233a9ff9830a4f645f",
+  "local_path": "data/raw/gerotherapeutics-barriers-2025.xml"
+}

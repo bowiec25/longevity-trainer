@@ -1,0 +1,17 @@
+{
+  "id": "oa-drug-trials-2025",
+  "title": "Advances and challenges in the pursuit of disease-modifying osteoarthritis drugs: a review of 2010-2024 clinical trials",
+  "publisher": "Biomedicines (MDPI)",
+  "tier": "B",
+  "format": "jats-xml",
+  "year": 2025,
+  "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC11853018/fullTextXML",
+  "topics": [
+    "wins-and-failures"
+  ],
+  "licence_note": "CC BY 4.0 (article licence). Tier B. Record + short quotes only; raw file not committed.",
+  "retrieved": "2026-12-07",
+  "size": 186070,
+  "sha256": "d0565d68bf928b807b856f07cce74a26159c39c2a16e6dc5bb79c6b42e1688d2",
+  "local_path": "data/raw/oa-drug-trials-2025.xml"
+}

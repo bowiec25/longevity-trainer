@@ -148,7 +148,7 @@
 {"card_id":"cgm-what-1","typed":"Diabetics, i.e. people with diabetes","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":""}
 {"card_id":"dexa-what-1","typed":"Sarcopenia, the loss of muscle with ageing","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":"25043fdec540"}
 {"card_id":"epigenetic-clocks-how-1","typed":"You compare the clock's age with the person's actual age and look at the gap.","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":"c58b5c420152"}
-{"card_id":"epigenetic-clocks-what-2","typed":"PhenoAge, then GrimAge","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":"ba61f3068839"}
+{"card_id":"epigenetic-clocks-what-2","typed":"the GrimAge clock","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":"af5dd3334c3b"}
 {"card_id":"evidence-grades-what-4","typed":"Imprecision","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":"3a3f2ddacc53"}
 {"card_id":"glp1-longevity-how-1","typed":"They lower inflammation","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":"09669cd3fc67"}
 {"card_id":"gompertz-what-2","typed":"Roughly every 8 years.","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":"45b731777906"}
@@ -246,3 +246,8 @@
 {"card_id":"plasma-exchange-how-1","typed":"Blood is split into cells and plasma, the plasma is filtered or swapped for fluids/IVIG, then it all goes back in","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":"68302229f765"}
 {"card_id":"senolytics-what-4","typed":"A cell that's stopped dividing for good but won't die off","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":"4ef02bc71825"}
 {"card_id":"stem-cells-exosomes-how-2","typed":"People come to believe stem cell cures are already here or close, and clinics cash in by selling unproven treatments","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":"783b729dc516"}
+{"card_id":"senolytics-connect-1","typed":"The geroscience idea: targeting ageing itself delays many diseases at once","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":"07d76025dd92"}
+{"card_id":"wins-and-failures-how-sure-1","typed":"It didn't help the pain; it missed its main goal","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":"e70d1ef2f19e"}
+{"card_id":"wins-and-failures-connect-1","typed":"It tests whether metformin delays several chronic diseases together, not ageing itself","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":"965ed51d4362"}
+{"card_id":"wins-and-failures-how-1","typed":"On the ageing mechanism they target, like senescent cells, whatever the disease","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":"546ad7afcf83"}
+{"card_id":"wins-and-failures-catch-2","typed":"There are too many small clinics, mostly 1–3 staff, for the FDA to go after them all","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":"361263c448bf"}
