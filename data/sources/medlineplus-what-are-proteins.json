@@ -1,0 +1,17 @@
+{
+  "id": "medlineplus-what-are-proteins",
+  "title": "What are proteins and what do they do?",
+  "publisher": "National Library of Medicine (NIH), MedlinePlus Genetics",
+  "tier": "A",
+  "format": "html",
+  "year": 2026,
+  "url": "https://medlineplus.gov/genetics/understanding/howgeneswork/protein/",
+  "topics": [
+    "basics-dna-proteins"
+  ],
+  "licence_note": "US government work (public domain). Not committed: record + short quotes only. A live page, so it may change: M5 re-checks it.",
+  "retrieved": "2026-12-07",
+  "size": 27331,
+  "sha256": "57e64d5d0c7f0e165142b2a3618241de5ff3ef46773e1ba776e0e34315419130",
+  "local_path": "data/raw/medlineplus-what-are-proteins.html"
+}

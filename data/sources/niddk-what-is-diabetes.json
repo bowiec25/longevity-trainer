@@ -1,0 +1,17 @@
+{
+  "id": "niddk-what-is-diabetes",
+  "title": "What Is Diabetes?",
+  "publisher": "National Institute of Diabetes and Digestive and Kidney Diseases (NIH)",
+  "tier": "A",
+  "format": "html",
+  "year": 2026,
+  "url": "https://www.niddk.nih.gov/health-information/diabetes/overview/what-is-diabetes",
+  "topics": [
+    "basics-metabolism"
+  ],
+  "licence_note": "US government work (public domain). Not committed: record + short quotes only. A live page, so it may change: M5 re-checks it.",
+  "retrieved": "2026-12-07",
+  "size": 51885,
+  "sha256": "780525d93a9daef2b8174f8fd54e9ff45d66b173dd395832c61d50ca6723e712",
+  "local_path": "data/raw/niddk-what-is-diabetes.html"
+}

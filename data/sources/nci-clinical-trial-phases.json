@@ -1,0 +1,17 @@
+{
+  "id": "nci-clinical-trial-phases",
+  "title": "How Do Clinical Trials Work?",
+  "publisher": "National Cancer Institute (NIH)",
+  "tier": "A",
+  "format": "html",
+  "year": 2026,
+  "url": "https://www.cancer.gov/about-cancer/treatment/clinical-trials/what-are-trials/phases",
+  "topics": [
+    "basics-how-drugs-work"
+  ],
+  "licence_note": "US government work (public domain). Not committed: record + short quotes only. A live page, so it may change: M5 re-checks it.",
+  "retrieved": "2026-12-07",
+  "size": 52570,
+  "sha256": "14d2df47805e7deb96045408a70ffeabe6a78f41c4dd1ccaf4f6147e19e7c101",
+  "local_path": "data/raw/nci-clinical-trial-phases.html"
+}

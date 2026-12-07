@@ -1,0 +1,17 @@
+{
+  "id": "medlineplus-what-is-a-cell",
+  "title": "What is a cell?",
+  "publisher": "National Library of Medicine (NIH), MedlinePlus Genetics",
+  "tier": "A",
+  "format": "html",
+  "year": 2026,
+  "url": "https://medlineplus.gov/genetics/understanding/basics/cell/",
+  "topics": [
+    "basics-cells"
+  ],
+  "licence_note": "US government work (public domain). Not committed: record + short quotes only. A live page, so it may change: M5 re-checks it.",
+  "retrieved": "2026-12-07",
+  "size": 28836,
+  "sha256": "14905232972ed618ce23f83ec48feec148a77c85af2c03ec68894941ae2613dc",
+  "local_path": "data/raw/medlineplus-what-is-a-cell.html"
+}
