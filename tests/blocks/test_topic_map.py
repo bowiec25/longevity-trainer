@@ -70,6 +70,7 @@ def test_block_spec_lists_every_spec_input_and_output():
     }
     assert set(block.BLOCK_SPEC.outputs) == {
         "shelf_line",
+        "is_dated",
         "TOPICS_FILE",
         "AREAS",
         "Topic",
@@ -1639,3 +1640,114 @@ def test_shelf_line_warns_once_per_distinct_error(tmp_path, monkeypatch, capsys)
     second = capsys.readouterr()
     assert len([x for x in second.err.splitlines() if x.strip()]) == 1
     assert second.err != first.err
+
+
+# --- dated topics (SPEC revised 2026-12-07, ADR 0018) --------------------------------
+
+DATED_LINE = (
+    "Dated topic: yes (this card's topic IS dated: a fact that can change must"
+    " start 'As of <Month YYYY>,'; lasting facts need no date; rule 7)\n"
+)
+
+
+def dated_map():
+    return [
+        *small_map(),
+        block.Topic(
+            id="glp1-price",
+            topic="GLP-1 drug prices",
+            group="g",
+            area="Industry",
+            status="after-m5",
+            aliases=["glp1-cost"],
+            parts=["us", "europe"],
+            dated=True,
+        ),
+    ]
+
+
+def test_dated_defaults_to_false():
+    assert topic("x", "Industry").dated is False
+
+
+def test_dated_is_read_from_the_file(tmp_path):
+    path = write_lines(
+        tmp_path / "t.jsonl",
+        [row("a"), row("b", area="Industry", dated=True), row("c", dated=False)],
+    )
+    assert [t.dated for t in block.load_topic_map(path)] == [False, True, False]
+
+
+@pytest.mark.parametrize("bad", ["true", 1, "yes", None])
+def test_dated_must_be_a_real_bool(tmp_path, bad):
+    path = write_lines(tmp_path / "t.jsonl", [row("a"), row("b", dated=bad)])
+    with pytest.raises(ValueError, match=r"line 2\b"):
+        block.load_topic_map(path)
+
+
+@pytest.mark.parametrize("bad", ["true", 1])
+def test_topic_built_directly_rejects_a_non_bool_dated(bad):
+    with pytest.raises(ValueError):
+        block.Topic(
+            id="a", topic="A", group="g", area="Industry", status="v1", dated=bad
+        )
+
+
+@pytest.mark.parametrize(
+    "card_topic", ["glp1-price", "GLP1 Price", "glp1-cost", "glp1-price: us"]
+)
+def test_is_dated_finds_a_dated_topic_by_id_alias_and_part(card_topic):
+    assert block.is_dated(card_topic, dated_map()) is True
+
+
+@pytest.mark.parametrize("card_topic", ["rapamycin", "hallmarks: telomeres", "nope"])
+def test_is_dated_is_false_for_other_and_unknown_topics(card_topic):
+    assert block.is_dated(card_topic, dated_map()) is False
+
+
+def test_is_dated_reads_the_topics_file_when_topics_is_none(tmp_path, monkeypatch):
+    path = write_lines(
+        tmp_path / "t.jsonl", [row("a"), row("b", area="Industry", dated=True)]
+    )
+    monkeypatch.setattr(block, "TOPICS_FILE", path)
+    assert block.is_dated("b") is True
+    assert block.is_dated("a") is False
+
+
+def test_is_dated_is_false_when_the_map_is_missing(tmp_path, monkeypatch):
+    monkeypatch.setattr(block, "TOPICS_FILE", tmp_path / "missing.jsonl")
+    assert block.is_dated("b") is False
+
+
+def test_is_dated_is_false_when_the_map_is_broken(tmp_path, monkeypatch):
+    path = write_lines(
+        tmp_path / "t.jsonl", [row("b", area="Industry", dated=True), "{not json"]
+    )
+    monkeypatch.setattr(block, "TOPICS_FILE", path)
+    assert block.is_dated("b") is False
+
+
+def test_shelf_line_adds_the_dated_line_for_a_dated_topic():
+    assert block.shelf_line("glp1-price", dated_map()) == (
+        "Shelf: Industry\n" + DATED_LINE
+    )
+    assert block.shelf_line("glp1-cost", dated_map()) == (
+        "Shelf: Industry\n" + DATED_LINE
+    )
+    assert block.shelf_line("glp1-price: europe", dated_map()) == (
+        "Shelf: Industry\n" + DATED_LINE
+    )
+
+
+def test_shelf_line_unchanged_for_topics_that_are_not_dated():
+    assert block.shelf_line("rapamycin", dated_map()) == "Shelf: Drugs & treatments\n"
+    assert block.shelf_line("no-such-topic", dated_map()) == ""
+
+
+def test_shelf_line_dated_line_from_the_topics_file(tmp_path, monkeypatch):
+    path = write_lines(
+        tmp_path / "t.jsonl", [row("a"), row("b", area="Industry", dated=True)]
+    )
+    monkeypatch.setattr(block, "TOPICS_FILE", path)
+    assert block.shelf_line("b") == "Shelf: Industry\n" + DATED_LINE
+    assert block.shelf_line("a") == "Shelf: How we age\n"

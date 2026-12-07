@@ -22,7 +22,7 @@ Before saying work is done, run `ruff check`, `ruff format --check` and `pytest`
 ## Content rules
 - **Every card carries a receipt:** a source from the trusted list (M2), pinned (URL, date, SHA-256), plus a word-for-word quote a script finds in it. No receipt, no card.
 - **The primer is the syllabus, not a source.** `Desktop\Longevity_Platform_Blueprint\1_DOCS\longevity_trends_primer.pdf` (the user's own synthesis) says *what* to learn; facts still need a trusted source. Never commit the PDF (the repo is public).
-- **Testable** = one clear right answer, stated by a trusted source, true for about 2+ years. Otherwise "read, don't quiz". v1 focus: **name & recall** (hallmarks, pathways, drugs and what they do) as the core, then mechanisms, science, history (+ some testing); dated industry facts wait for M5 freshness checks.
+- **Testable** = one clear right answer, stated by a trusted source, true for about 2+ years. Otherwise "read, don't quiz". v1 focus: **name & recall** (hallmarks, pathways, drugs and what they do) as the core, then mechanisms, science, history (+ some testing); facts that change (companies, trials, rules) only on topics marked dated, with an "As of <Month YYYY>," question (ADR 0018).
 - **Script vs agent:** if code can check the output, write a script. If it needs judgment, use an agent, and a script validates its output. No human approval gates: checks act on their own and the user gets a one-line summary.
 
 ## Workflow

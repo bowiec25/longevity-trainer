@@ -23,6 +23,7 @@ BLOCK_SPEC = BlockSpec(
     inputs=["path", "card_topic", "topics", "cards", "topic_id"],
     outputs=[
         "shelf_line",
+        "is_dated",
         "TOPICS_FILE",
         "AREAS",
         "Topic",
@@ -108,6 +109,9 @@ class Topic(BaseModel):
     primer: str = ""  # its primer section, e.g. "2.1" or "11.4-11.5"
     kinds: list[str] = []  # the card kinds it should have
     priority: Literal["core", "useful", "extra", ""] = ""  # "" = none
+    # facts that change within months (companies, trials, rules): cards carry an
+    # "As of <Month YYYY>," date (ADR 0018, LEARNING_GOALS rule 7)
+    dated: bool = False
 
 
 def load_topic_map(path: Path | None = None) -> list[Topic]:
@@ -177,7 +181,27 @@ def shelf_line(card_topic: str, topics: list[Topic] | None = None) -> str:
             _warn_once(f"no shelf in agent prompts: topic map unreadable ({err})")
             return ""
     area = area_of(card_topic, topics)
-    return f"Shelf: {area}\n" if area else ""
+    if not area:
+        return ""
+    dated = (
+        "Dated topic: yes (this card's topic IS dated: a fact that can change must"
+        " start 'As of <Month YYYY>,'; lasting facts need no date; rule 7)\n"
+        if is_dated(card_topic, topics)
+        else ""
+    )
+    return f"Shelf: {area}\n{dated}"
+
+
+def is_dated(card_topic: str, topics: list[Topic] | None = None) -> bool:
+    """True if the card's topic is a dated one (ADR 0018); False if unknown or the
+    map can't be read."""
+    if topics is None:
+        try:
+            topics = _cached_map(TOPICS_FILE, TOPICS_FILE.stat().st_mtime_ns)
+        except (OSError, ValueError):
+            return False
+    topic = _entry(card_topic, topics)
+    return bool(topic and topic.dated)
 
 
 @functools.lru_cache(maxsize=4)

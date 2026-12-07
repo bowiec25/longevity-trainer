@@ -29,7 +29,7 @@ from quizkit.claude import ClaudeError
 from quizkit.download import DownloadError
 
 SPEC_MD = Path(block.__file__).parent / "SPEC.md"
-GATES = {"shape", "ask", "link", "quote", "repeat", "checker"}
+GATES = {"shape", "ask", "link", "quote", "repeat", "checker", "date"}
 
 
 def test_block_spec_matches():
@@ -162,6 +162,7 @@ class Fake:
             dropped_repeat=count["repeat"],
             dropped_checker=count["checker"],
             dropped_ask=count["ask"],
+            dropped_date=count["date"],
             checker_errors=self.checker_errors.get(topic, 0),
             asks_kept=["what"] if kept else [],
             model=kwargs.get("model", "sonnet"),
@@ -388,7 +389,7 @@ def test_each_job_gets_fresh_taken_sets():
 def test_job_scores_and_totals_add_up():
     plans = {
         "a": ["kept", "kept", "quote", "repeat", [3]],
-        "b": ["kept", "shape", "ask", "link", [4], [3, 4]],
+        "b": ["kept", "shape", "ask", "link", "date", [4], [3, 4]],
     }
     report, _, _ = run(plans)
     assert isinstance(report, block.WriterExamReport)
@@ -402,8 +403,9 @@ def test_job_scores_and_totals_add_up():
         "quote": 1,
         "repeat": 1,
         "checker": 1,
+        "date": 0,
     }
-    assert (b.drafted, b.kept, b.niche) == (6, 1, 2)
+    assert (b.drafted, b.kept, b.niche) == (7, 1, 2)
     assert b.dropped == {
         "shape": 1,
         "ask": 1,
@@ -411,8 +413,9 @@ def test_job_scores_and_totals_add_up():
         "quote": 0,
         "repeat": 0,
         "checker": 2,
+        "date": 1,
     }
-    assert (report.drafted, report.kept, report.niche) == (11, 3, 2)
+    assert (report.drafted, report.kept, report.niche) == (12, 3, 2)
     assert report.dropped == {g: a.dropped[g] + b.dropped[g] for g in GATES}
 
 
@@ -657,15 +660,26 @@ def test_primer_pages_past_the_end_is_an_error_without_calling_write():
 
 def test_one_line_per_job_in_the_spec_format():
     plans = {
-        "a": ["kept", "kept", "quote", "repeat", "shape", "ask", "link", [4], [3]],
+        "a": [
+            "kept",
+            "kept",
+            "quote",
+            "repeat",
+            "shape",
+            "ask",
+            "link",
+            "date",
+            [4],
+            [3],
+        ],
         "b": ValueError("boom\nsecond line"),
     }
     _, lines, _ = run(plans)
     job_lines = [ln for ln in lines if not ln.startswith("  ✗ ")]
     assert job_lines == [
         (
-            "a: kept 2/9; dropped quote 1, checker 2 (niche 1), repeat 1, shape 1, "
-            "ask 1, link 1"
+            "a: kept 2/10; dropped quote 1, checker 2 (niche 1), repeat 1, shape 1, "
+            "ask 1, link 1, date 1"
         ),
         "b: error: boom",
     ]
@@ -676,7 +690,7 @@ def test_job_line_ends_with_checker_errors_only_when_some():
     assert "checker errors" not in lines[0]
     assert lines[1] == (
         "b: kept 1/1; dropped quote 0, checker 0 (niche 0), repeat 0, shape 0, "
-        "ask 0, link 0; checker errors 2"
+        "ask 0, link 0, date 0; checker errors 2"
     )
 
 
@@ -685,7 +699,7 @@ def test_zero_counts_are_still_printed():
     assert lines == [
         (
             "a: kept 1/1; dropped quote 0, checker 0 (niche 0), repeat 0, shape 0, "
-            "ask 0, link 0"
+            "ask 0, link 0, date 0"
         )
     ]
 
@@ -928,6 +942,7 @@ def drops_writer(drops_by_topic: dict, kept_by_topic: dict | None = None):
             dropped_repeat=count["repeat"],
             dropped_checker=count["checker"],
             dropped_ask=count["ask"],
+            dropped_date=count["date"],
             checker_errors=0,
             asks_kept=["what"] if kept else [],
             model=kwargs.get("model", "sonnet"),
@@ -1015,12 +1030,30 @@ def test_job_line_is_followed_by_one_indented_line_per_drop():
     assert lines == [
         (
             "a: kept 1/3; dropped quote 1, checker 1 (niche 0), repeat 0, shape 0, "
-            "ask 0, link 0"
+            "ask 0, link 0, date 0"
         ),
         "  ✗ quote: Q one? (quote not found)",
         "  ✗ checker: Q two? (breaks rule 4)",
         "b: error: boom",
     ]
+
+
+def test_writer_date_drops_show_in_dropped_totals_and_line():
+    """A writer report's dropped_date reaches the job, the totals and the line."""
+    drops = [
+        Drop(question="As of 2026-11, X?", gate="date", reason="not the month"),
+        Drop(question="As of May 2026, Y?", gate="date", reason="not dated"),
+    ]
+    report, lines = run_drops({"a": drops, "b": []}, {"a": 1, "b": 1})
+    assert report.jobs[0].dropped["date"] == 2
+    assert report.jobs[1].dropped["date"] == 0
+    assert report.dropped["date"] == 2
+    assert (report.drafted, report.kept) == (4, 2)
+    assert lines[0] == (
+        "a: kept 1/3; dropped quote 0, checker 0 (niche 0), repeat 0, shape 0, "
+        "ask 0, link 0, date 2"
+    )
+    assert lines[1] == "  ✗ date: As of 2026-11, X? (not the month)"
 
 
 def test_drop_lines_come_right_after_their_own_job():

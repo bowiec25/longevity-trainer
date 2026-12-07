@@ -889,9 +889,9 @@ def test_cli_prints_a_line_per_draft_and_the_report(cli, results, capsys):
 # ---- Added after the SPEC review (PROMPT_VERSION 3, page markers, CLI bank) -------
 
 
-def test_prompt_version_is_14():
-    """v14: vary the question style (2026-12-07)."""
-    assert block.PROMPT_VERSION == "14"
+def test_prompt_version_is_15():
+    """v15: dated topics, the 'As of' month line and the date gate (ADR 0018)."""
+    assert block.PROMPT_VERSION == "15"
 
 
 def test_system_prompt_has_the_v10_rules():
@@ -2897,3 +2897,200 @@ def test_cli_focus_with_replace_exits_2(cli, results):
         cli(results["pass"], "--focus", "ATP", "--replace")
     assert exc.value.code == 2
     assert cli.calls == []
+
+
+# ---- Added for prompt v15 (SPEC revised 2026-12-07, ADR 0018: dated cards) --------
+
+DATED_LINE = (
+    "Dated topic: yes (this card's topic IS dated: a fact that can change must"
+    " start 'As of <Month YYYY>,'; lasting facts need no date; rule 7)\n"
+)
+
+
+def set_retrieved(sources_dir: Path, retrieved, sid: str = SOURCE_ID) -> None:
+    """Set (or, with None, remove) the source record's `retrieved` date."""
+    path = sources_dir / f"{sid}.json"
+    record = json.loads(path.read_text(encoding="utf-8"))
+    record.pop("retrieved", None)
+    if retrieved is not None:
+        record["retrieved"] = retrieved
+    path.write_text(json.dumps(record), encoding="utf-8")
+
+
+def dated_topic_map(tmp_path: Path, monkeypatch, dated: bool = True) -> None:
+    """Point the topic map at a file where rapamycin is (or isn't) a dated topic."""
+    from longevity_trainer.blocks import topic_map
+
+    row = {
+        "id": "rapamycin",
+        "topic": "Rapamycin",
+        "group": "g",
+        "area": "Industry",
+        "status": "v1",
+        "priority": "core",
+        "dated": dated,
+    }
+    path = write_topic_map(tmp_path / "dated_map.jsonl", [row])
+    monkeypatch.setattr(topic_map, "TOPICS_FILE", path)
+
+
+@pytest.fixture
+def dated(env, tmp_path, monkeypatch):
+    """rapamycin is a dated topic; its source was retrieved on 2026-11-19."""
+    dated_topic_map(tmp_path, monkeypatch)
+    set_retrieved(env.sources_dir, "2026-11-19")
+    return env
+
+
+@pytest.fixture
+def not_dated(env, tmp_path, monkeypatch):
+    dated_topic_map(tmp_path, monkeypatch, dated=False)
+    set_retrieved(env.sources_dir, "2026-11-19")
+    return env
+
+
+def by_question(result) -> dict:
+    return {c.question: c for c in result.kept}
+
+
+def test_month_line_follows_the_shelf_lines_on_a_dated_topic(dated):
+    _, calls = dated()
+    assert (
+        "Topic: rapamycin\nShelf: Industry\n"
+        + DATED_LINE
+        + "Month for 'As of': November 2026"
+    ) in calls[0]["prompt"]
+
+
+def test_no_month_line_on_a_topic_that_is_not_dated(not_dated):
+    _, calls = not_dated()
+    assert "Month for 'As of'" not in calls[0]["prompt"]
+    assert "Dated topic" not in calls[0]["prompt"]
+    assert "Topic: rapamycin\nShelf: Industry\n" in calls[0]["prompt"]
+
+
+def test_as_of_with_the_exact_month_is_kept_with_as_of(dated):
+    q = "As of November 2026, which kinase does rapamycin inhibit?"
+    result, _ = dated([draft("what", q, quote=S_WHAT)])
+    assert gates(result) == []
+    assert by_question(result)[q].as_of == "2026-11"
+
+
+def test_lasting_question_on_a_dated_topic_is_kept_without_as_of(dated):
+    result, _ = dated()
+    assert gates(result) == []
+    assert result.kept and all(c.as_of is None for c in result.kept)
+
+
+@pytest.mark.parametrize(
+    "q",
+    [
+        "As of December 2026, which kinase does rapamycin inhibit?",  # wrong month
+        "As of October 2026, which kinase does rapamycin inhibit?",
+        "As of November 2025, which kinase does rapamycin inhibit?",  # wrong year
+        "As of November 2026 which kinase does rapamycin inhibit?",  # no comma
+        "As of 2026-11, which kinase does rapamycin inhibit?",
+    ],
+)
+def test_as_of_without_the_exact_month_is_dropped_at_date(dated, q):
+    check = fake_check()
+    result, _ = dated([*good_drafts(), draft("what", q, quote=S_WHAT)], check=check)
+    assert gates(result) == ["date"]
+    assert result.drops[0].question == q
+    assert q not in [c.question for c in check.calls]
+    assert len(result.kept) + len(result.drops) == result.report.drafted
+
+
+def test_as_of_off_a_dated_topic_is_dropped_at_date(not_dated):
+    q = "As of November 2026, which kinase does rapamycin inhibit?"
+    check = fake_check()
+    result, _ = not_dated([*good_drafts(), draft("what", q, quote=S_WHAT)], check=check)
+    assert gates(result) == ["date"]
+    assert q not in [c.question for c in check.calls]
+    assert all(c.as_of is None for c in result.kept)
+
+
+def test_date_gate_runs_before_the_shape_gate(not_dated):
+    """The date gate runs on the draft before it is built into a card."""
+    q = "As of November 2026, which kinase does rapamycin inhibit?"
+    result, _ = not_dated([draft("what", q, quote="too short")])
+    assert gates(result) == ["date"]
+
+
+def test_as_often_as_is_not_a_dated_question(not_dated):
+    q = "As often as weekly, what does rapamycin inhibit?"
+    result, _ = not_dated([draft("what", q, quote=S_WHAT)])
+    assert gates(result) == []
+    assert by_question(result)[q].as_of is None
+
+
+def test_as_often_as_on_a_dated_topic_is_kept_without_as_of(dated):
+    q = "As often as weekly, what does rapamycin inhibit?"
+    result, _ = dated([draft("what", q, quote=S_WHAT)])
+    assert gates(result) == []
+    assert by_question(result)[q].as_of is None
+
+
+def test_month_comes_from_the_retrieved_date(env, tmp_path, monkeypatch):
+    dated_topic_map(tmp_path, monkeypatch)
+    set_retrieved(env.sources_dir, "2027-01-02")
+    q = "As of January 2027, which kinase does rapamycin inhibit?"
+    result, calls = env([draft("what", q, quote=S_WHAT)])
+    assert "Month for 'As of': January 2027" in calls[0]["prompt"]
+    assert by_question(result)[q].as_of == "2027-01"
+
+
+@pytest.mark.parametrize("retrieved", [None, "", "2026-13-01", "Nov 2026", 20261119])
+def test_dated_topic_without_a_valid_retrieved_raises_before_claude(
+    env, tmp_path, monkeypatch, retrieved
+):
+    dated_topic_map(tmp_path, monkeypatch)
+    set_retrieved(env.sources_dir, retrieved)
+    ask, calls = fake_ask(good_drafts())
+    with pytest.raises(ValueError):
+        env(ask=ask)
+    assert calls == []
+
+
+def test_topic_that_is_not_dated_needs_no_retrieved(env, tmp_path, monkeypatch):
+    dated_topic_map(tmp_path, monkeypatch, dated=False)
+    set_retrieved(env.sources_dir, None)
+    result, calls = env()
+    assert len(calls) == 1
+    assert result.kept
+
+
+def test_system_prompt_explains_as_of_for_dated_topics():
+    text = " ".join(block.SYSTEM.split())
+    assert "As of" in text
+    assert "dated topic" in text.lower()
+
+
+def test_drop_gate_accepts_date():
+    assert block.Drop(question="q", gate="date", reason="r").gate == "date"
+
+
+def test_regarded_as_of_little_benefit_is_not_dropped_at_date(not_dated):
+    """ "as of" not followed by a month or a digit is not a date (card_bank)."""
+    q = "Why is X regarded as of little proven benefit in people?"
+    result, _ = not_dated([*good_drafts(), draft("what", q, quote=S_WHAT)])
+    assert "date" not in gates(result)
+
+
+def test_bar_date_drops_not_in_the_denominator():
+    """10 drafted, 5 date drops: 2 of the 5 reaching the quote gate missing fails."""
+    counts = {
+        "drafted": 10,
+        "kept": 3,
+        "dropped_shape": 0,
+        "dropped_link": 0,
+        "dropped_quote": 2,
+        "dropped_repeat": 0,
+        "dropped_checker": 0,
+        "checker_errors": 0,
+        "asks_kept": ["what"],
+        "model": "sonnet",
+    }
+    assert block.WriterReport(**counts, dropped_date=5).passed is False
+    # control: without the date drops, 2 of 10 is within the bar
+    assert block.WriterReport(**counts, dropped_date=0).passed is True

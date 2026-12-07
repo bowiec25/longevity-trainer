@@ -45,6 +45,8 @@ Nothing is written.
 
 **Revised (2026-12-06, ADR 0016):** `LongevityCard.about: str = ""`: the "What this is" line, one or two plain sentences shown after answering (LEARNING_GOALS rule 9); at most `ABOUT_MAX_CHARS` (300) characters, stripped like the other fields; `""` = none yet. `ABOUT_MAX_CHARS` is exported (listed in `BLOCK_SPEC.outputs`). Old card files without the field still load.
 
+**Revised (2026-12-07, ADR 0018):** `LongevityCard.as_of: str | None = None`: the month a dated card's fact was true, as `"YYYY-MM"` (month 01-12, e.g. `"2026-12"`); any other text fails validation. `None` = not dated. The card is invalid unless the two agree: with `as_of` set, the question must start `"As of <Month YYYY>,"` for that month (e.g. `"As of December 2026,"`); with `as_of` `None`, the question must not start `"As of "`. Old card files without the field still load; it is saved with the card. Exported with it: `MONTHS` (January ... December), `month_name(as_of)` (`"2026-12"` -> `"December 2026"`) and `AS_OF_DATE` (a compiled pattern finding an "as of" date anywhere in a question, any case: "as of" followed by a month name or a digit; "regarded as of little benefit" is not a date). A question with no `as_of` must not contain such a date.
+
 ## Tools
 - `quizkit.blocks.jsonl_loader.load_jsonl_dir` (reading the folder: order, line numbers, repeats, empty; BOM-safe)
 - pydantic (models)

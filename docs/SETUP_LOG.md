@@ -734,3 +734,21 @@ A plain-English record of each step: **what** it does, **why** it's best practic
 **In plain words:** the first landscape topic, `wins-and-failures` (Industry shelf, core). History doesn't go stale, so it needs no "as of" dates yet (those come with the companies and pipeline topics). 5 cards: Unity's senolytic UBX0101 missing its phase 2 goal, how the TAME trial gets round there being no regulatory category for ageing, approving anti-ageing drugs by the process they target (like tumour-agnostic cancer drugs), and the harms and limits of policing unproven stem-cell clinics.
 - 2 new sources (open-access reviews, CC BY): a 2025 review of the barriers to anti-ageing drugs, and a 2025 review of osteoarthritis drug trials 2010-2024. A source-finding agent stalled with nothing pinned (as once before), so Claude searched Europe PMC directly. The Sirtris story needs a plainer source (the sirtuin review found was too technical).
 
+### Dated cards: facts that change, with an "As of" date (2026-12-07, ADR 0018)
+
+**In plain words:** a newspaper fact needs its date. Topics about things that change within months (companies, trials, money, rules, prices) are now marked "dated"; their cards may state a changeable fact if the question starts "As of December 2026,". Everything else must still stay true for about 2 years.
+- **What changed:** 9 parked topics marked `"dated": true`; LEARNING_GOALS rule 7 rewritten (was "trend questions carry a date"); cards gain `as_of` ("2026-12"), and a card is invalid unless its question and `as_of` agree; the writer is told the month (the source's checked date), and a script gate drops a wrong or misplaced "As of". Writer prompt v14 -> v15, checker v12 -> v13 -> v14.
+- **Exams (ADR 0011/0012):** an independent agent, blind to the checker, labelled 5 new main cases (2 good dated cards, 1 good undated lasting fact on a dated topic, 2 broken by rule 7) and 2 held-out ones; the writer exam gained a dated job (regulators).
+
+| exam | before (v12 checker / v14 writer) | after v13 | after v14 |
+|---|---|---|---|
+| checker, main | 58/66 caught (55 right rule), 5 good flagged | 63/68 (57), 7 flagged | 61/68 (58), 6 flagged: PASSED |
+| checker, held-out (26 cases, both runs) | v12: 14 and 15/16 caught (12, 12 right rule), 2 and 1 flagged | 16/16 (13), 2 flagged | 16/16 (13, 12), 2 flagged |
+| writer, main | 12/24 kept | 13/27 | 14/27: PASSED |
+| writer, held-out | 3/6 | 5/6 | 5/6: PASSED |
+
+- **v13 -> v14:** in the main exam v13 failed a good dated card, saying the topic "isn't marked dated" though the line was there: haiku read the line as a rule, not a label. A separate Claude (no exam cases) proposed "Dated topic: yes (...)" plus one sentence that the line is a label; v14 judges every dated case right.
+- **Held-out, a judgement call:** v14 shows "NOT PASSED" on the held-out exam, on the "named the right rule" bar (wrong rules 3-4 when allowed 2): it catches more bad cards (16 vs 14-15) and a few extra catches name another rule. On the same 26 cases (rule 7 mapped to rule 3 so v12 could load them), v12 does no better on any line, and also misses that bar in one of two runs. So the held-out score holds; kept.
+- **Not re-run:** `check-bank` and the marker exams. No card in the bank is on a dated topic or has "As of", so none can newly fail rule 7, and the marker is unchanged.
+- **Reviews:** block-reviewer (the dated line said every card must be dated; an easy-to-slip date gate; the time-word rule fought the "As of" opening) and /code-review (date drops padded the writer's pass bar; "regarded as of little benefit" tripped the gate; the date rule lived in two places): all fixed.
+

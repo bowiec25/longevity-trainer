@@ -6,3 +6,4 @@
 {"id": "rapamycin", "topic": "rapamycin", "source": "pearl-2025", "primer_pages": [24, 25], "pages": null, "asks": null, "n": 4, "holdout": false, "why": "the first topic the writer was built on; drafts went niche (Alzheimer's mice)"}
 {"id": "ampk", "topic": "ampk", "source": "metformin-uncertainty-2025", "primer_pages": [13, 14], "pages": null, "asks": null, "n": 4, "holdout": true, "why": "held out: wrote nothing twice; never used to tune the writer"}
 {"id": "gh-dhea", "topic": "gh-dhea", "source": "gh-ageing-2025", "primer_pages": [31, 33], "pages": null, "asks": null, "n": 4, "holdout": true, "why": "held out: wrote nothing on 2026-11-20; never used to tune the writer"}
+{"id": "regulators-dated", "topic": "regulators", "source": "gerotherapeutics-barriers-2025", "primer_pages": null, "pages": null, "asks": null, "n": 3, "holdout": false, "why": "the first dated topic (ADR 0018): cards about rules that can change must start 'As of <month>,'"}

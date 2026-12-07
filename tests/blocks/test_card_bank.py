@@ -48,6 +48,9 @@ def test_inputs_and_outputs_match_spec():
             assert listed, (
                 f"SPEC.md {section} is filled in: copy it into BLOCK_SPEC.{field}"
             )
+    for name in ["MONTHS", "month_name", "AS_OF_DATE"]:  # revised 2026-12-07
+        assert name in block.BLOCK_SPEC.outputs
+        assert hasattr(block, name)
 
 
 # Helpers
@@ -420,3 +423,123 @@ def test_old_card_file_without_about_still_loads(tmp_path):
     write(tmp_path / "a.jsonl", card("a1"), card("a2", about="A protein."))
     old, new = block.load_cards(tmp_path)
     assert (old.about, new.about) == ("", "A protein.")
+
+
+# as_of (SPEC revised 2026-12-07, ADR 0018)
+
+MONTHS = [
+    "January",
+    "February",
+    "March",
+    "April",
+    "May",
+    "June",
+    "July",
+    "August",
+    "September",
+    "October",
+    "November",
+    "December",
+]
+DATED_Q = "As of December 2026, which hallmark is the shortening of chromosome ends?"
+
+
+def _dated_q(month: str) -> str:
+    year, number = month.split("-")
+    return f"As of {MONTHS[int(number) - 1]} {year}, which hallmark is shortening?"
+
+
+def test_as_of_needs_its_month_at_the_start_of_the_question():
+    with pytest.raises(ValidationError):  # date set, question undated
+        block.LongevityCard.model_validate(card(as_of="2026-12"))
+    with pytest.raises(ValidationError):  # wrong month in the question
+        block.LongevityCard.model_validate(card(as_of="2026-11", question=DATED_Q))
+    with pytest.raises(ValidationError):  # dated question, no as_of
+        block.LongevityCard.model_validate(card(question=DATED_Q))
+
+
+def test_as_of_defaults_to_none():
+    assert block.LongevityCard.model_validate(card()).as_of is None
+
+
+@pytest.mark.parametrize("month", ["2026-12", "2026-01", "1999-09"])
+def test_valid_as_of_month_loads(month):
+    assert (
+        block.LongevityCard.model_validate(
+            card(as_of=month, question=_dated_q(month))
+        ).as_of
+        == month
+    )
+
+
+@pytest.mark.parametrize(
+    "bad", ["2026-13", "2026-00", "2026-1", "Dec 2026", "2026-12-01", "26-12", ""]
+)
+def test_invalid_as_of_is_rejected(bad):
+    with pytest.raises(ValidationError):
+        block.LongevityCard.model_validate(card(as_of=bad))
+
+
+def test_bad_as_of_in_a_file_raises_value_error_with_file_and_line(tmp_path):
+    write(tmp_path / "a.jsonl", card("a1"), card("a2", as_of="2026-13"))
+    with pytest.raises(ValueError, match=r"a\.jsonl line 2"):
+        block.load_cards(tmp_path)
+
+
+def test_old_card_file_without_as_of_still_loads(tmp_path):
+    write(
+        tmp_path / "a.jsonl", card("a1"), card("a2", as_of="2026-12", question=DATED_Q)
+    )
+    old, new = block.load_cards(tmp_path)
+    assert (old.as_of, new.as_of) == (None, "2026-12")
+
+
+def test_as_of_is_saved_with_the_card(tmp_path):
+    c = block.LongevityCard.model_validate(
+        card("a1", as_of="2026-12", question=DATED_Q)
+    )
+    assert json.loads(c.model_dump_json())["as_of"] == "2026-12"
+    (tmp_path / "a.jsonl").write_text(c.model_dump_json() + "\n", encoding="utf-8")
+    assert block.load_cards(tmp_path) == [c]
+
+
+def test_months_are_january_to_december():
+    assert list(block.MONTHS) == MONTHS
+
+
+@pytest.mark.parametrize(
+    ("month", "name"), [("2026-12", "December 2026"), ("2027-01", "January 2027")]
+)
+def test_month_name(month, name):
+    assert block.month_name(month) == name
+
+
+@pytest.mark.parametrize(
+    "question",
+    [
+        "As of December 2026, x",
+        "What, as of May 2026, x",
+        "AS OF DECEMBER 2026",
+        "As of 2026-11, x",
+    ],
+)
+def test_as_of_date_finds_a_date_anywhere_in_any_case(question):
+    assert block.AS_OF_DATE.search(question)
+
+
+@pytest.mark.parametrize(
+    "question", ["Why is X regarded as of little benefit?", "As often as not, x"]
+)
+def test_as_of_date_ignores_as_of_not_followed_by_a_date(question):
+    assert not block.AS_OF_DATE.search(question)
+
+
+def test_undated_card_with_an_as_of_date_inside_the_question_is_invalid():
+    question = "What, as of May 2026, is the main approved use of rapamycin?"
+    with pytest.raises(ValidationError):
+        block.LongevityCard.model_validate(card(question=question))
+
+
+def test_undated_card_saying_regarded_as_of_little_benefit_is_valid():
+    question = "Why is taurine regarded as of little benefit in people?"
+    assert block.LongevityCard.model_validate(card(question=question)).as_of is None
