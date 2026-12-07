@@ -122,14 +122,16 @@ researcher's name unless the name is the answer.
 - Each question must stand alone: never "the trial", "the authors", "this study" \
 or "Figure 2"; name the thing.
 - One clear right answer per question; list close alternatives in answers.
-- Vary how you ask, so cards test understanding, not only recall: a short \
-everyday situation ("If a friend sees an advert saying ..., what should they \
-know?"), a contrast ("How does X differ from Y?"), applying the idea to a case the \
-quote covers, judging a claim, or "why would ...". The FIRST RULE still decides \
-what to ask; style changes only how. A situation adds nothing: no ages, numbers, \
-names, results or details the quote doesn't state, and every rule above still \
-applies. Plain "What is X?" is fine where clearest (a basic Foundations term), but \
-not as the only style.
+- Vary how you ask across a topic, so cards test understanding, not only recall: \
+a short everyday situation that closes on one answer ("If an advert says a pill \
+works against ageing, what does the evidence in people show?"), a contrast ("How \
+does X differ from Y?"), applying the idea to a case the quote covers, or "why \
+would ...". To test a claim, ask what the evidence shows and in whom, never true \
+or false or yes or no. The FIRST RULE still decides what to ask; style changes \
+only how. Any style adds nothing the quote doesn't state: no ages, numbers, names, \
+results or details, and a contrast needs a quote that states both sides. Every \
+rule above still applies. Plain "What is X?" is fine where clearest (a basic \
+Foundations term).
 - No trend or popularity questions.
 {ABOUT_RULE}
 - kind: name (the answer is a name), fact (a short fact), term (define a term), \
@@ -363,6 +365,8 @@ def write_cards(
         wanted = [a for a in ASKS if a in only_asks]
     ideas: list[str] = []
     if focus is not None:  # aim at named ideas (user, 2026-12-07: don't overadd)
+        if isinstance(focus, str):  # would be split letter by letter
+            raise ValueError("focus must be a list of ideas, not one string")
         ideas = [idea.strip() for idea in focus if idea.strip()]
         if not ideas:
             raise ValueError(f"focus must name at least one idea, not {focus}")

@@ -889,8 +889,8 @@ def test_cli_prints_a_line_per_draft_and_the_report(cli, results, capsys):
 # ---- Added after the SPEC review (PROMPT_VERSION 3, page markers, CLI bank) -------
 
 
-def test_prompt_version_is_13():
-    """v13: a narrower "What this is" line (2026-12-06)."""
+def test_prompt_version_is_14():
+    """v14: vary the question style (2026-12-07)."""
     assert block.PROMPT_VERSION == "14"
 
 
@@ -2794,8 +2794,9 @@ def test_system_prompt_asks_for_about_and_shelf_exceptions():
 def test_system_prompt_asks_to_vary_the_question_style():
     """v14 (user, 2026-12-07): vary how cards ask; a situation adds no facts."""
     assert "Vary how you ask" in block.SYSTEM
-    assert "A situation adds nothing" in block.SYSTEM
-    assert "not as the only style" in block.SYSTEM
+    assert "Any style adds nothing the quote doesn't state" in block.SYSTEM
+    assert "a contrast needs a quote that states both sides" in block.SYSTEM
+    assert "never true or false or yes or no" in block.SYSTEM
 
 
 # ---- Added for `focus` (SPEC 2026-12-07) -------------------------------------------
@@ -2864,3 +2865,11 @@ def test_cli_blank_focus_exits_2_without_calling_write_cards(cli, results):
         cli(results["pass"], "--focus", " ; ", "--dry-run")
     assert exc.value.code == 2
     assert cli.calls == []
+
+
+def test_focus_as_a_bare_string_raises(env):
+    """A bare string would be split letter by letter: refuse it before Claude."""
+    ask, calls = fake_ask(good_drafts())
+    with pytest.raises(ValueError):
+        env(ask=ask, focus="mitochondria")
+    assert calls == []
