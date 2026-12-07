@@ -88,3 +88,5 @@ Automatic tests in `tests/blocks/test_card_checker.py`, with a **fake `ask`** (n
 - **Contract test:** folder parts exist and `BLOCK_SPEC` matches this SPEC
 
 **The real exam (by hand, real Claude):** `uv run longevity check-cards-exam --model haiku` and `--model sonnet`, each twice. Results go in `docs/SETUP_LOG.md`; the cheaper model that meets the bar both times becomes the default.
+
+**Revised (2026-12-07, prompt v14):** the exam showed haiku reading the dated line as a rule, not a label (it failed a good dated card saying the topic wasn't marked dated). The line now reads "Dated topic: yes (...)" and the rule 7 bullet says that line is a label stating the topic IS dated; only a prompt without it is not dated.

@@ -46,7 +46,7 @@ BLOCK_SPEC = BlockSpec(
     ],
 )
 
-PROMPT_VERSION = "13"  # v12 + rule 7: dated cards on dated topics (ADR 0018)
+PROMPT_VERSION = "14"  # v13 + "Dated topic: yes" is a label (ADR 0018, exam)
 LEARNING_GOALS = ROOT / "docs" / "LEARNING_GOALS.md"
 EXAM_FILE = ROOT / "tests" / "data" / "card_eval.jsonl"
 HOLDOUT_FILE = ROOT / "tests" / "data" / "card_eval_holdout.jsonl"  # never tuned on
@@ -105,12 +105,14 @@ expert); a stronger claim, a wider group or an added fact is not. A question wit
 several right answers where only one is accepted also breaks rule 3, as does a \
 claim that won't stay true for about 2 years ("so far", "the newest"), unless \
 rule 7 allows it.
-- Rule 7: the prompt says "Dated topic" when the card's topic is a dated one. \
+- Rule 7: a line "Dated topic: yes" in the prompt is a label stating that this \
+card's topic IS a dated one; it is a fact about the card, not a rule to check. \
 On a dated topic, a fact that can change (a trial's status, a company's bet, a \
 rule, a price) is fine if the question starts "As of <Month YYYY>," and the quote \
 states it; without that date, fail rule 7 (not rule 3). Lasting facts on a dated \
-topic (what a trial tested, history, how a rule works) need no date. When the \
-prompt doesn't say "Dated topic", a question starting "As of" fails rule 7.
+topic (what a trial tested, history, how a rule works) need no date. Only when the \
+prompt has no "Dated topic: yes" line is the topic not dated; then a question \
+starting "As of" fails rule 7.
 - Rule 2 applies when the card claims an effect or how well something works: the \
 answer must say in whom (mice, healthy people, patients). A card about how a drug \
 works in cells, or what it is used for, needs no population.

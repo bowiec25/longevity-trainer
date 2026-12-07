@@ -885,9 +885,9 @@ def shelf_map(tmp_path, monkeypatch):
     )
 
 
-def test_prompt_version_is_13():
+def test_prompt_version_is_14():
     """v13 (2026-12-07, ADR 0018): rule 7, dated cards."""
-    assert block.PROMPT_VERSION == "13"
+    assert block.PROMPT_VERSION == "14"
 
 
 def test_checked_rules_add_rule_7_and_9():
@@ -1010,7 +1010,7 @@ def test_card_message_has_the_dated_line_on_a_dated_topic(dated_map):
     block.check_card(card, ask=ask)
     prompt = calls[0]["prompt"]
     assert "Topic: glp1-price\nShelf: Industry\nDated topic:" in prompt
-    assert "need no date (rule 7)\nQuestion:" in prompt
+    assert "need no date; rule 7)\nQuestion:" in prompt
 
 
 def test_card_message_has_no_dated_line_off_a_dated_topic(dated_map):

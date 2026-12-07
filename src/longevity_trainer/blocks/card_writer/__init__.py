@@ -11,7 +11,13 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, ValidationError, computed_field
 
-from longevity_trainer.blocks.card_bank import ABOUT_MAX_CHARS, ROOT, LongevityCard
+from longevity_trainer.blocks.card_bank import (
+    ABOUT_MAX_CHARS,
+    AS_OF_DATE,
+    ROOT,
+    LongevityCard,
+    month_name,
+)
 from longevity_trainer.blocks.card_checker import (
     LEARNING_GOALS,
     CardVerdict,
@@ -227,15 +233,19 @@ class WriterReport(BaseModel):
     model: str
     prompt_version: str = PROMPT_VERSION
 
+    @property
+    def _reached_quote(self) -> int:
+        """Drafts that got to the quote gate (ask, date and shape run first)."""
+        return self.drafted - self.dropped_ask - self.dropped_date - self.dropped_shape
+
     @computed_field  # in model_dump(), so a saved report keeps its verdict
     @property
     def passed(self) -> bool:
         return (
             self.drafted > 0
             # on the drafts that reached the quote gate: off-ask drafts never pad it
-            and self.drafted - self.dropped_ask - self.dropped_shape > 0
-            and self.dropped_quote
-            <= (self.drafted - self.dropped_ask - self.dropped_shape) * 0.2
+            and self._reached_quote > 0
+            and self.dropped_quote <= (self._reached_quote) * 0.2
             # coverage of the asks is a goal for the topic, over runs (--add)
             and self.kept >= 1
         )
@@ -297,22 +307,6 @@ def _norm(question: str) -> str:
     return " ".join(question.lower().split())
 
 
-MONTHS = (
-    "January",
-    "February",
-    "March",
-    "April",
-    "May",
-    "June",
-    "July",
-    "August",
-    "September",
-    "October",
-    "November",
-    "December",
-)
-
-
 def _as_of(topic: str, source_id: str, sources_dir: Path) -> str | None:
     """The month ("2026-12") a dated topic's cards are true as of: the month its
     source was checked (the record's `retrieved` date); None if the topic isn't
@@ -332,20 +326,10 @@ def _as_of(topic: str, source_id: str, sources_dir: Path) -> str | None:
     return f"{found[1]}-{found[2]}"
 
 
-def _month_name(as_of: str) -> str:
-    """'2026-12' -> 'December 2026'."""
-    year, month = as_of.split("-")
-    return f"{MONTHS[int(month) - 1]} {year}"
-
-
-# "as of" anywhere, any case or spacing ("What, as of May 2026, ..."); not "As often"
-_AS_OF = re.compile(r"\bas\s+of\b", re.IGNORECASE)
-
-
 def _date_problem(question: str, month: str) -> str:
     """Why a draft's question breaks the date rule (ADR 0018); "" if it doesn't.
     `month` is "December 2026" on a dated topic, "" otherwise."""
-    if not _AS_OF.search(question):
+    if not AS_OF_DATE.search(question):
         return ""  # a lasting fact; the checker judges whether it needed a date
     if not month:
         return "an 'As of' date on a topic that isn't dated"
@@ -490,7 +474,7 @@ def write_cards(
             "to write at least one connect card.\n\n"
         )
     as_of = _as_of(topic, source_id, sources_dir)  # ADR 0018: "2026-12" or None
-    month = _month_name(as_of) if as_of else ""
+    month = month_name(as_of) if as_of else ""
     dated_line = f"Month for 'As of': {month}\n" if as_of else ""
     reply = ask(
         f"Topic: {topic}\n{_shelf_line(topic)}{dated_line}Number of cards: {n}\n"
@@ -529,7 +513,7 @@ def write_cards(
                 # ADR 0016: a card is never lost for its line; a blank or too-long
                 # line is left out here and refilled later
                 about=draft.about if len(draft.about) <= ABOUT_MAX_CHARS else "",
-                as_of=as_of if _AS_OF.search(draft.question) else None,
+                as_of=as_of if AS_OF_DATE.search(draft.question) else None,
             )
         except ValidationError as err:
             reason = err.errors()[0]

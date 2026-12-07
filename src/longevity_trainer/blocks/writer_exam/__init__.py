@@ -51,7 +51,7 @@ BLOCK_SPEC = BlockSpec(
 JOBS_FILE = ROOT / "tests" / "data" / "writer_exam.jsonl"
 MIN_KEPT_SHARE = Fraction(2, 5)  # of all drafts (user, 2026-11-20)
 MAX_EMPTY_JOBS = 1
-GATES = ("shape", "ask", "link", "quote", "repeat", "checker")
+GATES = ("shape", "ask", "link", "quote", "repeat", "checker", "date")
 
 
 class ExamJob(BaseModel):
@@ -218,6 +218,7 @@ def _score_job(
                 "quote": r.dropped_quote,
                 "repeat": r.dropped_repeat,
                 "checker": r.dropped_checker,
+                "date": r.dropped_date,
             },
             niche=niche,
             checker_errors=r.checker_errors,
@@ -249,7 +250,7 @@ def _line(score: JobScore) -> str:
     return (
         f"{score.id}: kept {score.kept}/{score.drafted}; dropped quote {d['quote']}, "
         f"checker {d['checker']} (niche {score.niche}), repeat {d['repeat']}, "
-        f"shape {d['shape']}, ask {d['ask']}, link {d['link']}"
+        f"shape {d['shape']}, ask {d['ask']}, link {d['link']}, date {d['date']}"
         + (f"; checker errors {score.checker_errors}" if score.checker_errors else "")
     )
 

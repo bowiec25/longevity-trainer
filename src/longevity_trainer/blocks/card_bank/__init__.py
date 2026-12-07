@@ -3,6 +3,8 @@
 See SPEC.md in this folder (ADR 0003).
 """
 
+import calendar
+import re
 from pathlib import Path
 from typing import Literal
 
@@ -27,6 +29,9 @@ BLOCK_SPEC = BlockSpec(
         "ROOT",
         "CARDS_DIR",
         "ABOUT_MAX_CHARS",
+        "MONTHS",
+        "AS_OF_DATE",
+        "month_name",
     ],
 )
 
@@ -38,20 +43,18 @@ Kind = Literal["name", "fact", "term", "explain"]
 
 
 ABOUT_MAX_CHARS = 300  # one or two plain sentences
-_MONTHS = (
-    "January",
-    "February",
-    "March",
-    "April",
-    "May",
-    "June",
-    "July",
-    "August",
-    "September",
-    "October",
-    "November",
-    "December",
+MONTHS = tuple(calendar.month_name)[1:]  # January ... December
+# an "as of <Month or digit>" date anywhere, any case ("What, as of May 2026, ...");
+# not "regarded as of little benefit" (ADR 0018)
+AS_OF_DATE = re.compile(
+    r"\bas\s+of\s+(?:\d|(?:" + "|".join(MONTHS) + r")\b)", re.IGNORECASE
 )
+
+
+def month_name(as_of: str) -> str:
+    """'2026-12' -> 'December 2026'."""
+    year, month = as_of.split("-")
+    return f"{MONTHS[int(month) - 1]} {year}"
 
 
 class LongevityCard(BaseModel):
@@ -80,14 +83,12 @@ class LongevityCard(BaseModel):
     @model_validator(mode="after")
     def as_of_matches_question(self) -> "LongevityCard":
         """A dated card's question starts with its month (ADR 0018), and only a
-        dated card's question starts 'As of'."""
-        dated_question = self.question.startswith("As of ")
+        dated card's question has an 'as of <Month>' date."""
         if self.as_of is None:
-            if dated_question:
-                raise ValueError("a question starting 'As of' needs as_of")
+            if AS_OF_DATE.search(self.question):
+                raise ValueError("a question with an 'As of' date needs as_of")
             return self
-        year, month = self.as_of.split("-")
-        expected = f"As of {_MONTHS[int(month) - 1]} {year},"
+        expected = f"As of {month_name(self.as_of)},"
         if not self.question.startswith(expected):
             raise ValueError(
                 f"as_of {self.as_of} needs a question starting {expected!r}"

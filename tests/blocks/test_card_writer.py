@@ -2902,8 +2902,8 @@ def test_cli_focus_with_replace_exits_2(cli, results):
 # ---- Added for prompt v15 (SPEC revised 2026-12-07, ADR 0018: dated cards) --------
 
 DATED_LINE = (
-    "Dated topic: a card about a fact that can change starts 'As of <Month YYYY>,';"
-    " lasting facts need no date (rule 7)\n"
+    "Dated topic: yes (this card's topic IS dated: a fact that can change must"
+    " start 'As of <Month YYYY>,'; lasting facts need no date; rule 7)\n"
 )
 
 
@@ -3068,3 +3068,29 @@ def test_system_prompt_explains_as_of_for_dated_topics():
 
 def test_drop_gate_accepts_date():
     assert block.Drop(question="q", gate="date", reason="r").gate == "date"
+
+
+def test_regarded_as_of_little_benefit_is_not_dropped_at_date(not_dated):
+    """ "as of" not followed by a month or a digit is not a date (card_bank)."""
+    q = "Why is X regarded as of little proven benefit in people?"
+    result, _ = not_dated([*good_drafts(), draft("what", q, quote=S_WHAT)])
+    assert "date" not in gates(result)
+
+
+def test_bar_date_drops_not_in_the_denominator():
+    """10 drafted, 5 date drops: 2 of the 5 reaching the quote gate missing fails."""
+    counts = {
+        "drafted": 10,
+        "kept": 3,
+        "dropped_shape": 0,
+        "dropped_link": 0,
+        "dropped_quote": 2,
+        "dropped_repeat": 0,
+        "dropped_checker": 0,
+        "checker_errors": 0,
+        "asks_kept": ["what"],
+        "model": "sonnet",
+    }
+    assert block.WriterReport(**counts, dropped_date=5).passed is False
+    # control: without the date drops, 2 of 10 is within the bar
+    assert block.WriterReport(**counts, dropped_date=0).passed is True

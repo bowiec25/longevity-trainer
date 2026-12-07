@@ -1645,8 +1645,8 @@ def test_shelf_line_warns_once_per_distinct_error(tmp_path, monkeypatch, capsys)
 # --- dated topics (SPEC revised 2026-12-07, ADR 0018) --------------------------------
 
 DATED_LINE = (
-    "Dated topic: a card about a fact that can change starts 'As of <Month YYYY>,';"
-    " lasting facts need no date (rule 7)\n"
+    "Dated topic: yes (this card's topic IS dated: a fact that can change must"
+    " start 'As of <Month YYYY>,'; lasting facts need no date; rule 7)\n"
 )
 
 

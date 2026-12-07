@@ -184,8 +184,8 @@ def shelf_line(card_topic: str, topics: list[Topic] | None = None) -> str:
     if not area:
         return ""
     dated = (
-        "Dated topic: a card about a fact that can change starts 'As of <Month YYYY>,';"
-        " lasting facts need no date (rule 7)\n"
+        "Dated topic: yes (this card's topic IS dated: a fact that can change must"
+        " start 'As of <Month YYYY>,'; lasting facts need no date; rule 7)\n"
         if is_dated(card_topic, topics)
         else ""
     )

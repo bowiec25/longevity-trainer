@@ -451,7 +451,7 @@ def write_cards_command(
             "date": r.dropped_date,
         }
         dropped = ", ".join(f"{gate} {n}" for gate, n in gates.items() if n)
-        reached_quote = r.drafted - r.dropped_ask - r.dropped_shape
+        reached_quote = r.drafted - r.dropped_ask - r.dropped_date - r.dropped_shape
         if r.drafted == 0:
             why = "no drafts came back: try another source or --pages"
         elif reached_quote > 0 and r.dropped_quote > reached_quote * 0.2:

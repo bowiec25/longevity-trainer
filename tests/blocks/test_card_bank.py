@@ -48,6 +48,9 @@ def test_inputs_and_outputs_match_spec():
             assert listed, (
                 f"SPEC.md {section} is filled in: copy it into BLOCK_SPEC.{field}"
             )
+    for name in ["MONTHS", "month_name", "AS_OF_DATE"]:  # revised 2026-12-07
+        assert name in block.BLOCK_SPEC.outputs
+        assert hasattr(block, name)
 
 
 # Helpers
@@ -498,3 +501,45 @@ def test_as_of_is_saved_with_the_card(tmp_path):
     assert json.loads(c.model_dump_json())["as_of"] == "2026-12"
     (tmp_path / "a.jsonl").write_text(c.model_dump_json() + "\n", encoding="utf-8")
     assert block.load_cards(tmp_path) == [c]
+
+
+def test_months_are_january_to_december():
+    assert list(block.MONTHS) == MONTHS
+
+
+@pytest.mark.parametrize(
+    ("month", "name"), [("2026-12", "December 2026"), ("2027-01", "January 2027")]
+)
+def test_month_name(month, name):
+    assert block.month_name(month) == name
+
+
+@pytest.mark.parametrize(
+    "question",
+    [
+        "As of December 2026, x",
+        "What, as of May 2026, x",
+        "AS OF DECEMBER 2026",
+        "As of 2026-11, x",
+    ],
+)
+def test_as_of_date_finds_a_date_anywhere_in_any_case(question):
+    assert block.AS_OF_DATE.search(question)
+
+
+@pytest.mark.parametrize(
+    "question", ["Why is X regarded as of little benefit?", "As often as not, x"]
+)
+def test_as_of_date_ignores_as_of_not_followed_by_a_date(question):
+    assert not block.AS_OF_DATE.search(question)
+
+
+def test_undated_card_with_an_as_of_date_inside_the_question_is_invalid():
+    question = "What, as of May 2026, is the main approved use of rapamycin?"
+    with pytest.raises(ValidationError):
+        block.LongevityCard.model_validate(card(question=question))
+
+
+def test_undated_card_saying_regarded_as_of_little_benefit_is_valid():
+    question = "Why is taurine regarded as of little benefit in people?"
+    assert block.LongevityCard.model_validate(card(question=question)).as_of is None
