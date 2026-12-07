@@ -1,0 +1,18 @@
+{
+  "id": "openstax-neuro-pharmacology-principles",
+  "title": "Introduction to Behavioral Neuroscience, 14.1 Basic Principles of Pharmacology",
+  "publisher": "OpenStax (Rice University)",
+  "tier": "A",
+  "format": "html",
+  "year": 2022,
+  "url": "https://openstax.org/books/introduction-behavioral-neuroscience/pages/14-1-basic-principles-of-pharmacology",
+  "topics": [
+    "basics-hormones-receptors",
+    "basics-how-drugs-work"
+  ],
+  "licence_note": "(c) OpenStax, Rice University, CC BY 4.0 (open textbook). Not committed: record + short quotes only. A live page, so it may change: M5 re-checks it.",
+  "retrieved": "2026-12-07",
+  "size": 322221,
+  "sha256": "44d77f6fe03ccb82ce136014781021c2dc71d0ccfabcd74ba4049af0e1ef3c04",
+  "local_path": "data/raw/openstax-neuro-pharmacology-principles.html"
+}

@@ -1,0 +1,17 @@
+{
+  "id": "medlineplus-stem-cells",
+  "title": "Stem Cells (health topic)",
+  "publisher": "National Library of Medicine (NIH), MedlinePlus",
+  "tier": "A",
+  "format": "html",
+  "year": 2026,
+  "url": "https://medlineplus.gov/stemcells.html",
+  "topics": [
+    "basics-cells"
+  ],
+  "licence_note": "US government work (public domain). Not committed: record + short quotes only. A live page, so it may change: M5 re-checks it.",
+  "retrieved": "2026-12-07",
+  "size": 96163,
+  "sha256": "cbd81bd74db68a2aaebce52ff667c538fd3444bef997451e1e7196a065a2c2a7",
+  "local_path": "data/raw/medlineplus-stem-cells.html"
+}

@@ -1,0 +1,17 @@
+{
+  "id": "openstax-ap-hormones",
+  "title": "Anatomy and Physiology 2e, 17.2 Hormones",
+  "publisher": "OpenStax (Rice University)",
+  "tier": "A",
+  "format": "html",
+  "year": 2022,
+  "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/17-2-hormones",
+  "topics": [
+    "basics-hormones-receptors"
+  ],
+  "licence_note": "(c) OpenStax, Rice University, CC BY 4.0 (open textbook). Not committed: record + short quotes only. A live page, so it may change: M5 re-checks it.",
+  "retrieved": "2026-12-07",
+  "size": 374188,
+  "sha256": "ddf2cb80e69b60d15038977ac7883ace2c2de2d6198564812a1f67d5d643f18d",
+  "local_path": "data/raw/openstax-ap-hormones.html"
+}

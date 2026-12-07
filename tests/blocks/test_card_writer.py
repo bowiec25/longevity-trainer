@@ -64,6 +64,7 @@ def test_block_spec_lists_spec_inputs_and_outputs():
         "pages",
         "primer_text",
         "only_asks",
+        "focus",
         "topics",
     }
     assert set(block.BLOCK_SPEC.outputs) == {
@@ -888,9 +889,9 @@ def test_cli_prints_a_line_per_draft_and_the_report(cli, results, capsys):
 # ---- Added after the SPEC review (PROMPT_VERSION 3, page markers, CLI bank) -------
 
 
-def test_prompt_version_is_13():
-    """v13: a narrower "What this is" line (2026-12-06)."""
-    assert block.PROMPT_VERSION == "13"
+def test_prompt_version_is_14():
+    """v14: vary the question style (2026-12-07)."""
+    assert block.PROMPT_VERSION == "14"
 
 
 def test_system_prompt_has_the_v10_rules():
@@ -2788,3 +2789,111 @@ def test_system_prompt_asks_for_about_and_shelf_exceptions():
     text = " ".join(block.SYSTEM.split())
     assert '"about"' in text and "What this is" in text
     assert "Foundations" in text and "In the clinic" in text
+
+
+def test_system_prompt_asks_to_vary_the_question_style():
+    """v14 (user, 2026-12-07): vary how cards ask; a situation adds no facts."""
+    assert "Vary how you ask" in block.SYSTEM
+    assert "Any style adds nothing the quote doesn't state" in block.SYSTEM
+    assert "a contrast needs a quote that states both sides" in block.SYSTEM
+    assert "never true or false or yes or no" in block.SYSTEM
+
+
+# ---- Added for `focus` (SPEC 2026-12-07) -------------------------------------------
+
+FOCUS_LINE = (
+    "Write only about these ideas, one or two cards each, the most important first: "
+    "mitochondria; ATP. Skip any idea the source text doesn't state. This overrides "
+    "the rules to cover every question and to write at least one connect card."
+)
+
+
+def test_focus_prompt_has_the_ideas_line_before_the_source_text(env):
+    _, calls = env(focus=["mitochondria", " ATP "])
+    prompt = calls[0]["prompt"]
+    assert "these ideas" in prompt and "mitochondria; ATP" in prompt
+    assert FOCUS_LINE in prompt
+    assert prompt.find(FOCUS_LINE) < prompt.find(S_WHAT)
+
+
+def test_focus_none_adds_no_line(env):
+    _, base = env()
+    _, calls = env(focus=None)
+    assert calls[0]["prompt"] == base[0]["prompt"]
+    assert "these ideas" not in calls[0]["prompt"]
+
+
+@pytest.mark.parametrize("focus", [[], ["  "]])
+def test_empty_or_blank_focus_raises_before_claude(env, focus):
+    ask, calls = fake_ask(good_drafts())
+    with pytest.raises(ValueError):
+        env(ask=ask, focus=focus)
+    assert calls == []
+
+
+def test_focus_is_not_a_gate(env):
+    """A draft about something other than the focus ideas is still kept."""
+    result, _ = env(focus=["mitochondria", "ATP"])
+    assert gates(result) == []
+    assert [c.question for c in result.kept] == [d["question"] for d in good_drafts()]
+    assert result.report.passed is True
+
+
+# -- CLI `--focus` -------------------------------------------------------------------
+
+
+def test_cli_focus_flag_is_split_on_semicolons(cli, results):
+    cli(results["pass"], "--focus", "mitochondria; ATP", "--dry-run")
+    ((_args, kwargs),) = cli.calls
+    assert kwargs["focus"] == ["mitochondria", "ATP"]
+
+
+def test_cli_focus_drops_blank_pieces(cli, results):
+    cli(results["pass"], "--focus", "a;;b; ", "--dry-run")
+    ((_args, kwargs),) = cli.calls
+    assert kwargs["focus"] == ["a", "b"]
+
+
+def test_cli_without_focus_passes_none(cli, results):
+    cli(results["pass"], "--dry-run")
+    ((_args, kwargs),) = cli.calls
+    assert kwargs.get("focus") is None
+
+
+def test_cli_blank_focus_exits_2_without_calling_write_cards(cli, results):
+    with pytest.raises(SystemExit) as exc:
+        cli(results["pass"], "--focus", " ; ", "--dry-run")
+    assert exc.value.code == 2
+    assert cli.calls == []
+
+
+def test_focus_as_a_bare_string_raises(env):
+    """A bare string would be split letter by letter: refuse it before Claude."""
+    ask, calls = fake_ask(good_drafts())
+    with pytest.raises(ValueError):
+        env(ask=ask, focus="mitochondria")
+    assert calls == []
+
+
+def test_focus_holding_non_text_raises(env):
+    ask, calls = fake_ask(good_drafts())
+    with pytest.raises(ValueError):
+        env(ask=ask, focus=["ATP", None])
+    assert calls == []
+
+
+def test_focus_with_primer_says_only_primer_facts(env):
+    """A focus run is a gap fill: the primer line never adds 'then other facts'."""
+    ask, calls = fake_ask(good_drafts())
+    env(ask=ask, focus=["ATP"], primer_text="ATP is the cell's energy currency.")
+    prompt = calls[0]["prompt"]
+    assert "Write only about facts the primer states" in prompt
+    assert "then other facts" not in prompt
+
+
+def test_cli_focus_with_replace_exits_2(cli, results):
+    """A gap fill must not wipe the topic file (code review)."""
+    with pytest.raises(SystemExit) as exc:
+        cli(results["pass"], "--focus", "ATP", "--replace")
+    assert exc.value.code == 2
+    assert cli.calls == []

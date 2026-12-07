@@ -1,0 +1,17 @@
+{
+  "id": "openstax-ap-innate-immunity",
+  "title": "Anatomy and Physiology 2e, 21.2 Barrier Defenses and the Innate Immune Response",
+  "publisher": "OpenStax (Rice University)",
+  "tier": "A",
+  "format": "html",
+  "year": 2022,
+  "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/21-2-barrier-defenses-and-the-innate-immune-response",
+  "topics": [
+    "basics-immune-inflammation"
+  ],
+  "licence_note": "(c) OpenStax, Rice University, CC BY 4.0 (open textbook). Not committed: record + short quotes only. A live page, so it may change: M5 re-checks it.",
+  "retrieved": "2026-12-07",
+  "size": 362150,
+  "sha256": "56864fda1c6dff900cdfc63add1a50c4a91480f88ec56a538c5a761740d5a7bf",
+  "local_path": "data/raw/openstax-ap-innate-immunity.html"
+}

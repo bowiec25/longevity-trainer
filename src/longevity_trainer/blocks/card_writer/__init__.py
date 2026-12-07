@@ -50,6 +50,7 @@ BLOCK_SPEC = BlockSpec(
         "topics",
         "primer_text",
         "only_asks",
+        "focus",
     ],
     outputs=[
         "write_cards",
@@ -66,7 +67,7 @@ BLOCK_SPEC = BlockSpec(
     ],
 )
 
-PROMPT_VERSION = "13"  # v12 + a narrower "What this is" line (exam, 2026-12-06)
+PROMPT_VERSION = "14"  # v13 + vary the question style (user, 2026-12-07)
 SOURCES_DIR = ROOT / "data" / "sources"
 TOPICS_FILE = ROOT / "data" / "topics.jsonl"
 MAX_SOURCE_CHARS = 200_000
@@ -121,6 +122,16 @@ researcher's name unless the name is the answer.
 - Each question must stand alone: never "the trial", "the authors", "this study" \
 or "Figure 2"; name the thing.
 - One clear right answer per question; list close alternatives in answers.
+- Vary how you ask across a topic, so cards test understanding, not only recall: \
+a short everyday situation that closes on one answer ("If an advert says a pill \
+works against ageing, what does the evidence in people show?"), a contrast ("How \
+does X differ from Y?"), applying the idea to a case the quote covers, or "why \
+would ...". To test a claim, ask what the evidence shows and in whom, never true \
+or false or yes or no. The FIRST RULE still decides what to ask; style changes \
+only how. Any style adds nothing the quote doesn't state: no ages, numbers, names, \
+results or details, and a contrast needs a quote that states both sides. Every \
+rule above still applies. Plain "What is X?" is fine where clearest (a basic \
+Foundations term).
 - No trend or popularity questions.
 {ABOUT_RULE}
 - kind: name (the answer is a name), fact (a short fact), term (define a term), \
@@ -338,6 +349,7 @@ def write_cards(
     topics: dict[str, str] | None = None,
     primer_text: str = "",
     only_asks: list[str] | None = None,
+    focus: list[str] | None = None,
 ) -> WriterResult:
     """Draft `n` cards, run them through the gates, return what survived and why."""
     topic_slug = slug(topic)
@@ -351,6 +363,13 @@ def write_cards(
         if not only_asks or bad:
             raise ValueError(f"only_asks must be some of {list(ASKS)}, not {only_asks}")
         wanted = [a for a in ASKS if a in only_asks]
+    ideas: list[str] = []
+    if focus is not None:  # aim at named ideas (user, 2026-12-07: don't overadd)
+        if isinstance(focus, str) or not all(isinstance(i, str) for i in focus):
+            raise ValueError("focus must be a list of ideas (text), not one string")
+        ideas = [idea.strip() for idea in focus if idea.strip()]
+        if not ideas:
+            raise ValueError(f"focus must name at least one idea, not {focus}")
     if topics is None:  # before the source, so a bad topics file fails fast
         topics = load_topics()
     title, every, chosen, text = _source_text(
@@ -383,7 +402,7 @@ def write_cards(
         aim = (
             "Write only about facts the primer states that the source text also "
             "states (every quote still copied from the source text).\n\n"
-            if wanted
+            if wanted or ideas  # a gap fill: never "then other facts"
             else "Write first about facts the primer states that the source text "
             "also states (every quote still copied from the source text), then "
             "other facts.\n\n"
@@ -398,6 +417,13 @@ def write_cards(
             f"Write only cards whose asks is one of: {', '.join(wanted)} "
             "(the bank already has the others). This overrides the rules to cover "
             "every question and to write at least one connect card.\n\n"
+        )
+    if ideas:
+        aims += (
+            "Write only about these ideas, one or two cards each, the most "
+            f"important first: {'; '.join(ideas)}. Skip any idea the source text "
+            "doesn't state. This overrides the rules to cover every question and "
+            "to write at least one connect card.\n\n"
         )
     reply = ask(
         f"Topic: {topic}\n{_shelf_line(topic)}Number of cards: {n}\n"

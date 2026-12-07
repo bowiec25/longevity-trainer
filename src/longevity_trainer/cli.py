@@ -329,6 +329,14 @@ def _page_range(text: str) -> tuple[int, int]:
     return pages
 
 
+def _focus(text: str) -> list[str]:
+    """`--focus "mitochondria; ATP"` -> ["mitochondria", "ATP"] (blank pieces dropped)."""
+    ideas = [idea.strip() for idea in text.split(";") if idea.strip()]
+    if not ideas:
+        raise argparse.ArgumentTypeError(f"{text!r}: name at least one idea")
+    return ideas
+
+
 def write_cards_command(
     topic: str,
     source: str,
@@ -341,6 +349,7 @@ def write_cards_command(
     add: bool = False,
     primer_pages: tuple[int, int] | None = None,
     only_asks: list[str] | None = None,
+    focus: list[str] | None = None,
 ) -> int:
     """Draft, gate and (unless --dry-run) save cards; exit code 0 = the bar is met."""
     out = CARDS_DIR / f"{slug(topic)}.jsonl"
@@ -386,6 +395,7 @@ def write_cards_command(
             check=lambda card: check_card(card, ask=ask),
             primer_text=primer_text,
             only_asks=only_asks,
+            focus=focus,
         )
     except (OSError, ValueError, DownloadError, ClaudeError) as err:
         write(str(err).splitlines()[0])
@@ -1114,6 +1124,12 @@ def main(argv: list[str] | None = None) -> int:
         default=None,
         help="fill a gap: write only this ask (repeatable), e.g. --ask how",
     )
+    writer.add_argument(
+        "--focus",
+        type=_focus,
+        default=None,
+        help='write only about these ideas, e.g. "mitochondria; ATP"',
+    )
     grow = writer.add_mutually_exclusive_group()
     grow.add_argument(
         "--add", action="store_true", help="add cards to the topic's card file"
@@ -1152,6 +1168,8 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     if args.command == "write-cards" and args.ask and args.replace:
         parser.error("--ask fills a gap: use it with --add, not --replace")
+    if args.command == "write-cards" and args.focus and args.replace:
+        parser.error("--focus fills a gap: use it with --add, not --replace")
 
     if hasattr(sys.stdout, "reconfigure"):  # Windows consoles: show ✓ and quotes
         sys.stdout.reconfigure(encoding="utf-8", errors="replace")
@@ -1193,6 +1211,7 @@ def main(argv: list[str] | None = None) -> int:
             add=args.add,
             primer_pages=args.primer_pages,
             only_asks=[a for a in ASKS if a in args.ask] if args.ask else None,
+            focus=args.focus,
         )
     options = RoundOptions(
         topic=args.topic,

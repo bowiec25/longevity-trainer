@@ -1,0 +1,17 @@
+{
+  "id": "openstax-bio-atp",
+  "title": "Biology 2e, 6.4 ATP: Adenosine Triphosphate",
+  "publisher": "OpenStax (Rice University)",
+  "tier": "A",
+  "format": "html",
+  "year": 2018,
+  "url": "https://openstax.org/books/biology-2e/pages/6-4-atp-adenosine-triphosphate",
+  "topics": [
+    "basics-metabolism"
+  ],
+  "licence_note": "(c) OpenStax, Rice University, CC BY 4.0 (open textbook). Not committed: record + short quotes only. A live page, so it may change: M5 re-checks it.",
+  "retrieved": "2026-12-07",
+  "size": 367566,
+  "sha256": "df22a9225b0256031a44f399c0697d3d565f95e8f4ca13331529bc49c272f808",
+  "local_path": "data/raw/openstax-bio-atp.html"
+}

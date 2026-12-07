@@ -1,0 +1,17 @@
+{
+  "id": "nci-what-is-cancer",
+  "title": "What Is Cancer?",
+  "publisher": "National Cancer Institute (NIH)",
+  "tier": "A",
+  "format": "html",
+  "year": 2026,
+  "url": "https://www.cancer.gov/about-cancer/understanding/what-is-cancer",
+  "topics": [
+    "basics-cells"
+  ],
+  "licence_note": "US government work (public domain). Not committed: record + short quotes only. A live page, so it may change: M5 re-checks it.",
+  "retrieved": "2026-12-07",
+  "size": 87623,
+  "sha256": "e36d3de8997b1a05ab17fc80d885cc51603947147a54a0468532395c3e130881",
+  "local_path": "data/raw/nci-what-is-cancer.html"
+}
