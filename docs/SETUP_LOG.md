@@ -729,3 +729,8 @@ A plain-English record of each step: **what** it does, **why** it's best practic
 - Their short learner answers were refreshed (`make-short-answers`: 41 added, including the new core cards), and the cut cards' entries removed. Bank: 243 cards, all receipts found.
 - **The marker's exam needed four cases moved** (lesson from day one: re-run it after any card rewrite): two used the cut inactivity card (a figure in words: now on the genetics card, "one in four" / "around half"), two used the old "name both, in order" clock question (wrong order, half the answer: now on the innate vs adaptive immunity card). Marker exam: 27/29, passed (the 2 misses are the known strictness wobble).
 
+### The landscape begins: what worked and what failed (2026-12-07)
+
+**In plain words:** the first landscape topic, `wins-and-failures` (Industry shelf, core). History doesn't go stale, so it needs no "as of" dates yet (those come with the companies and pipeline topics). 5 cards: Unity's senolytic UBX0101 missing its phase 2 goal, how the TAME trial gets round there being no regulatory category for ageing, approving anti-ageing drugs by the process they target (like tumour-agnostic cancer drugs), and the harms and limits of policing unproven stem-cell clinics.
+- 2 new sources (open-access reviews, CC BY): a 2025 review of the barriers to anti-ageing drugs, and a 2025 review of osteoarthritis drug trials 2010-2024. A source-finding agent stalled with nothing pinned (as once before), so Claude searched Europe PMC directly. The Sirtris story needs a plainer source (the sirtuin review found was too technical).
+
