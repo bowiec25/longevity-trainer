@@ -171,7 +171,7 @@ Copy `src/quizkit/` (about 2,100 lines; needs only `pydantic` + `rapidfuzz`) and
   - [x] 2a. The agents' rules (ADR 0016, user 2026-12-06 "I don't even know what GDF11 is"): every card gets a "What this is" line (rule 9), single-study findings are trivia, the Foundations / In the clinic exceptions, the shelf passed to both agents; writer v12, checker v11, exams before/after
   - [x] 2a+. Two right answers before a new card spaces out (user, 2026-12-06: "as soon as I've answered a question right once it seems to really disappear")
   - [x] 2b. Add the "What this is" line to the existing cards: new block `about_lines` and `longevity fill-about` (one writer call per topic + the checker per card)
-  - [ ] 2b+. Cut or fix the cards the fill flagged (single-study trivia and other rule failures; list in SETUP_LOG)
+  - [x] 2b+. Cut or fix the cards the fill flagged (single-study trivia and other rule failures; list in SETUP_LOG)
   - [x] 2c-. Writer v14 varied question styles (user, 2026-12-07: "more creative way of doing it") and `write-cards --focus` to aim at named ideas
   - [ ] 2c. Core-knowledge cards: a script lists every named thing the bank uses with no "What is it?" card; the writer fills the gaps (user: "we want additional questions testing this type of core knowledge")
   - [ ] 2. Foundations sources (open textbooks, MedlinePlus) and the agents' rules: scoped rule-4 exceptions (checker section 2, writer first rule), the topic's shelf passed to the writer, both exams before/after (ADR 0011/0012)
