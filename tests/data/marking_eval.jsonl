@@ -2,12 +2,12 @@
 {"card_id": "hm-autophagy-name", "typed": "loss of autophagy", "expected": true, "why": "same hallmark, other words"}
 {"card_id": "hm-dysbiosis-name", "typed": "gut microbiome imbalance", "expected": true, "why": "names the idea of dysbiosis in plain words"}
 {"card_id": "hm-epigenetic-name", "typed": "DNA methylation changes", "expected": false, "why": "only one part of the hallmark"}
-{"card_id": "epigenetic-clocks-what-2", "typed": "GrimAge and PhenoAge", "expected": false, "why": "the question says 'respectively': wrong order"}
-{"card_id": "epigenetic-clocks-what-2", "typed": "PhenoAge", "expected": false, "why": "half the answer"}
+{"card_id": "basics-immune-inflammation-what-1", "typed": "innate is slow and specific, adaptive is fast and general", "expected": false, "why": "the two swapped (moved from a reworded card, 2026-12-07)"}
+{"card_id": "basics-immune-inflammation-what-1", "typed": "innate is fast", "expected": false, "why": "half the answer (moved from a reworded card, 2026-12-07)"}
 {"card_id": "hm-mito-inflammation", "typed": "an immune response, inflammation", "expected": true, "why": "says inflammation"}
 {"card_id": "hm-mito-inflammation", "typed": "cell death", "expected": false, "why": "a different outcome"}
-{"card_id": "physical-activity-how-sure-3", "typed": "about a third", "expected": true, "why": "same figure in words"}
-{"card_id": "physical-activity-how-sure-3", "typed": "around 25%", "expected": false, "why": "wrong figure"}
+{"card_id": "genetics-what-1", "typed": "one in four", "expected": true, "why": "same figure in words (moved from a cut card, 2026-12-07)"}
+{"card_id": "genetics-what-1", "typed": "around half", "expected": false, "why": "wrong figure (moved from a cut card, 2026-12-07)"}
 {"card_id": "hm-inflammaging-term", "typed": "inflammation that gets worse with age", "expected": true, "why": "the key idea"}
 {"card_id": "hm-inflammaging-term", "typed": "inflammation caused by ageing cells", "expected": false, "why": "a cause, not what the word means"}
 {"card_id": "hallmarks-mitochondria-senescence-and-stem-cells-how-sure-1", "typed": "removing senescent cells extends lifespan in mice", "expected": true, "why": "the evidence and the species"}
