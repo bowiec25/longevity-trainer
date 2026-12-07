@@ -3094,3 +3094,112 @@ def test_bar_date_drops_not_in_the_denominator():
     assert block.WriterReport(**counts, dropped_date=5).passed is False
     # control: without the date drops, 2 of 10 is within the bar
     assert block.WriterReport(**counts, dropped_date=0).passed is True
+
+
+# ---- Added for ADR 0019 (SPEC revised 2026-12-07: `published` month) -------------
+
+
+def set_published(sources_dir: Path, published, sid: str = SOURCE_ID) -> None:
+    """Set (or, with None, remove) the source record's optional `published`."""
+    path = sources_dir / f"{sid}.json"
+    record = json.loads(path.read_text(encoding="utf-8"))
+    record.pop("published", None)
+    if published is not None:
+        record["published"] = published
+    path.write_text(json.dumps(record), encoding="utf-8")
+
+
+@pytest.fixture
+def published(env, tmp_path, monkeypatch):
+    """rapamycin is dated; source published 2025-07, retrieved 2026-12-07."""
+    dated_topic_map(tmp_path, monkeypatch)
+    set_retrieved(env.sources_dir, "2026-12-07")
+    set_published(env.sources_dir, "2025-07")
+    return env
+
+
+def test_month_line_uses_published_when_present(published):
+    _, calls = published()
+    assert "Month for 'As of': July 2025" in calls[0]["prompt"]
+    assert "December 2026" not in calls[0]["prompt"]
+
+
+def test_kept_card_as_of_uses_published_month(published):
+    q = "As of July 2025, which kinase does rapamycin inhibit?"
+    result, _ = published([draft("what", q, quote=S_WHAT)])
+    assert gates(result) == []
+    assert by_question(result)[q].as_of == "2025-07"
+
+
+def test_draft_with_retrieved_month_dropped_at_date_when_published(published):
+    q = "As of December 2026, which kinase does rapamycin inhibit?"
+    check = fake_check()
+    result, _ = published([*good_drafts(), draft("what", q, quote=S_WHAT)], check=check)
+    assert gates(result) == ["date"]
+    assert result.drops[0].question == q
+    assert q not in [c.question for c in check.calls]
+
+
+def test_absent_published_still_uses_retrieved_month(env, tmp_path, monkeypatch):
+    dated_topic_map(tmp_path, monkeypatch)
+    set_retrieved(env.sources_dir, "2026-12-07")
+    set_published(env.sources_dir, None)
+    _, calls = env()
+    assert "Month for 'As of': December 2026" in calls[0]["prompt"]
+
+
+@pytest.mark.parametrize(
+    "bad", ["2025-13", "July 2025", 2025, "2025-07-23", "", "2025-7"]
+)
+def test_invalid_published_raises_before_claude(env, tmp_path, monkeypatch, bad):
+    dated_topic_map(tmp_path, monkeypatch)
+    set_retrieved(env.sources_dir, "2026-12-07")
+    set_published(env.sources_dir, bad)
+    ask, calls = fake_ask(good_drafts())
+    with pytest.raises(ValueError):
+        env(ask=ask)
+    assert calls == []
+
+
+@pytest.mark.parametrize("value", ["2025-07", "July 2025", 2025])
+def test_topic_that_is_not_dated_ignores_published(env, tmp_path, monkeypatch, value):
+    dated_topic_map(tmp_path, monkeypatch, dated=False)
+    set_retrieved(env.sources_dir, "2026-12-07")
+    set_published(env.sources_dir, value)
+    result, calls = env()
+    assert len(calls) == 1
+    assert "Month for 'As of'" not in calls[0]["prompt"]
+    assert result.kept and all(c.as_of is None for c in result.kept)
+
+
+def test_published_null_raises_before_claude(env, tmp_path, monkeypatch):
+    """A `published` key present as JSON null is invalid, not 'absent'."""
+    dated_topic_map(tmp_path, monkeypatch)
+    set_retrieved(env.sources_dir, "2026-12-07")
+    path = env.sources_dir / f"{SOURCE_ID}.json"
+    record = json.loads(path.read_text(encoding="utf-8"))
+    record["published"] = None
+    path.write_text(json.dumps(record), encoding="utf-8")
+    ask, calls = fake_ask(good_drafts())
+    with pytest.raises(ValueError):
+        env(ask=ask)
+    assert calls == []
+
+
+def test_published_after_retrieved_raises_before_claude(env, tmp_path, monkeypatch):
+    dated_topic_map(tmp_path, monkeypatch)
+    set_retrieved(env.sources_dir, "2026-12-07")
+    set_published(env.sources_dir, "2027-01")
+    ask, calls = fake_ask(good_drafts())
+    with pytest.raises(ValueError):
+        env(ask=ask)
+    assert calls == []
+
+
+def test_published_in_the_retrieved_month_is_fine(env, tmp_path, monkeypatch):
+    dated_topic_map(tmp_path, monkeypatch)
+    set_retrieved(env.sources_dir, "2026-12-07")
+    set_published(env.sources_dir, "2026-12")
+    _, calls = env()
+    assert len(calls) == 1
+    assert "Month for 'As of': December 2026" in calls[0]["prompt"]

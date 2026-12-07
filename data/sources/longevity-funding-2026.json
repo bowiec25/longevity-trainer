@@ -1,0 +1,20 @@
+{
+  "id": "longevity-funding-2026",
+  "title": "The geroscience hypothesis: economic paradigms and pharmacological strategies for healthspan extension",
+  "publisher": "Journal of Taibah University Medical Sciences",
+  "tier": "B",
+  "format": "jats-xml",
+  "year": 2026,
+  "published": "2026-02",
+  "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC12954315/fullTextXML",
+  "topics": [
+    "prizes-funding",
+    "money",
+    "pipeline-companies"
+  ],
+  "licence_note": "CC BY 4.0 (article licence). Tier B. Record + short quotes only; raw file not committed.",
+  "retrieved": "2026-12-07",
+  "size": 19757,
+  "sha256": "42d64f3caf5d30a95093cd35b41b684cb61537553499b48e98fc3261a4ba95e2",
+  "local_path": "data/raw/longevity-funding-2026.xml"
+}

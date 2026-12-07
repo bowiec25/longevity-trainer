@@ -308,22 +308,39 @@ def _norm(question: str) -> str:
 
 
 def _as_of(topic: str, source_id: str, sources_dir: Path) -> str | None:
-    """The month ("2026-12") a dated topic's cards are true as of: the month its
-    source was checked (the record's `retrieved` date); None if the topic isn't
+    """The month ("2026-12") a dated topic's cards are true as of: the month the
+    source was published (the record's `published`, "YYYY-MM", ADR 0019) if it has
+    one, else the month it was checked (`retrieved`); None if the topic isn't
     dated. Raises ValueError if a dated topic's source has no valid date."""
     if not _is_dated(topic):
         return None
     record = json.loads(
         (Path(sources_dir) / f"{source_id}.json").read_text("utf-8-sig")
     )
-    retrieved = record.get("retrieved", "") if isinstance(record, dict) else ""
+    if not isinstance(record, dict):
+        record = {}
+    retrieved = record.get("retrieved", "")
     found = re.fullmatch(r"(\d{4})-(0[1-9]|1[0-2])-\d{2}", str(retrieved))
     if not found:
         raise ValueError(
             f"{source_id} has no retrieved date (YYYY-MM-DD), needed to date "
             f"{topic!r} cards"
         )
-    return f"{found[1]}-{found[2]}"
+    checked = f"{found[1]}-{found[2]}"
+    if "published" not in record:
+        return checked
+    published = re.fullmatch(r"(\d{4})-(0[1-9]|1[0-2])", str(record["published"]))
+    if not published or not isinstance(record["published"], str):
+        raise ValueError(
+            f"{source_id} has a bad published month (YYYY-MM), needed to date "
+            f"{topic!r} cards"
+        )
+    month = f"{published[1]}-{published[2]}"
+    if month > checked:  # "2027-01" > "2026-12": can't be published after we read it
+        raise ValueError(
+            f"{source_id} is published {month}, after it was retrieved ({checked})"
+        )
+    return month
 
 
 def _date_problem(question: str, month: str) -> str:

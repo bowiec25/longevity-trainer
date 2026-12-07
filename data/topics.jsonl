@@ -61,14 +61,14 @@
 {"id": "genetics", "topic": "Genetics and longevity (APOE, heritability)", "primer": "15.3", "group": "measurement", "kinds": ["name", "fact", "explain"], "status": "v1", "area": "Measuring ageing", "priority": "useful"}
 {"id": "data-plumbing", "topic": "How health data is coming together", "primer": "16", "group": "market", "kinds": [], "status": "read", "area": "Industry"}
 {"id": "pipeline-bets", "topic": "The seven bets for an ageing drug", "primer": "17.1", "group": "pipeline", "kinds": ["name", "explain"], "status": "v1", "area": "Evidence & trials", "priority": "extra"}
-{"id": "pipeline-companies", "topic": "The companies and their status", "primer": "17.2-17.5", "group": "pipeline", "kinds": ["fact"], "status": "after-m5", "area": "Evidence & trials", "dated": true}
+{"id": "pipeline-companies", "topic": "The companies and their status", "primer": "17.2-17.5", "group": "pipeline", "kinds": ["fact"], "status": "v1", "area": "Evidence & trials", "dated": true, "priority": "core"}
 {"id": "tame", "topic": "TAME: design and why it matters", "primer": "18.1", "group": "pipeline", "kinds": ["name", "explain"], "status": "v1", "area": "Evidence & trials", "priority": "useful"}
 {"id": "pearl", "topic": "PEARL: rapamycin in healthy people", "primer": "18.2", "group": "pipeline", "kinds": ["name", "fact", "explain"], "status": "v1", "area": "Evidence & trials", "priority": "useful"}
 {"id": "triad-dogs", "topic": "Rapamycin in dogs (TRIAD / Dog Aging Project)", "primer": "18.3", "group": "pipeline", "kinds": ["name", "explain"], "status": "v1", "area": "Evidence & trials", "priority": "extra"}
 {"id": "intrinsic-capacity", "topic": "Measuring ageing: intrinsic capacity", "primer": "18.6", "group": "pipeline", "kinds": ["term", "explain"], "status": "v1", "area": "Evidence & trials", "priority": "useful"}
-{"id": "prizes-funding", "topic": "XPRIZE Healthspan and ARPA-H PROSPR", "primer": "18.4-18.5", "group": "pipeline", "kinds": ["fact"], "status": "after-m5", "area": "Evidence & trials", "dated": true}
-{"id": "regulators", "topic": "Regulators and the rules (FDA, MHRA, right-to-try)", "primer": "19", "group": "market", "kinds": ["fact"], "status": "after-m5", "area": "Industry", "dated": true}
-{"id": "money", "topic": "Investment and deals", "primer": "20", "group": "market", "kinds": ["fact"], "status": "after-m5", "area": "Industry", "dated": true}
+{"id": "prizes-funding", "topic": "XPRIZE Healthspan and ARPA-H PROSPR", "primer": "18.4-18.5", "group": "pipeline", "kinds": ["fact"], "status": "v1", "area": "Evidence & trials", "dated": true, "priority": "useful"}
+{"id": "regulators", "topic": "Regulators and the rules (FDA, MHRA, right-to-try)", "primer": "19", "group": "market", "kinds": ["fact"], "status": "v1", "area": "Industry", "dated": true, "priority": "core"}
+{"id": "money", "topic": "Investment and deals", "primer": "20", "group": "market", "kinds": ["fact"], "status": "v1", "area": "Industry", "dated": true, "priority": "useful"}
 {"id": "whats-changed", "topic": "What changed in 2025-26 and the watch-list", "primer": "21", "group": "market", "kinds": [], "status": "read", "area": "Industry"}
 {"id": "news-sources", "topic": "Where longevity news lives", "primer": "22", "group": "market", "kinds": [], "status": "read", "area": "Industry"}
 {"id": "people-events-books", "topic": "People, events and books", "primer": "23", "group": "market", "kinds": [], "status": "read", "area": "Industry"}
