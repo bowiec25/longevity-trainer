@@ -62,6 +62,7 @@ BLOCK_SPEC = BlockSpec(
         "REQUIRED_ASKS",
         "TOPICS_FILE",
         "load_topics",
+        "ABOUT_RULE",
     ],
 )
 
@@ -75,6 +76,9 @@ try:
     LEARNING_GOALS_TEXT = LEARNING_GOALS.read_text("utf-8")
 except FileNotFoundError as err:  # a writer without its standard must not run
     raise RuntimeError(f"{LEARNING_GOALS} is missing (the question rules)") from err
+
+# The "What this is" line rule (rule 9): shared with about_lines, so they never drift
+ABOUT_RULE = """- Every card has "about": the "What this is" line shown after answering (rule 9). \nOne or two short sentences, under 300 characters, in everyday words: what kind of \nthing the answer is and what it does in general, in the simplest true terms. For a \ntrial or study, say only what kind of thing it is (for example "a clinical trial \ntesting a drug in people"), never its design or results. No history, name origins, \nnumbers, effects or claims about the evidence. If unsure of a fact, leave it out."""
 
 SYSTEM = f"""\
 You write quiz cards for someone learning longevity science. This is their \
@@ -118,7 +122,7 @@ researcher's name unless the name is the answer.
 or "Figure 2"; name the thing.
 - One clear right answer per question; list close alternatives in answers.
 - No trend or popularity questions.
-- Every card has "about": the "What this is" line shown after answering (rule 9). \nOne or two short sentences, under 300 characters, in everyday words: what kind of \nthing the answer is and what it does in general, in the simplest true terms. For a \ntrial or study, say only what kind of thing it is (for example "a clinical trial \ntesting a drug in people"), never its design or results. No history, name origins, \nnumbers, effects or claims about the evidence. If unsure of a fact, leave it out.
+{ABOUT_RULE}
 - kind: name (the answer is a name), fact (a short fact), term (define a term), \
 explain (a sentence or two on how or why)."""
 

@@ -77,6 +77,7 @@ def test_block_spec_lists_spec_inputs_and_outputs():
         "REQUIRED_ASKS",
         "TOPICS_FILE",
         "load_topics",
+        "ABOUT_RULE",
     }
 
 

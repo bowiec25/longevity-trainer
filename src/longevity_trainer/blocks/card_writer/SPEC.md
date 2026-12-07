@@ -60,6 +60,7 @@ The rest of the CLI: `--pages` takes `A-B` or a single page `A` (= `A-A`); anyth
 | `slug` | `str` | `slug("Epigenetic clocks!")` → `"epigenetic-clocks"` |
 | `ASKS` | `tuple[str, ...]` | The five asks in order: `("what", "how", "how_sure", "catch", "connect")` (the CLI's coverage line) |
 | `REQUIRED_ASKS` | `set[str]` | `{"what", "how", "how_sure"}`: the asks every topic should cover (coverage line). `connect` is welcome but not required: some topics have no link their source states |
+| `ABOUT_RULE` | `str` | The "What this is" line rule (rule 9), the text of the system prompt's `about` bullet; `SYSTEM` includes it unchanged and `about_lines` uses it too, so the two never drift |
 | `TOPICS_FILE` | `Path` | `ROOT / "data" / "topics.jsonl"` |
 | `load_topics` | `(path=None) -> dict[str, str]` (None = `TOPICS_FILE`, looked up when called) | The topics with `"status": "v1"`, id → `topic` text, in file order; blank lines skipped. Raises `FileNotFoundError` if the file is missing and `ValueError` (naming the line number) on a line that isn't a JSON object with string `id`, `topic` and `status`, or on a repeated id |
 
