@@ -36,7 +36,6 @@
 {"card_id":"geroscience-what-1","typed":"Targeting ageing itself could stop or ease many chronic diseases at once.","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":"678dd73e3992"}
 {"card_id":"geroscience-how-1","typed":"Ageing isn't officially classed as a disease, and regulators only approve drugs for diseases.","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":"715690dadb01"}
 {"card_id":"gh-dhea-how-1","typed":"It drops progressively as people get older, just like the growth hormone/IGF-1 axis.","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":"a53a00e8a8d7"}
-{"card_id":"glp1-longevity-how-sure-1","typed":"Overweight or obese people with heart disease but no diabetes","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":"13cbd8c70434"}
 {"card_id":"glp1-what-how-2","typed":"They slow down how quickly food leaves the stomach.","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":"59ba274cdb41"}
 {"card_id":"glp1-what-what-1","typed":"GIP receptor","expected":true,"why":"short learner answer (generated, prompt v1)","written_for":""}
 {"card_id":"gompertz-what-1","typed":"Death rates go up by a constant percentage each year of age, so they climb exponentially.","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":"ba0369c6b6e3"}
@@ -149,7 +148,6 @@
 {"card_id":"dexa-what-1","typed":"Sarcopenia, the loss of muscle with ageing","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":"25043fdec540"}
 {"card_id":"epigenetic-clocks-what-2","typed":"the GrimAge clock","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":"af5dd3334c3b"}
 {"card_id":"evidence-grades-what-4","typed":"Imprecision","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":"3a3f2ddacc53"}
-{"card_id":"glp1-longevity-how-1","typed":"They lower inflammation","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":"09669cd3fc67"}
 {"card_id":"gompertz-what-2","typed":"Roughly every 8 years.","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":"45b731777906"}
 {"card_id":"hm-telomeres-name","typed":"Telomere loss","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":"5e156d1a3be5"}
 {"card_id":"hm-autophagy-name","typed":"Loss of autophagy","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":"506d834d0755"}

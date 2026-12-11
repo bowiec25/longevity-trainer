@@ -1,0 +1,22 @@
+{
+  "id": "glp1-weight-benefit-harm-2024",
+  "title": "GLP-1 receptor agonists for weight reduction in people living with obesity but without diabetes: a living benefit–harm modelling study",
+  "authors": "Moll H, Frey E, Gerber P, et al.",
+  "publisher": "Elsevier (eClinicalMedicine, The Lancet family)",
+  "journal": "eClinicalMedicine 73:102661",
+  "tier": "B",
+  "format": "jats-xml",
+  "year": 2024,
+  "published": "2024-05",
+  "doi": "10.1016/j.eclinm.2024.102661",
+  "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC11154119/fullTextXML",
+  "topics": [
+    "glp1-what",
+    "glp1-longevity"
+  ],
+  "licence_note": "CC BY 4.0 (the article's licence field). Network meta-analysis of the weight-loss trials and their harms. Tier B: systematic evidence synthesis. Not committed: record and short quotes only (ADR 0007).",
+  "retrieved": "2026-12-11",
+  "size": 127447,
+  "sha256": "e5e2b06d2a6da21c8111ca3d941fdb72715b2e15698a4ffab049630f17eec45f",
+  "local_path": "data/raw/glp1-weight-benefit-harm-2024.xml"
+}

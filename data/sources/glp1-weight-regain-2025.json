@@ -1,0 +1,21 @@
+{
+  "id": "glp1-weight-regain-2025",
+  "title": "Weight Regain After Liraglutide, Semaglutide or Tirzepatide Interruption: A Narrative Review of Randomized Studies",
+  "authors": "Quarenghi M, Capelli S, Galligani G, et al.",
+  "publisher": "MDPI (Journal of Clinical Medicine)",
+  "journal": "J Clin Med 14(11):3791",
+  "tier": "B",
+  "format": "jats-xml",
+  "year": 2025,
+  "published": "2025-05",
+  "doi": "10.3390/jcm14113791",
+  "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC12155999/fullTextXML",
+  "topics": [
+    "glp1-longevity"
+  ],
+  "licence_note": "CC BY 4.0 (the article's licence field). Review of the randomised trials that stopped the drug. Tier B: review. Not committed: record and short quotes only (ADR 0007).",
+  "retrieved": "2026-12-11",
+  "size": 170212,
+  "sha256": "385bff9cee803c79bf34070a5ea4e5a385a5492a7f95e6ccef2a7c6d16b60f4d",
+  "local_path": "data/raw/glp1-weight-regain-2025.xml"
+}

@@ -1,0 +1,21 @@
+{
+  "id": "incretin-muscle-2025",
+  "title": "Muscle health in the modern era of incretin-based therapies",
+  "authors": "De Girolamo G, Sangineto M, Di Gioia G, et al.",
+  "publisher": "Wiley (European Journal of Clinical Investigation)",
+  "journal": "Eur J Clin Invest 56(1):e70155",
+  "tier": "B",
+  "format": "jats-xml",
+  "year": 2025,
+  "published": "2025-12",
+  "doi": "10.1111/eci.70155",
+  "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC12825403/fullTextXML",
+  "topics": [
+    "glp1-longevity"
+  ],
+  "licence_note": "CC BY 4.0 (the article's licence field). Review of muscle and lean-mass loss on GLP-1 drugs. Tier B: review. Not committed: record and short quotes only (ADR 0007).",
+  "retrieved": "2026-12-11",
+  "size": 87952,
+  "sha256": "3d1e95c954f616f2c6a0f0e45c1bfa077a1556ebf4555a5460d51be2485ffd84",
+  "local_path": "data/raw/incretin-muscle-2025.xml"
+}
