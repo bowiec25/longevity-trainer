@@ -1,0 +1,21 @@
+{
+  "id": "next-obesity-medicines-2026",
+  "title": "A Lineup for Next Anti-Obesity Medicines: Beyond Incretin-Based Pharmacotherapy",
+  "authors": "Lee S, Song H, Kwon Y, et al.",
+  "publisher": "MDPI (Pharmaceuticals)",
+  "journal": "Pharmaceuticals (Basel) 2026",
+  "tier": "B",
+  "format": "jats-xml",
+  "year": 2026,
+  "published": "2026-07",
+  "doi": "10.3390/ph19071047",
+  "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC13414704/fullTextXML",
+  "topics": [
+    "glp1-what"
+  ],
+  "licence_note": "CC BY 4.0 (the article's licence field). Review of the next-generation obesity drugs (triple agonists, amylin combinations, oral pills). Tier B: review. Not committed: record and short quotes only (ADR 0007).",
+  "retrieved": "2026-12-11",
+  "size": 406300,
+  "sha256": "d357d9c972c6a53e7b98f1dd68e1dbd73ff17a435687152d0aed185fca36db75",
+  "local_path": "data/raw/next-obesity-medicines-2026.xml"
+}

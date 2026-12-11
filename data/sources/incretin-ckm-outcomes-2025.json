@@ -1,0 +1,22 @@
+{
+  "id": "incretin-ckm-outcomes-2025",
+  "title": "Incretin-based therapy: An update focusing on the major revolution in cardiovascular-kidney-metabolic health",
+  "authors": "Chiang CE, Wang KL, Cheng HM, et al.",
+  "publisher": "Wolters Kluwer (Journal of the Chinese Medical Association)",
+  "journal": "J Chin Med Assoc 88(8)",
+  "tier": "B",
+  "format": "jats-xml",
+  "year": 2025,
+  "published": "2025-07",
+  "doi": "10.1097/JCMA.0000000000001263",
+  "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC12637135/fullTextXML",
+  "topics": [
+    "glp1-longevity",
+    "glp1-what"
+  ],
+  "licence_note": "CC BY-NC-ND 4.0 (the article's licence field). Review of the heart, kidney and metabolic outcome trials (SELECT, FLOW and others). Tier B: review. Not committed: record and short quotes only (ADR 0007).",
+  "retrieved": "2026-12-11",
+  "size": 140912,
+  "sha256": "913be2da0e791531216e24f7ebf54c29b61e6891e91f98450b5b987d07d2c8b9",
+  "local_path": "data/raw/incretin-ckm-outcomes-2025.xml"
+}
