@@ -77,6 +77,7 @@
 - [x] 2p. Unstick cards (2026-12-06, ADR 0014): still "stuck on some". Due weight 5 → 2 (easy mode had been ~42% repeats); the last round's cards sit out the next; "I was right" now counts it right (score and box; `ProgressStore.overrule_last`, `Saver.overrule`)
 - [x] 2q. The two flagged cards (2026-12-06): the marker reads answers as replies to the question, compares against every accepted answer, and treats everyday confidence words as one level (exam 25/29 → 27/29 twice, strictness 209/213, 0 wrong yes); the peptide card asks about approval, not "regulatory status" (2026 compounding changes made that ambiguous)
 - [x] 2r. A random draw from all cards (2026-12-11, ADR 0020; supersedes ADR 0017): the user wasn't "rotating through questions". Every card is always in play; each round is a random draw, a card missed more often than got right slightly likelier (+0.25 per net miss, at most 2×). On the user's progress: about 1.4 often-missed cards per round of 10 (1.0 if plain random)
+- [x] 2s. Clocks by name (2026-12-11): the user's Bad card ("surely I should be learning about various biological clocks, how they work, what's becoming the popular method"). 5 new sources (Horvath 2013, PhenoAge 2018, GrimAge 2019, DunedinPACE 2022, a 2026 review); epigenetic-clocks is now a dated topic; 6 → 17 cards, fact-checked; shallow and repeated cards cut (one into the checker exam); new CLAUDE.md rule: a family of tools gets one card set per member
 - [ ] **M5 Freshness**
 - [ ] **M6 Smarts + web**
 

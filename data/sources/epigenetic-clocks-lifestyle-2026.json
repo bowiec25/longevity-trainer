@@ -1,0 +1,22 @@
+{
+  "id": "epigenetic-clocks-lifestyle-2026",
+  "title": "From the lab to lifestyle: epigenetic clocks in personalized aging and health",
+  "authors": "Ibáñez-Cabellos JS, García-Giménez JL, Escobar J, et al.",
+  "publisher": "Springer (Biogerontology)",
+  "journal": "Biogerontology (2026)",
+  "tier": "B",
+  "format": "jats-xml",
+  "year": 2026,
+  "published": "2026-05",
+  "doi": "10.1007/s10522-026-10447-8",
+  "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC13149633/fullTextXML",
+  "topics": [
+    "epigenetic-clocks",
+    "clock-reliability"
+  ],
+  "licence_note": "CC BY 4.0 (the article's licence field). Review of epigenetic clock generations, uses and consumer tests. Tier B: review. Not committed: record and short quotes only (ADR 0007).",
+  "retrieved": "2026-12-11",
+  "size": 223426,
+  "sha256": "67c4a702a0a3d658f619c839c23bde9a7e09dbf247b53f9947b39168c6e981a0",
+  "local_path": "data/raw/epigenetic-clocks-lifestyle-2026.xml"
+}

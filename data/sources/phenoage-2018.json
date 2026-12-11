@@ -1,0 +1,21 @@
+{
+  "id": "phenoage-2018",
+  "title": "An epigenetic biomarker of aging for lifespan and healthspan",
+  "authors": "Levine ME, Lu AT, Quach A, et al.",
+  "publisher": "Impact Journals (Aging)",
+  "journal": "Aging (Albany NY) 10(4):573-591",
+  "tier": "C",
+  "format": "jats-xml",
+  "year": 2018,
+  "published": "2018-04",
+  "doi": "10.18632/aging.101414",
+  "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC5940111/fullTextXML",
+  "topics": [
+    "epigenetic-clocks"
+  ],
+  "licence_note": "CC BY 3.0 (the article's licence field). The PhenoAge clock (second generation). Tier C: original research. Not committed: record and short quotes only (ADR 0007).",
+  "retrieved": "2026-12-11",
+  "size": 202770,
+  "sha256": "7b9d335e1687721a2ab3860d7a4fcbe7dc52962cae415f13c4c48f8dd658db93",
+  "local_path": "data/raw/phenoage-2018.xml"
+}
