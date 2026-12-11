@@ -79,6 +79,7 @@
 - [x] 2r. A random draw from all cards (2026-12-11, ADR 0020; supersedes ADR 0017): the user wasn't "rotating through questions". Every card is always in play; each round is a random draw, a card missed more often than got right slightly likelier (+0.25 per net miss, at most 2×). On the user's progress: about 1.4 often-missed cards per round of 10 (1.0 if plain random)
 - [x] 2s. Clocks by name (2026-12-11): the user's Bad card ("surely I should be learning about various biological clocks, how they work, what's becoming the popular method"). 5 new sources (Horvath 2013, PhenoAge 2018, GrimAge 2019, DunedinPACE 2022, a 2026 review); epigenetic-clocks is now a dated topic; 6 → 17 cards, fact-checked; shallow and repeated cards cut (one into the checker exam); new CLAUDE.md rule: a family of tools gets one card set per member
 - [x] 2t. GLP-1s by name (2026-12-11; user: "has to be helping me become a longevity expert ... esp GLP-1"): 5 new sources; glp1-what is now dated; 4 → 13 cards: weight lost on semaglutide vs tirzepatide, SELECT and FLOW, regain after stopping, lean-mass share, CagriSema, retatrutide, orforglipron
+- [x] 2u. The other families, kept lean (2026-12-11): steps and death risk (levels off at about 6-8k steps a day at 60+, 8-10k under 60; 10,000 has little evidence) and NMN/NR for muscle (no benefit in over-60s). Senolytics and wearables were already covered well enough; a watch VO2 max card was cut (one model, one small study)
 - [ ] **M5 Freshness**
 - [ ] **M6 Smarts + web**
 

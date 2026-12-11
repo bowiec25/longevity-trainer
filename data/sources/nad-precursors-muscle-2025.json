@@ -1,0 +1,21 @@
+{
+  "id": "nad-precursors-muscle-2025",
+  "title": "The Effect of Nicotinamide Mononucleotide and Riboside on Skeletal Muscle Mass and Function: A Systematic Review and Meta-Analysis",
+  "authors": "Prokopidis K, Moriarty F, Bahat G, et al.",
+  "publisher": "Wiley (Journal of Cachexia, Sarcopenia and Muscle)",
+  "journal": "J Cachexia Sarcopenia Muscle 16(3)",
+  "tier": "B",
+  "format": "jats-xml",
+  "year": 2025,
+  "published": "2025-04",
+  "doi": "10.1002/jcsm.13799",
+  "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC12022230/fullTextXML",
+  "topics": [
+    "nad-boosters"
+  ],
+  "licence_note": "CC BY 4.0 (the article's licence field). Meta-analysis of randomised trials of NMN and NR. Tier B: systematic review. Not committed: record and short quotes only (ADR 0007).",
+  "retrieved": "2026-12-11",
+  "size": 123785,
+  "sha256": "bac6728abfb0db3accd8d000a838541610324de16df191f43ae154569b2dfc6e",
+  "local_path": "data/raw/nad-precursors-muscle-2025.xml"
+}

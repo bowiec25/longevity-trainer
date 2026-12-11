@@ -1,0 +1,22 @@
+{
+  "id": "daily-steps-mortality-2022",
+  "title": "Daily steps and all-cause mortality: a meta-analysis of 15 international cohorts",
+  "authors": "Paluch AE, Bajpai S, Bassett DR, et al.",
+  "publisher": "Elsevier (The Lancet Public Health)",
+  "journal": "Lancet Public Health 7(3):e219-e228",
+  "tier": "B",
+  "format": "jats-xml",
+  "year": 2022,
+  "published": "2022-03",
+  "doi": "10.1016/S2468-2667(21)00302-9",
+  "url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pmc&id=9289978&rettype=xml",
+  "topics": [
+    "exercise",
+    "wearable-metrics"
+  ],
+  "licence_note": "CC BY-NC-ND 4.0 (stated in the article; its licence link says CC BY 4.0). Meta-analysis of 15 cohorts with device-measured steps. Tier B: systematic evidence synthesis. Not committed: record and short quotes only (ADR 0007).",
+  "retrieved": "2026-12-11",
+  "size": 118018,
+  "sha256": "0c86f99400a6aba9d5562e514f2d6bc2200b12ba5c89ec6488cbcea35951e4d9",
+  "local_path": "data/raw/daily-steps-mortality-2022.xml"
+}
