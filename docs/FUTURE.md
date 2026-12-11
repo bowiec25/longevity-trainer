@@ -60,3 +60,4 @@ Ideas for later milestones, so they don't get lost. Each line says **what**, **w
 - **Read `retrieved` once** (2026-12-07, code review): the writer re-reads the source record for its date; carry it on quizkit's `Source` instead.
 - **Fresher sources for dated cards** (2026-12-07): all 8 first dated cards date from July 2025 / February 2026 and are already on the stale list. Find 2026 reviews or official pages (FDA, ARPA-H, XPRIZE) to re-date or replace them; Loyal's dog drug needs a journal or FDA source (company sites don't count).
 - **Plural months in the stale report** (2026-12-07, review): "1 months" reads oddly; fix with the SPEC and tests together.
+- **Stats to match the random draw** (2026-12-11, ADR 0020): the stats screen still shows Leitner boxes and "due now", which no longer decide what's dealt. Show instead: seen / never seen, and the most-missed list with each card's weight.

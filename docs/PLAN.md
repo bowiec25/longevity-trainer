@@ -76,6 +76,7 @@
 - [x] 2o. A round mixes due and new cards (2026-12-06, ADR 0013): the user was "only training a subset" (12 missed cards opened every round). `deal` now draws due and new cards at random, each due card 5× as likely (`DUE_WEIGHT`); quizkit's `build_deck` gains an optional `due_weight`
 - [x] 2p. Unstick cards (2026-12-06, ADR 0014): still "stuck on some". Due weight 5 → 2 (easy mode had been ~42% repeats); the last round's cards sit out the next; "I was right" now counts it right (score and box; `ProgressStore.overrule_last`, `Saver.overrule`)
 - [x] 2q. The two flagged cards (2026-12-06): the marker reads answers as replies to the question, compares against every accepted answer, and treats everyday confidence words as one level (exam 25/29 → 27/29 twice, strictness 209/213, 0 wrong yes); the peptide card asks about approval, not "regulatory status" (2026 compounding changes made that ambiguous)
+- [x] 2r. A random draw from all cards (2026-12-11, ADR 0020; supersedes ADR 0017): the user wasn't "rotating through questions". Every card is always in play; each round is a random draw, a card missed more often than got right slightly likelier (+0.25 per net miss, at most 2×). On the user's progress: about 1.4 often-missed cards per round of 10 (1.0 if plain random)
 - [ ] **M5 Freshness**
 - [ ] **M6 Smarts + web**
 

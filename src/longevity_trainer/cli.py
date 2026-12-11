@@ -1,7 +1,7 @@
 """The terminal front end: `longevity quiz`, `check-receipts` and `check-cards-exam`.
 
-`quiz` plays the cards, with the receipt after each answer: due and new cards mixed,
-due ones likelier (spaced repetition: quizkit's deck_builder + leitner); every answer and
+`quiz` plays the cards, with the receipt after each answer: a random draw from every
+card, often-missed ones slightly likelier (ADR 0020); every answer and
 each card's box is saved in data/progress.db (quizkit's progress_store), unless
 --no-save. `--topic` picks cards whose topic contains the text. `stats` shows, per
 topic, new / in each box / due now, the last 7 days' score and the most missed.
@@ -1081,7 +1081,7 @@ def main(argv: list[str] | None = None) -> int:
     quiz.add_argument(
         "--practise",
         action="store_true",
-        help="also cards that aren't due yet; nothing is saved",
+        help="a round that isn't saved",
     )
     quiz.add_argument("--seed", type=int, default=None, help="fixed order (testing)")
     quiz.add_argument(

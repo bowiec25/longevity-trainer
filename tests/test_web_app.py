@@ -127,20 +127,6 @@ def test_stop_ends_the_quiz_and_new_quiz_goes_back(tmp_path):
     assert "Start quiz" in [b.label for b in at.button]
 
 
-def test_nothing_due_says_turn_on_practise(tmp_path):
-    """Two right rounds space the only card out (ADR 0017: one isn't enough)."""
-    at = page(tmp_path)
-    for _ in range(2):
-        at.button(key="start").click().run()
-        answer(at, card("hm-telomeres-name").answers[0])
-        button(at, "Next →").click().run()
-        at.button(key="new").click().run()
-    at.button(key="start").click().run()
-    out = texts(at)
-    assert "Nothing due" in out and "turn on Practise" in out
-    assert "turn on Hard mode for all cards" in out  # easy mode: the default
-
-
 def test_a_bad_progress_file_is_shown_not_a_crash(tmp_path):
     (tmp_path / "progress.db").write_text("not a database", encoding="utf-8")
     at = page(tmp_path)

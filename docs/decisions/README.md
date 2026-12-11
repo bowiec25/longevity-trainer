@@ -23,7 +23,8 @@ One file per big decision, numbered in order. Never deleted or rewritten: if a d
 | [0014](0014-unstick-cards.md) | Unstick cards: due weight 5 → 2; the last round's cards sit out the next; "I was right" counts it right (`overrule_last`) | Accepted |
 | [0015](0015-foundations-and-clinic-syllabus.md) | The syllabus grows past the primer: a Foundations shelf (basic biology, open textbooks) first, then In the clinic (US + European guidelines) | Accepted |
 | [0016](0016-what-this-is-line.md) | Every card has a "What this is" line (plain definition, shown after answering; teaching, never evidence claims); single-study findings are trivia | Accepted |
-| [0017](0017-two-rights-before-spacing.md) | A new card needs two right answers before it spaces out (first right: back later in the session) | Accepted |
+| [0017](0017-two-rights-before-spacing.md) | A new card needs two right answers before it spaces out (first right: back later in the session) | Superseded by 0020 |
+| [0020](0020-weighted-random-draw.md) | The quiz draws at random from all cards, slightly skewed to often-missed ones (1 + 0.25 per net miss, at most 2×); no waits (supersedes 0017) | Accepted |
 
 ## Template
 ```markdown

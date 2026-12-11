@@ -93,16 +93,6 @@ def answer_everything_right(progress):
     return store
 
 
-def test_nothing_due_says_when_next_and_asks_nothing(progress, monkeypatch, capsys):
-    answer_everything_right(progress)
-    monkeypatch.setattr("builtins.input", lambda _p: pytest.fail("asked a question"))
-    assert cli.main(["quiz", "--no-judge"]) == 0
-    out = capsys.readouterr().out
-    assert "Nothing due" in out
-    assert "--practise" in out
-    assert "--hard for all cards" in out  # easy mode: the default
-
-
 def test_practise_deals_not_due_cards_and_saves_nothing(progress, monkeypatch, capsys):
     store = answer_everything_right(progress)
     before = len(store.answers())
@@ -135,7 +125,7 @@ def test_a_read_error_in_quiz_is_one_line(progress, monkeypatch, capsys):
     def broken(_store):
         raise ProgressFileError("database is busy")
 
-    monkeypatch.setattr(quiz_round, "schedule", broken)
+    monkeypatch.setattr(quiz_round, "miss_weights", broken)
     assert cli.main(["quiz", "--no-judge"]) == 1
     assert "database is busy" in capsys.readouterr().out
 
