@@ -1,0 +1,21 @@
+{
+  "id": "horvath-clock-2013",
+  "title": "DNA methylation age of human tissues and cell types",
+  "authors": "Horvath S",
+  "publisher": "BMC (Genome Biology)",
+  "journal": "Genome Biology 14(10):R115",
+  "tier": "C",
+  "format": "jats-xml",
+  "year": 2013,
+  "published": "2013-10",
+  "doi": "10.1186/gb-2013-14-10-r115",
+  "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC4015143/fullTextXML",
+  "topics": [
+    "epigenetic-clocks"
+  ],
+  "licence_note": "CC BY 2.0 (the article's licence field). The first pan-tissue epigenetic clock (Horvath clock). Tier C: original research. Not committed: record and short quotes only (ADR 0007).",
+  "retrieved": "2026-12-11",
+  "size": 253090,
+  "sha256": "aecb96d4a12dbcc0af98f0ff1e23c1cec652a66e51d5ca9ada530c89e83e45f8",
+  "local_path": "data/raw/horvath-clock-2013.xml"
+}

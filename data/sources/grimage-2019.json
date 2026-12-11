@@ -1,0 +1,21 @@
+{
+  "id": "grimage-2019",
+  "title": "DNA methylation GrimAge strongly predicts lifespan and healthspan",
+  "authors": "Lu AT, Quach A, Wilson JG, et al.",
+  "publisher": "Impact Journals (Aging)",
+  "journal": "Aging (Albany NY) 11(2):303-327",
+  "tier": "C",
+  "format": "jats-xml",
+  "year": 2019,
+  "published": "2019-01",
+  "doi": "10.18632/aging.101684",
+  "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC6366976/fullTextXML",
+  "topics": [
+    "epigenetic-clocks"
+  ],
+  "licence_note": "CC BY 3.0 (the article's licence field). The GrimAge clock (second generation). Tier C: original research. Not committed: record and short quotes only (ADR 0007).",
+  "retrieved": "2026-12-11",
+  "size": 215773,
+  "sha256": "aeb8002a479c2e70aa707aba4d4b29da2639be361262a8df06bead32579d4c9f",
+  "local_path": "data/raw/grimage-2019.xml"
+}

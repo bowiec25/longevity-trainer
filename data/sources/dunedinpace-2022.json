@@ -1,0 +1,21 @@
+{
+  "id": "dunedinpace-2022",
+  "title": "DunedinPACE, a DNA methylation biomarker of the pace of aging",
+  "authors": "Belsky DW, Caspi A, Corcoran DL, et al.",
+  "publisher": "eLife Sciences Publications (eLife)",
+  "journal": "eLife 11:e73420",
+  "tier": "C",
+  "format": "jats-xml",
+  "year": 2022,
+  "published": "2022-01",
+  "doi": "10.7554/eLife.73420",
+  "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC8853656/fullTextXML",
+  "topics": [
+    "epigenetic-clocks"
+  ],
+  "licence_note": "CC0 1.0 (public domain) (the article's licence field). The DunedinPACE pace-of-ageing clock (third generation). Tier C: original research. Not committed: record and short quotes only (ADR 0007).",
+  "retrieved": "2026-12-11",
+  "size": 285200,
+  "sha256": "dd24c21863993f6398cb4092d746217f145ed6080a75a950123cf0586d0200b7",
+  "local_path": "data/raw/dunedinpace-2022.xml"
+}

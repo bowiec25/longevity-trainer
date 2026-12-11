@@ -147,7 +147,6 @@
 {"card_id":"young-blood-how-sure-1","typed":"Something in old blood drives ageing","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":"1bb87b5cd6c8"}
 {"card_id":"cgm-what-1","typed":"Diabetics, i.e. people with diabetes","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":""}
 {"card_id":"dexa-what-1","typed":"Sarcopenia, the loss of muscle with ageing","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":"25043fdec540"}
-{"card_id":"epigenetic-clocks-how-1","typed":"You compare the clock's age with the person's actual age and look at the gap.","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":"c58b5c420152"}
 {"card_id":"epigenetic-clocks-what-2","typed":"the GrimAge clock","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":"af5dd3334c3b"}
 {"card_id":"evidence-grades-what-4","typed":"Imprecision","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":"3a3f2ddacc53"}
 {"card_id":"glp1-longevity-how-1","typed":"They lower inflammation","expected":true,"why":"short learner answer (generated, prompt v2)","written_for":"09669cd3fc67"}

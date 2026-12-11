@@ -427,9 +427,10 @@ def test_ids_never_repeat_within_a_run(env):
 
 
 def test_id_and_topic_use_slug_and_given_topic(env):
-    result, _ = env(topic="Epigenetic clocks!")
-    assert result.kept[0].id == "epigenetic-clocks-what-1"
-    assert all(c.topic == "Epigenetic clocks!" for c in result.kept)
+    # not a topic id in data/topics.jsonl (epigenetic-clocks is dated since 2026-12-11)
+    result, _ = env(topic="Example topic!")
+    assert result.kept[0].id == "example-topic-what-1"
+    assert all(c.topic == "Example topic!" for c in result.kept)
 
 
 def test_card_kind_and_answers_come_from_the_draft(env):
