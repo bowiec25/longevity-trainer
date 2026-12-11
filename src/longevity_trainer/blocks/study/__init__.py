@@ -29,6 +29,7 @@ BLOCK_SPEC = BlockSpec(
         "seed",
         "practise",
         "avoid",
+        "weights",
         "store",
     ],
     outputs=[
@@ -39,6 +40,9 @@ BLOCK_SPEC = BlockSpec(
         "RULE",
         "LEARNING_SLOTS",
         "learning",
+        "miss_weights",
+        "MISS_STEP",
+        "MAX_WEIGHT",
         "DUE_WEIGHT",
         "next_due",
         "schedule",
@@ -62,6 +66,13 @@ RULE = LeitnerRule(waits=DEFAULT_RULE.waits, new_right_box=1)
 # so they really come back in the session instead of being lost among new cards;
 # capped so a round never fills with repeats (ADR 0014, 0017).
 LEARNING_SLOTS = 2
+# The quiz's draw (ADR 0020; user, 2026-12-11: "next card should be randomly selected
+# from all cards but the randomness should have slight skew to ones we frequently get
+# wrong (slight)"). Every card can come up; each one's chance is its weight: 1, plus
+# MISS_STEP for every time it was missed more often than answered right, at most
+# MAX_WEIGHT. So a card missed once and never right is 1.25× as likely; 4+ net misses 2×.
+MISS_STEP = 0.25
+MAX_WEIGHT = 2.0
 
 
 def _now() -> datetime:
@@ -91,8 +102,14 @@ def deal(
     practise: bool = False,
     avoid: Collection[str] = (),
     learning: Collection[str] = (),
+    weights: dict[str, float] | None = None,
 ) -> list[LongevityCard]:
-    """Up to `n` cards: first up to LEARNING_SLOTS due cards from `learning` (box 1:
+    """With `weights` (the quiz, ADR 0020): up to `n` cards drawn at random from every
+    card matching `topic`, each as likely as its weight (missing = 1), no card twice;
+    `schedule`, `now`, `practise` and `learning` are ignored. Cards in `avoid` (the
+    last round's) only if the others don't fill `n`, and after them.
+
+    Without `weights`, up to `n` cards: first up to LEARNING_SLOTS due cards from `learning` (box 1:
     right once or just missed; ADR 0017), in `learning`'s order (most recently
     answered first); then due and new mixed at random (each due card DUE_WEIGHT
     times as likely as a new one), the whole lot shuffled. Cards not due yet only
@@ -100,6 +117,8 @@ def deal(
     `avoid` (the last round's) only if the others don't fill `n`, and after them."""
     if n < 1:
         raise ValueError(f"n must be at least 1, not {n}")
+    if weights is not None:
+        return _weighted(_matching(cards, topic), n, weights, set(avoid), seed)
     avoid = set(avoid)
     fresh = [c for c in cards if c.id not in avoid]
     order = [i for i in dict.fromkeys(learning) if i not in avoid]
@@ -120,6 +139,46 @@ def deal(
         return first
     held = [c for c in cards if c.id in avoid]
     return first + _deal(held, n - len(first), topic, schedule, now, seed, practise)
+
+
+def _weighted(
+    cards: list[LongevityCard],
+    n: int,
+    weights: dict[str, float],
+    avoid: set[str],
+    seed: int | None,
+) -> list[LongevityCard]:
+    """A weighted draw without replacement (each card's key is u ** (1 / weight),
+    highest first), the `avoid` cards after the rest."""
+    rng = random.Random(seed)
+    firsts: dict[str, LongevityCard] = {}
+    for c in cards:
+        firsts.setdefault(c.id, c)  # first copy wins: no card twice
+    cards = list(firsts.values())
+
+    def draw(pool: list[LongevityCard]) -> list[LongevityCard]:
+        keyed = []
+        for c in pool:
+            w = weights.get(c.id, 1.0)
+            if not w > 0:
+                raise ValueError(f"weight for {c.id!r} must be above 0, not {w}")
+            keyed.append((rng.random() ** (1 / w), c))
+        keyed.sort(key=lambda kc: kc[0], reverse=True)
+        return [c for _, c in keyed]
+
+    first = draw([c for c in cards if c.id not in avoid])[:n]
+    if len(first) < n:
+        first += draw([c for c in cards if c.id in avoid])[: n - len(first)]
+    return first
+
+
+def miss_weights(store: ProgressStore) -> dict[str, float]:
+    """Each answered card's weight for `deal`: 1 + MISS_STEP × (times wrong − times
+    right, if above 0), at most MAX_WEIGHT. Unanswered cards are left out (weight 1)."""
+    return {
+        card_id: min(MAX_WEIGHT, 1 + MISS_STEP * max(0, b.wrong - b.right))
+        for card_id, b in store.boxes(SKILL).items()
+    }
 
 
 def _deal(

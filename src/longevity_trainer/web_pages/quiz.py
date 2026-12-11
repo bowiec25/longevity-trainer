@@ -50,7 +50,7 @@ with st.sidebar:
         value=False,
         key="practise",
         disabled=running,
-        help="Review cards that aren't due yet. Nothing is saved.",
+        help="A round that isn't saved (your scores and misses stay as they are).",
     )
     judge = st.checkbox(
         "Claude marking",

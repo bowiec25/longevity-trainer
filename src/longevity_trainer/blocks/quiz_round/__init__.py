@@ -18,9 +18,7 @@ from longevity_trainer.blocks.study import (
     deal,
     group_of,
     groups,
-    learning,
-    next_due,
-    schedule,
+    miss_weights,
 )
 from longevity_trainer.blocks.topic_map import Topic, area_of, areas_in, load_topic_map
 from quizkit.blocks.base import BlockSpec
@@ -170,7 +168,7 @@ def setup(
     topics: list[Topic] | None = None,
     hard_hint: str = "--hard",
 ) -> Round:
-    """Deal a round (due and new mixed) and get its judge and saver ready."""
+    """Deal a round (a random draw from every card, often-missed ones slightly likelier) and get its judge and saver ready."""
     files = files or RoundFiles()
     bank = load_cards() if bank is None else bank
     if options.areas:  # shelves first, before anything is dealt or opened
@@ -194,13 +192,11 @@ def setup(
     now = now or _now()
     saving = options.save and not options.practise
     store = None
-    plan = None  # no progress yet: every card is new
-    in_box_1: list[str] = []  # cards still being learned (ADR 0017)
+    weights: dict[str, float] = {}  # no progress yet: every card equally likely
     if files.progress.exists():
         store = _open(files.progress)
         try:
-            plan = schedule(store)
-            in_box_1 = learning(store)
+            weights = miss_weights(store)  # often missed: slightly likelier (ADR 0020)
         except ProgressFileError as err:
             raise SetupProblem([f"can't read {files.progress.name}: {err}"]) from err
     recent: list[str] = []  # the last round's cards: not straight back (ADR 0014)
@@ -213,24 +209,11 @@ def setup(
         bank,
         options.n,
         topic=options.topic,
-        schedule=plan,
-        now=now,
         seed=options.seed,
-        practise=options.practise,
         avoid=recent,
-        learning=in_box_1,
+        weights=weights,
     )
     if not cards:
-        soonest = next_due(bank, plan or {}, topic=options.topic)
-        if soonest is not None:
-            when = soonest.astimezone().strftime("%a %d %b %H:%M")
-            more = f", or {hard_hint} for all cards" if options.easy else ""
-            raise SetupProblem(
-                [
-                    f"Nothing due. Next card due {when}. ({practise_hint} to review anyway{more})"
-                ],
-                nothing_due=True,
-            )
         if options.easy and deal(
             all_cards, 1, topic=options.topic, now=now, practise=True
         ):  # there are cards here, just no easy ones

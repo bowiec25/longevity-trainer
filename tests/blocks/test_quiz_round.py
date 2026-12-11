@@ -15,7 +15,7 @@ import pytest
 import longevity_trainer.blocks.quiz_round as block
 from longevity_trainer.blocks import topic_map
 from longevity_trainer.blocks.card_bank import LongevityCard, load_cards
-from longevity_trainer.blocks.study import Saver, next_due, schedule
+from longevity_trainer.blocks.study import Saver
 from quizkit.blocks.base import missing_spec_sections, spec_section
 from quizkit.blocks.engine import QuizSession
 from quizkit.blocks.progress_store import ProgressFileError, ProgressStore
@@ -281,48 +281,49 @@ def test_score_line_adds_extra_right():
 
 
 def due_later_and_new(files):
-    """c-1 due now (answered wrong), c-2 due tomorrow (right twice), c-3 new."""
+    """c-1 answered wrong, c-2 answered right twice, c-3 new."""
     cards = three_cards()
     save_answer(files.progress, cards[0], "wrong", NOW - timedelta(days=10))
     save_spaced(files.progress, cards[1], NOW)
     return cards
 
 
-def test_setup_deals_due_and_new_and_last_rounds_cards_last(files):
-    """Due c-1 and new c-3 are dealt, not-due c-2 isn't.
-
-    Changed for ADR 0014: c-1 is one of the last `n` saved answers, so it is
-    `avoid`ed and, with too few others to fill n, comes after new c-3.
-    """
+def test_setup_deals_from_every_card_last_rounds_cards_last(files):
+    """ADR 0020: every card can be dealt, answered right or not. The last round's
+    cards (all three answers: c-1 and c-2) come after the others (ADR 0014)."""
     cards = due_later_and_new(files)
-    r = block.setup(block.RoundOptions(seed=1, judge=False), files, bank=cards, now=NOW)
-    assert [c.id for c in r.cards] == ["c-3", "c-1"]
-
-
-def test_setup_gives_box_1_cards_the_learning_places(files):
-    """setup passes learning(store) to deal (ADR 0017): two cards missed earlier
-    (box 1, due) are in every round among many new cards, not always first."""
-    missed = [make_card(f"m-{i}") for i in range(2)]
-    spaced = [make_card(f"s-{i}") for i in range(3)]
-    new = [make_card(f"n-{i:02d}") for i in range(30)]
-    save_answer(files.progress, missed[0], "wrong", NOW - timedelta(days=3))
-    save_answer(files.progress, missed[1], "wrong", NOW - timedelta(days=2))
-    for c in spaced:  # box 2, not due; the last answers (held back), not missed
-        save_spaced(files.progress, c, NOW - timedelta(hours=1))
-    bank = [*new, *spaced, *missed]
-    fronts = set()
-    for seed in range(30):
+    for seed in range(10):
         r = block.setup(
-            block.RoundOptions(n=4, seed=seed, judge=False, save=False),
-            files,
-            bank=bank,
-            now=NOW,
+            block.RoundOptions(seed=seed, judge=False), files, bank=cards, now=NOW
         )
         ids = [c.id for c in r.cards]
-        assert {"m-0", "m-1"} <= set(ids)
-        assert len(ids) == 4
-        fronts.add(frozenset(ids[:2]))
-    assert fronts != {frozenset({"m-0", "m-1"})}  # shuffled, not always first
+        assert sorted(ids) == ["c-1", "c-2", "c-3"]
+        assert ids[0] == "c-3"
+
+
+def test_setup_skews_slightly_to_often_missed_cards(files):
+    """setup passes miss_weights(store) to deal: a card missed 4 times turns up
+    more often than one answered right, but the right one still turns up."""
+    missed, known = make_card("m-0"), make_card("k-0")
+    others = [make_card(f"n-{i:02d}") for i in range(20)]
+    for _ in range(4):
+        save_answer(files.progress, missed, "wrong", NOW - timedelta(days=3))
+    save_answer(files.progress, known, known.answers[0], NOW - timedelta(days=3))
+    for c in others[:5]:  # the last answers: these sit out, not m-0 or k-0
+        save_answer(files.progress, c, c.answers[0], NOW - timedelta(days=2))
+    counts = {"m-0": 0, "k-0": 0}
+    for seed in range(400):
+        r = block.setup(
+            block.RoundOptions(n=5, seed=seed, judge=False, save=False),
+            files,
+            bank=[missed, known, *others],
+            now=NOW,
+        )
+        for c in r.cards:
+            if c.id in counts:
+                counts[c.id] += 1
+    assert counts["k-0"] > 0
+    assert counts["m-0"] > counts["k-0"] * 1.3
 
 
 def test_setup_returns_a_frozen_round_with_a_saver(files):
@@ -374,7 +375,7 @@ def test_setup_with_a_seed_deals_the_same_order(files):
     assert [c.id for c in first.cards] == [c.id for c in again.cards]
 
 
-def test_practise_deals_not_due_cards_and_gives_no_saver(files):
+def test_practise_deals_every_card_and_gives_no_saver(files):
     cards = due_later_and_new(files)
     before = len(answers_saved(files))
     r = block.setup(
@@ -486,54 +487,6 @@ def all_answered_right(files, cards):
         save_spaced(files.progress, c, NOW)
 
 
-def expected_nothing_due(files, cards, hint, hard_hint=None):
-    """The nothing-due line; in easy mode (`hard_hint` given) it ends with the hard
-    hint too, since hard cards may be due."""
-    soonest = next_due(cards, schedule(ProgressStore(files.progress)))
-    when = soonest.astimezone().strftime("%a %d %b %H:%M")
-    tail = "" if hard_hint is None else f", or {hard_hint} for all cards"
-    return f"Nothing due. Next card due {when}. ({hint} to review anyway{tail})"
-
-
-def test_nothing_due_says_when_next_with_the_hint(files):
-    cards = three_cards()
-    all_answered_right(files, cards)
-    with pytest.raises(block.SetupProblem) as problem:
-        block.setup(block.RoundOptions(judge=False), files, bank=cards, now=NOW)
-    assert problem.value.nothing_due is True
-    assert problem.value.lines == [expected_nothing_due(files, cards, "--practise")]
-
-
-def test_nothing_due_uses_the_screens_hint(files):
-    cards = three_cards()
-    all_answered_right(files, cards)
-    with pytest.raises(block.SetupProblem) as problem:
-        block.setup(
-            block.RoundOptions(judge=False),
-            files,
-            bank=cards,
-            now=NOW,
-            practise_hint="turn on Practise",
-        )
-    assert problem.value.lines == [
-        expected_nothing_due(files, cards, "turn on Practise")
-    ]
-
-
-def test_nothing_due_only_counts_cards_on_the_topic(files):
-    cards = three_cards()
-    all_answered_right(files, cards[:2])  # alpha all done, beta still new
-    with pytest.raises(block.SetupProblem) as problem:
-        block.setup(
-            block.RoundOptions(topic="alpha", judge=False), files, bank=cards, now=NOW
-        )
-    assert problem.value.nothing_due is True
-    r = block.setup(
-        block.RoundOptions(topic="beta", judge=False), files, bank=cards, now=NOW
-    )
-    assert [c.id for c in r.cards] == ["c-3"]
-
-
 def test_unknown_topic_lists_groups_and_creates_no_file(files):
     with pytest.raises(block.SetupProblem) as problem:
         block.setup(block.RoundOptions(topic="zzz"), files, bank=three_cards(), now=NOW)
@@ -637,7 +590,7 @@ def test_a_progress_file_that_cant_be_read(files, monkeypatch):
     def broken(_store):
         raise ProgressFileError("database is busy")
 
-    monkeypatch.setattr(block, "schedule", broken)
+    monkeypatch.setattr(block, "miss_weights", broken)
     with pytest.raises(block.SetupProblem) as problem:
         block.setup(block.RoundOptions(judge=False), files, bank=cards, now=NOW)
     assert problem.value.lines == ["can't read progress.db: database is busy"]
@@ -910,11 +863,11 @@ def test_a_save_failure_shows_warning_once(files):
     ]
 
 
-def test_start_reads_now_for_what_is_due(files):
-    """c-2 is due tomorrow: not dealt today, dealt two days later."""
+def test_start_deals_every_card_whenever_it_starts(files):
+    """ADR 0020: no waits, so today and two days later deal all three."""
     cards = due_later_and_new(files)
     today = started(files, cards)
-    assert today.view.total == 2
+    assert today.view.total == 3
     later = screen_for(files, cards, now=NOW + timedelta(days=2))
     later.start(block.RoundOptions(seed=1, judge=False))
     assert later.view.total == 3
@@ -1042,16 +995,6 @@ def test_a_failed_start_shows_problems_and_stays_in_setup(files):
     ]
     assert screen.nothing_due is False
     assert screen.view is None
-
-
-def test_nothing_due_start_uses_the_web_hint(files):
-    cards = three_cards()
-    all_answered_right(files, cards)
-    screen = screen_for(files, cards)
-    screen.start(block.RoundOptions(judge=False))
-    assert screen.phase == "setup"
-    assert screen.nothing_due is True
-    assert screen.problems == [expected_nothing_due(files, cards, "turn on Practise")]
 
 
 def test_an_unusable_file_start_shows_one_problem(files):
@@ -1625,27 +1568,6 @@ def test_quiz_screen_easy_deals_only_easy_cards(files):
     assert card_of(screen, cards).difficulty == "easy"
 
 
-def test_easy_nothing_due_says_when_the_next_easy_card_is_due(files):
-    """Easy card answered (not due), a hard card new and another due sooner: easy
-    mode says "Nothing due", timed from the easy card only, and deals no hard card."""
-    easy = tagged("e-1", "easy")
-    hard_new = tagged("h-1", "hard")
-    hard_sooner = tagged("h-2", "hard")
-    save_spaced(files.progress, easy, NOW)
-    save_spaced(files.progress, hard_sooner, NOW - timedelta(hours=12))
-    bank = [easy, hard_new, hard_sooner]
-    sched = schedule(ProgressStore(files.progress))
-    assert next_due([easy], sched) != next_due(bank, sched)  # the test means something
-    with pytest.raises(block.SetupProblem) as problem:
-        block.setup(
-            block.RoundOptions(easy=True, judge=False), files, bank=bank, now=NOW
-        )
-    assert problem.value.nothing_due is True
-    assert problem.value.lines == [
-        expected_nothing_due(files, [easy], "--practise", "--hard")
-    ]
-
-
 def test_easy_with_a_topic_that_has_no_cards_still_gets_the_topic_lines(files):
     with pytest.raises(block.SetupProblem) as problem:
         block.setup(
@@ -1744,43 +1666,6 @@ def test_the_no_easy_line_leaves_an_existing_progress_file_as_it_was(files):
     assert problem.value.lines == [no_easy_line("--hard")]
     assert files.progress.read_bytes() == before
     assert len(answers_saved(files)) == 1
-
-
-def test_easy_nothing_due_line_uses_the_screens_hints(files):
-    cards = [tagged("e-1", "easy"), tagged("h-1", "hard")]
-    all_answered_right(files, cards)
-    with pytest.raises(block.SetupProblem) as problem:
-        block.setup(
-            block.RoundOptions(easy=True, judge=False),
-            files,
-            bank=cards,
-            now=NOW,
-            practise_hint="tick Practise",
-            hard_hint="tick Hard",
-        )
-    assert problem.value.lines == [
-        expected_nothing_due(files, cards[:1], "tick Practise", "tick Hard")
-    ]
-
-
-def test_not_easy_nothing_due_line_has_no_hard_hint(files):
-    cards = [tagged("e-1", "easy"), tagged("h-1", "hard")]
-    all_answered_right(files, cards)
-    with pytest.raises(block.SetupProblem) as problem:
-        block.setup(block.RoundOptions(judge=False), files, bank=cards, now=NOW)
-    assert problem.value.lines == [expected_nothing_due(files, cards, "--practise")]
-    assert "--hard" not in problem.value.lines[0]
-
-
-def test_quiz_screen_easy_nothing_due_uses_both_web_hints(files):
-    cards = [tagged("e-1", "easy"), tagged("h-1", "hard")]
-    all_answered_right(files, cards)
-    screen = screen_for(files, cards)
-    screen.start(block.RoundOptions(easy=True, judge=False))
-    assert screen.nothing_due is True
-    assert screen.problems == [
-        expected_nothing_due(files, cards[:1], "turn on Practise", block.WEB_HARD_HINT)
-    ]
 
 
 # --- setup: last round's cards don't come straight back (ADR 0014) -------------------

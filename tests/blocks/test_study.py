@@ -14,12 +14,15 @@ from longevity_trainer.blocks.card_bank import ROOT, load_cards
 from longevity_trainer.blocks.study import (
     DUE_WEIGHT,
     LEARNING_SLOTS,
+    MAX_WEIGHT,
+    MISS_STEP,
     RULE,
     SKILL,
     Saver,
     deal,
     group_of,
     learning,
+    miss_weights,
     schedule,
     stats_lines,
 )
@@ -77,6 +80,9 @@ def test_inputs_and_outputs_match_spec():
         "RULE",
         "LEARNING_SLOTS",
         "learning",
+        "miss_weights",
+        "MISS_STEP",
+        "MAX_WEIGHT",
     ],
 )
 def test_block_spec_lists_the_new_spec_items(name):
@@ -1028,3 +1034,71 @@ def test_deal_with_learning_n_below_1_still_raises():
     cards, sched, box_1 = bank_with_three_learning_cards()
     with pytest.raises(ValueError):
         deal(cards, 0, schedule=sched, now=NOW, learning=box_1)
+
+
+# --- the weighted draw (ADR 0020) ----------------------------------------------------
+
+
+def test_miss_step_and_max_weight():
+    assert (MISS_STEP, MAX_WEIGHT) == (0.25, 2.0)
+
+
+def test_miss_weights_of_an_empty_store_is_empty(store):
+    assert miss_weights(store) == {}
+
+
+def test_miss_weights_counts_net_misses_capped(store):
+    seed_box(store, "a", box=1, right=0, wrong=1)
+    seed_box(store, "b", box=1, right=1, wrong=4)
+    seed_box(store, "c", box=1, right=0, wrong=9)
+    seed_box(store, "d", box=3, right=3, wrong=1)
+    assert miss_weights(store) == {"a": 1.25, "b": 1.75, "c": 2.0, "d": 1.0}
+
+
+def test_deal_with_weights_draws_from_every_card_ignoring_the_schedule():
+    """Answered-right and not-due cards are dealt too; no card twice."""
+    cards = load_cards()
+    later = {c.id: NOW + timedelta(days=30) for c in cards}
+    dealt = deal(cards, len(cards), schedule=later, now=NOW, seed=1, weights={})
+    assert sorted(c.id for c in dealt) == sorted(c.id for c in cards)
+
+
+def test_deal_with_weights_skews_to_heavier_cards():
+    cards = load_cards()[:20]
+    heavy = cards[0].id
+    hits = {heavy: 0, cards[1].id: 0}
+    for seed in range(2000):
+        for c in deal(cards, 2, seed=seed, weights={heavy: 2.0}):
+            if c.id in hits:
+                hits[c.id] += 1
+    assert hits[cards[1].id] > 0
+    assert hits[heavy] > hits[cards[1].id] * 1.5
+
+
+def test_deal_with_weights_avoid_cards_come_last():
+    cards = load_cards()[:5]
+    for seed in range(20):
+        dealt = deal(cards, 5, seed=seed, avoid=[cards[0].id], weights={})
+        assert dealt[-1].id == cards[0].id
+        assert len({c.id for c in dealt}) == 5
+
+
+def test_deal_with_weights_topic_seed_and_n():
+    cards = load_cards()
+    one = deal(cards, 3, topic="HALLMARKS", seed=4, weights={})
+    assert len(one) == 3 and all("hallmarks" in c.topic.lower() for c in one)
+    assert one == deal(cards, 3, topic="HALLMARKS", seed=4, weights={})
+    assert deal(cards, 3, topic="zzz-nothing", weights={}) == []
+    with pytest.raises(ValueError):
+        deal(cards, 0, weights={})
+
+
+def test_deal_with_a_weight_of_zero_raises():
+    cards = load_cards()[:3]
+    with pytest.raises(ValueError):
+        deal(cards, 2, seed=1, weights={cards[0].id: 0})
+
+
+def test_deal_with_weights_deals_a_repeated_id_once():
+    c = load_cards()[0]
+    assert len(deal([c, c], 2, seed=1, weights={})) == 1
