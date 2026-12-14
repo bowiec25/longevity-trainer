@@ -1040,7 +1040,7 @@ def test_deal_with_learning_n_below_1_still_raises():
 
 
 def test_miss_step_and_max_weight():
-    assert (MISS_STEP, MAX_WEIGHT) == (0.25, 2.0)
+    assert (MISS_STEP, MAX_WEIGHT) == (0.25, 1.5)
 
 
 def test_miss_weights_of_an_empty_store_is_empty(store):
@@ -1052,7 +1052,7 @@ def test_miss_weights_counts_net_misses_capped(store):
     seed_box(store, "b", box=1, right=1, wrong=4)
     seed_box(store, "c", box=1, right=0, wrong=9)
     seed_box(store, "d", box=3, right=3, wrong=1)
-    assert miss_weights(store) == {"a": 1.25, "b": 1.75, "c": 2.0, "d": 1.0}
+    assert miss_weights(store) == {"a": 1.25, "b": 1.5, "c": 1.5, "d": 1.0}
 
 
 def test_deal_with_weights_draws_from_every_card_ignoring_the_schedule():

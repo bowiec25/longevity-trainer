@@ -25,6 +25,7 @@ One file per big decision, numbered in order. Never deleted or rewritten: if a d
 | [0016](0016-what-this-is-line.md) | Every card has a "What this is" line (plain definition, shown after answering; teaching, never evidence claims); single-study findings are trivia | Accepted |
 | [0017](0017-two-rights-before-spacing.md) | A new card needs two right answers before it spaces out (first right: back later in the session) | Superseded by 0020 |
 | [0020](0020-weighted-random-draw.md) | The quiz draws at random from all cards, slightly skewed to often-missed ones (1 + 0.25 per net miss, at most 2×); no waits (supersedes 0017) | Accepted |
+| [0021](0021-skew-capped-at-1-5.md) | The skew to missed cards is capped at 1.5× (was 2×) | Accepted |
 
 ## Template
 ```markdown

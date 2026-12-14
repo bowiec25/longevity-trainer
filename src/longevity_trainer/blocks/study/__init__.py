@@ -70,9 +70,10 @@ LEARNING_SLOTS = 2
 # from all cards but the randomness should have slight skew to ones we frequently get
 # wrong (slight)"). Every card can come up; each one's chance is its weight: 1, plus
 # MISS_STEP for every time it was missed more often than answered right, at most
-# MAX_WEIGHT. So a card missed once and never right is 1.25× as likely; 4+ net misses 2×.
+# MAX_WEIGHT. So a card missed once and never right is 1.25× as likely; 2+ net misses
+# 1.5× (capped there: user, 2026-12-14, ADR 0021).
 MISS_STEP = 0.25
-MAX_WEIGHT = 2.0
+MAX_WEIGHT = 1.5
 
 
 def _now() -> datetime:
