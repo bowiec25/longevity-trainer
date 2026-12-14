@@ -791,3 +791,9 @@ A plain-English record of each step: **what** it does, **why** it's best practic
 **In plain words:** three new cards, not thirty. More steps a day go with a lower risk of death, but the benefit levels off at about 6,000–8,000 steps for people 60 and over (8,000–10,000 if younger), and the famous 10,000 has little evidence behind it. NMN and NR supplements don't help older people keep muscle.
 - **Why so few:** the user: "has to be helping me become a longevity expert", not millions of cards. Each family was checked against the clocks rule first. **Senolytics** already had what an expert needs (what they are, D+Q and fisetin, mouse lifespan, hit-and-run dosing, the caution about human tests, and Unity's failed UBX0101 trial in wins-and-failures); the only new review found was about heart disease alone, so nothing was added. **Wearables** already had accuracy cards (about 3% error, HRV good at rest, sleep overestimated); a card on a Garmin watch's VO2 max estimate was cut (one model, 19 people: rule 4). **NAD boosters** gained the muscle meta-analysis.
 - **Sources (2):** the Lancet Public Health 2022 steps meta-analysis (15 cohorts; downloaded from PubMed Central's own service because Europe PMC's copy failed) and a 2025 meta-analysis of NMN and NR on muscle. All quotes found; `check-bank` clean on the three topics.
+
+### Skew capped at 1.5x (2026-12-14, ADR 0021)
+
+**In plain words:** a card you keep missing is now at most 1.5 times as likely to come up (it was 2 times). Missed once: 1.25x; a right answer cancels a miss.
+- **Why:** you compared the two trainers, preferred this one's running tally, "but please cap it at like 0.5x" (read as: the extra stops at +0.5). The HSK trainer now uses this same rule, with the same cap.
+- **How:** one number, `study.MAX_WEIGHT` 2 → 1.5; SPEC and tests updated.
